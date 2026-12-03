@@ -1,0 +1,30 @@
+---
+paths:
+  - "site/**/*.html"
+  - "site/**/*.css"
+  - "site/**/*.js"
+---
+# Frontend rules
+
+## Stack
+- Use plain HTML, CSS, and JavaScript ES modules. No framework, build step, third-party JavaScript, or CDN.
+- Start every file with a header comment that explains its purpose.
+- Give every JavaScript function a JSDoc comment with parameter and return types.
+- Use named constants instead of magic numbers, and CSS custom properties for colours and spacing.
+
+## Security
+- Treat everything in `site/data/` as untrusted, because it comes from external feeds.
+- Render external text with `textContent`, never `innerHTML`, `outerHTML`, or `insertAdjacentHTML`.
+- Before using a URL from the data as a link, check that it starts with `https://` or `http://`.
+
+## Behaviour
+- Give every section a loading, empty, and error state (SPEC W6). One failed JSON file must not break the other sections.
+- Keep filter state in the URL query string (SPEC W4).
+- Format dates and numbers with `Intl`, through `assets/format.js`.
+- Use relative paths for assets and data, because GitHub Pages serves the site from a subfolder.
+
+## Accessibility
+- Use semantic HTML, with a visible label or accessible name on every control.
+- Make everything usable by keyboard, with a visible focus style.
+- Meet WCAG 2.1 AA contrast, and never use colour alone to carry meaning.
+- Design mobile-first, and check the layout at 360 px wide.

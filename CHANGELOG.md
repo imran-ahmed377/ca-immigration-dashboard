@@ -10,3 +10,4 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - Python package scaffold (`src/tracker/`) with ruff, mypy, and pytest configuration and a smoke test.
 - Test guard that fails any test that tries to use the network through `requests`.
 - MIT license file.
+- CI workflow that runs ruff, mypy, and pytest on every push and pull request.

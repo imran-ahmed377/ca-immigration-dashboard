@@ -15,7 +15,7 @@ How to use this file:
   - Done when: `pip install -e ".[dev]"` works, and ruff, mypy, and pytest (one smoke test) all pass.
 - [x] **0.2 Network guard for tests.** Refs: ARCHITECTURE "Testing strategy"
   - Done when: an autouse fixture in `tests/conftest.py` makes any `requests` call raise, and a test proves it.
-- [ ] **0.3 CI workflow.** Refs: SPEC A2
+- [x] **0.3 CI workflow.** Refs: SPEC A2
   - Done when: `.github/workflows/ci.yml` runs ruff, mypy, and pytest on push and pull requests, and passes on GitHub.
 
 ## Milestone 1: Core infrastructure

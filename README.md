@@ -4,7 +4,7 @@ An automatically updated website that collects official Canadian immigration
 updates in one place: IRCC news, Express Entry draws, and changes to key program
 pages like Ontario's OINP.
 
-**Live site:** https://imran-ahmed377.github.io/canada-immigration-tracker/
+**Live site:** https://imran-ahmed377.github.io/ca-immigration-dashboard/
 
 > ⚠️ Not legal or immigration advice. Always confirm on the official source,
 > which is linked from every item.

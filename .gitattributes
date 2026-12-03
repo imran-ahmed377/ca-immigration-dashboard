@@ -1,0 +1,5 @@
+# Line-ending rules: every text file uses Unix (LF) endings on every platform.
+* text=auto eol=lf
+
+# Saved source responses must keep their exact bytes.
+tests/fixtures/** -text

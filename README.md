@@ -45,4 +45,4 @@ Read [`docs/SPEC.md`](docs/SPEC.md) and [`docs/TASKS.md`](docs/TASKS.md).
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
 
 ## License
-MIT
+[MIT](LICENSE)

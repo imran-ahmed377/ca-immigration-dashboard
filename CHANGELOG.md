@@ -9,3 +9,4 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - Project documentation: CLAUDE.md, SPEC, ARCHITECTURE, DATA_SOURCES, TASKS, coding rules.
 - Python package scaffold (`src/tracker/`) with ruff, mypy, and pytest configuration and a smoke test.
 - Test guard that fails any test that tries to use the network through `requests`.
+- MIT license file.

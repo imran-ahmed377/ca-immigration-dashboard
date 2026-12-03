@@ -1,0 +1,67 @@
+# Tasks
+
+How to use this file:
+- Work top to bottom and do only one task per session unless told otherwise.
+- Each task lists the SPEC sections it implements and a "Done when" check.
+- Tick `[x]` only after every "Done when" item is true and lint, types, and tests pass.
+
+## Milestone 0: Project setup
+- [ ] **0.1 Scaffold the repo.** Refs: CLAUDE.md, ARCHITECTURE.md
+  - Create `pyproject.toml`:
+    - package `tracker` in `src/`, Python >= 3.12,
+    - runtime deps from CLAUDE.md, plus `dev` extras (pytest, pytest-cov, ruff, mypy, types-requests, types-PyYAML),
+    - ruff, mypy (strict for `src/`), and pytest config.
+  - Create `.gitignore` (Python, venv, `.env`, `CLAUDE.local.md`), empty package modules with header docstrings, `tests/` folder, and `site/data/.gitkeep`.
+  - Done when: `pip install -e ".[dev]"` works, and ruff, mypy, and pytest (one smoke test) all pass.
+- [ ] **0.2 Network guard for tests.** Refs: ARCHITECTURE "Testing strategy"
+  - Done when: an autouse fixture in `tests/conftest.py` makes any `requests` call raise, and a test proves it.
+- [ ] **0.3 CI workflow.** Refs: SPEC A2
+  - Done when: `.github/workflows/ci.yml` runs ruff, mypy, and pytest on push and pull requests, and passes on GitHub.
+
+## Milestone 1: Core infrastructure
+- [ ] **1.1 Errors + config loader.** Refs: SPEC §4.1, DATA_SOURCES.md
+  - `errors.py`, plus `config.py` with frozen dataclasses and validation (unique IDs, known types, `selector` only for page_watch, etc.).
+  - Add `config/sources.yaml` exactly as shown in DATA_SOURCES.md.
+  - Done when: tests cover a valid config and at least 4 invalid-config cases.
+- [ ] **1.2 HTTP client.** Refs: SPEC P7
+  - Done when: tests with a mocked transport cover the User-Agent header, timeout, retry on 5xx, no retry on 4xx, and rate limiting.
+- [ ] **1.3 Models + JSON Schemas.** Refs: SPEC §5
+  - Done when: `models.py` dataclasses and `schemas/*.schema.json` exist, and a test checks that `to_dict()` output validates against each schema.
+- [ ] **1.4 Storage.** Refs: SPEC P2, P3, P5, P6
+  - Done when: tests cover load-missing-file, merge, dedupe, retention, invalid output rejected, and byte-identical output for identical input.
+
+## Milestone 2: Sources
+- [ ] **2.1 Capture fixtures and verify sources.** Refs: DATA_SOURCES.md. ASK BEFORE STARTING: this task uses the network.
+  - Download one real response per v1 source into `tests/fixtures/`.
+  - Confirm the `ee_draws` field names and update DATA_SOURCES.md.
+  - Find and confirm the OINP updates URL, set it in config, and set `enabled: true`.
+  - Add rows to the verification log.
+  - Done when: the fixtures are committed and DATA_SOURCES.md has no remaining "UNVERIFIED" or "TODO" entries for v1.
+- [ ] **2.2 Feed source.** Refs: SPEC F1, §5.1. Done when: fixture tests cover parsing, canonical URL/id, summary cleanup and truncation, and missing dates.
+- [ ] **2.3 Express Entry source.** Refs: SPEC F2, §5.2. Done when: fixture tests pass, and malformed payloads (missing `rounds`, missing field, bad number) raise `ParseError`.
+- [ ] **2.4 Page watch source.** Refs: SPEC F3, §5.3. Done when: tests cover baseline, unchanged, changed, `ignore_selectors`, and missing selector (raises `ParseError`).
+- [ ] **2.5 Tagging.** Refs: SPEC F4. Done when: tests cover whole-word matching (e.g. "CRS" must not match "CRSX") and case-insensitivity.
+
+## Milestone 3: Pipeline
+- [ ] **3.1 Orchestration.** Refs: SPEC P4, §5.4. Done when: a test where one source raises still produces valid files and the correct `meta.json`, including `last_success_at` carried forward.
+- [ ] **3.2 CLI.** Refs: SPEC P1, P8. Done when: tests cover `--source`, `--dry-run` (no files written), and all three exit codes.
+- [ ] **3.3 First real run.** ASK BEFORE STARTING. Run `python -m tracker`, show me a summary of each output file, and fix any issues found.
+
+## Milestone 4: Website
+- [ ] **4.1 Page structure + styles.** Refs: SPEC W1–W6, §6. Semantic HTML, mobile-first CSS, disclaimer footer.
+- [ ] **4.2 Rendering.** Refs: SPEC W1–W4, W6. Load the JSON files in parallel and render each section, with loading, empty, and error states. Use `textContent` only.
+- [ ] **4.3 Filters.** Refs: SPEC W4. Jurisdiction, tag, and search, with state synced to the URL query string.
+- [ ] **4.4 Health banner.** Refs: SPEC W1. Done when: manually editing a local copy of `meta.json` to a stale date shows the banner.
+
+## Milestone 5: Automation and release
+- [ ] **5.1 Update workflow.** Refs: SPEC A1, `.claude/rules/github-actions.md`. Done when: a manual `workflow_dispatch` run on GitHub commits data (if changed) and deploys Pages successfully.
+- [ ] **5.2 README.** Done when: someone could set up the project from scratch by following it.
+- [ ] **5.3 Release v1.0.0.** Done when: SPEC §7 checklist is complete, CHANGELOG has a 1.0.0 section, and a git tag `v1.0.0` exists.
+
+## Backlog (v2): do not start without approval
+- CRS cut-off trend chart (inline SVG, no chart library)
+- Atom feed of this site, so users can subscribe
+- Alerts for new draws (email or Telegram via Actions secrets)
+- Plain-language AI summaries of IRCC releases (Anthropic API key in secrets, clearly labelled as AI-generated, always linked to source)
+- More provinces' PNP pages; Canada Gazette; IRCC processing times
+- "What changed" diff view for watched pages

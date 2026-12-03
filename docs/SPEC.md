@@ -1,0 +1,238 @@
+# Product Specification: Canada Immigration Tracker
+
+Status: v1 draft · Owner: <IMRAN AHMED> · Last updated: 2026-10-19
+
+## 1. Overview
+Canadian immigration rules, draws, and provincial programs change often, and the
+information is scattered across many government pages. This project builds a free,
+automatically updated website that gathers official updates in one place, shows
+what changed and when, and links back to the official source for every item.
+
+## 2. Goals and non-goals
+
+### Goals (v1)
+- G1: Show the latest IRCC news releases and Government of Canada immigration news.
+- G2: Show Express Entry draw results (round, date, category, invitations, CRS cut-off).
+- G3: Detect and highlight when key official pages change (e.g., OINP updates, high-wage occupations list).
+- G4: Update automatically at least every 4 hours with no manual work.
+- G5: Cost $0 to run (GitHub Actions + GitHub Pages only).
+
+### Non-goals (v1)
+- Not legal or immigration advice. No eligibility verdicts, no CRS calculator.
+- No user accounts, backend server, or database.
+- No republishing of full articles from news sites.
+- No scraping of sites whose terms or robots.txt forbid it.
+
+## 3. Users
+- Primary: temporary residents in Canada (students, graduates, workers) tracking PR pathways.
+- Secondary: anyone following Canadian immigration policy.
+
+Users mainly need answers to "What changed recently?", "When was the last draw and what was the cut-off?", and "Where is the official source?"
+
+## 4. Functional requirements (v1)
+
+### 4.1 Data collection
+
+**F1: News feeds.** Fetch the Atom/RSS feeds listed in `config/sources.yaml` with `type: feed`. Each entry becomes a NewsItem (§5.1).
+
+**F2: Express Entry draws.** Fetch IRCC's Express Entry rounds JSON (`type: ee_draws`). Each round becomes a Draw (§5.2). Field mapping is documented in `docs/DATA_SOURCES.md`.
+
+**F3: Page change watch.** For each `type: page_watch` source:
+1. Fetch the page and extract the element matching `selector` (default `main`).
+2. Remove elements matching `ignore_selectors`.
+3. Normalize whitespace and hash the text with SHA-256.
+
+A different hash from the previous run means the page changed (§5.3). The first run records a baseline and does not count as a change.
+
+**F4: Tagging.** Assign tags to NewsItems using keyword rules in `config/sources.yaml` under `tagging`. Matching is case-insensitive, whole-word, and runs on title + summary. The tag vocabulary is fixed by the config, and an item may have zero or more tags.
+
+### 4.2 Pipeline behaviour
+
+**P1: CLI.**
+
+```
+python -m tracker [--source ID ...] [--dry-run] [--log-level {DEBUG,INFO,WARNING,ERROR}]
+```
+- `--source` limits the run to the given source IDs (repeatable).
+- `--dry-run` fetches, parses, and validates, but writes nothing.
+
+**P2: Merge and dedupe.** Load the existing `site/data/*.json` first, merge new records into it, then write it back.
+- News is deduplicated by `id` (§5.1). The first-seen record is kept, and tags from a later duplicate are merged into it.
+- Draws are deduplicated by `round`. Values from the newest fetch win.
+
+**P3: Retention.** Keep news items from the last 365 days, with a maximum of 1,000 items, dropping the oldest first. Keep all draws.
+
+**P4: Failure isolation.** Each source runs inside its own error boundary. A failing source:
+- is logged with the reason,
+- is recorded in `meta.json` with `status: "error"`,
+- leaves that source's previously stored data unchanged,
+- never stops other sources from running.
+
+**P5: Validation.** Every output file is validated against its JSON Schema in `schemas/` before it is written. Invalid output is not written, and the run fails.
+
+**P6: Atomic, deterministic writes.** Write to a temp file, then rename it into place. Use UTF-8, 2-space indent, sorted keys, and a trailing newline.
+
+**P7: Politeness.**
+- User-Agent comes from config and includes the repo URL.
+- Timeout is 20 s.
+- Up to 2 retries with exponential backoff on timeouts and 5xx responses. No retries on 4xx.
+- At most 1 request per second per host.
+
+**P8: Exit codes.**
+- `0`: at least one source succeeded and all files validated.
+- `1`: every source failed, or validation failed.
+- `2`: bad CLI usage or invalid config.
+
+### 4.3 Website (single page, `site/index.html`)
+
+**W1: Status header.** Shows "Last updated" in the visitor's local time, with the ISO timestamp in a `title` attribute. Shows a warning banner if any enabled source's `last_success_at` is older than 48 hours.
+
+**W2: Express Entry draws.** A table of the 10 most recent draws (round, date, category, invitations, CRS cut-off), with a link to IRCC's official rounds page.
+
+**W3: Recently changed pages.** Watched pages that changed in the last 14 days, newest first. Each shows the page name, change time, and a link to the page.
+
+**W4: News list.** Newest first. Each item shows title (linked), source, date, and tags. Filters:
+- jurisdiction (All / Federal / Ontario),
+- tag (multi-select),
+- free-text search over title + summary.
+
+Filter state lives in the URL query string so filtered views are shareable.
+
+**W5: Disclaimer and attribution.** A visible footer note: "Not legal advice. Always confirm on the official source." Also lists the data sources with links.
+
+**W6: States.** Every section has loading, empty, and error states. A failed JSON load shows a friendly message, not a blank page.
+
+### 4.4 Automation
+
+**A1: Update workflow** (`.github/workflows/update.yml`).
+- Runs every 4 hours on a schedule, and manually via `workflow_dispatch`.
+- Runs the pipeline and commits `site/data/` only if something changed.
+- Deploys `site/` to GitHub Pages.
+
+**A2: CI workflow** (`.github/workflows/ci.yml`). Runs ruff, mypy, and pytest on every push and pull request.
+
+## 5. Data contracts
+All timestamps are ISO 8601 UTC with a `Z` suffix. Dates without a time use `YYYY-MM-DD`. Every file has a top-level `generated_at`. Schemas live in `schemas/<file>.schema.json` and must match this section exactly.
+
+### 5.1 `site/data/news.json`
+```json
+{
+  "generated_at": "2026-10-19T22:00:00Z",
+  "items": [
+    {
+      "id": "3f9a1c2b7d4e5f60",
+      "source_id": "ircc_news",
+      "source_name": "IRCC news releases",
+      "jurisdiction": "federal",
+      "title": "Canada refocusing Express Entry on top talent...",
+      "url": "https://www.canada.ca/en/immigration-refugees-citizenship/news/...",
+      "published_at": "2026-10-16T14:00:00Z",
+      "first_seen_at": "2026-10-16T16:17:00Z",
+      "summary": "Optional. Source-provided summary, max 300 chars.",
+      "tags": ["express-entry"]
+    }
+  ]
+}
+```
+- `id`: first 16 hex characters of SHA-256 of the canonical URL. To canonicalize:
+  - lowercase the scheme and host,
+  - drop the fragment,
+  - drop `utm_*` query params,
+  - drop any trailing slash.
+- `jurisdiction`: `"federal"` or `"ontario"` in v1. Extend as sources are added.
+- `summary`: optional. Strip HTML and truncate to 300 chars on a word boundary.
+- Items are sorted by `published_at` descending, then `id`.
+
+### 5.2 `site/data/draws.json`
+```json
+{
+  "generated_at": "2026-10-19T22:00:00Z",
+  "source_url": "https://www.canada.ca/content/dam/ircc/documents/json/ee_rounds_123_en.json",
+  "draws": [
+    {
+      "round": 450,
+      "date": "2026-10-16",
+      "category": "French-language proficiency 2026-Version 2",
+      "invitations": 5000,
+      "crs_cutoff": 435
+    }
+  ]
+}
+```
+Draws are sorted by `round` descending. `invitations` and `crs_cutoff` are integers; parse thousands separators.
+
+### 5.3 `site/data/watches.json`
+```json
+{
+  "generated_at": "2026-10-19T22:00:00Z",
+  "pages": [
+    {
+      "id": "oinp_updates",
+      "name": "OINP program updates",
+      "url": "https://www.ontario.ca/...",
+      "jurisdiction": "ontario",
+      "content_hash": "sha256 hex",
+      "last_checked_at": "2026-10-19T22:00:00Z",
+      "last_changed_at": "2026-10-16T08:00:00Z",
+      "changed_in_last_run": false,
+      "snippet": "First 280 chars of the extracted text, for context."
+    }
+  ]
+}
+```
+`last_changed_at` is `null` until the first real change after the baseline.
+
+### 5.4 `site/data/meta.json`
+```json
+{
+  "generated_at": "2026-10-19T22:00:00Z",
+  "run_id": "GitHub run ID, or 'local'",
+  "sources": [
+    {
+      "id": "ee_draws",
+      "status": "ok",
+      "items_fetched": 62,
+      "new_items": 1,
+      "error": null,
+      "last_success_at": "2026-10-19T22:00:00Z"
+    }
+  ]
+}
+```
+- `status` is one of `"ok"`, `"error"`, or `"skipped"` (disabled or filtered out).
+- On error, carry `last_success_at` forward from the previous `meta.json`.
+
+## 6. Non-functional requirements
+- **Reliability:** One broken source never breaks the site (P4).
+- **Performance:**
+  - no third-party JS or CDNs,
+  - total JSON under 1 MB,
+  - page interactive in under 2 s on a mid-range phone over 4G.
+- **Accessibility:**
+  - WCAG 2.1 AA contrast and semantic HTML,
+  - every control has a label,
+  - fully keyboard navigable,
+  - usable at 360 px width.
+- **Security:**
+  - external text rendered only via `textContent`,
+  - secrets only in GitHub Actions secrets,
+  - least-privilege workflow permissions.
+- **Maintainability:**
+  - adding a feed or watched page needs only config + docs, no code,
+  - code style per `.claude/rules/`,
+  - test coverage of `src/tracker/` at 80% or higher.
+
+## 7. v1 release acceptance criteria
+- [ ] All Milestone 0–5 tasks in `docs/TASKS.md` are checked.
+- [ ] A scheduled run on GitHub succeeded at least twice in a row and deployed the site.
+- [ ] Disabling the network for one source (simulated in tests) still produces a valid site.
+- [ ] Lighthouse accessibility score of 90 or higher on the deployed page.
+- [ ] README explains setup, local development, and deployment from scratch.
+
+## 8. Future work
+See the "Backlog (v2)" section of `docs/TASKS.md`. Don't start backlog items without approval.
+
+## 9. Open questions
+- Q1: Exact current URL of Ontario's OINP updates page. (Resolve in TASKS 2.1.)
+- Q2: Which other provinces' PNP pages to watch in v2?
+- Q3: Custom domain, or the default `<user>.github.io/<repo>`?

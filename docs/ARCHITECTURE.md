@@ -1,0 +1,82 @@
+# Architecture
+
+## Data flow
+```
+config/sources.yaml
+        │  loaded + validated by tracker.config
+        ▼
+python -m tracker  ──►  tracker.pipeline.run()
+                              │
+            for each enabled source (own try/except boundary)
+                              ▼
+               tracker.sources.<type>.fetch(source, http)
+                              │ uses tracker.http (UA, timeout, retries, rate limit)
+                              ▼
+               parse → models (pure functions, no I/O)
+                              ▼
+               tracker.tagging (news only)
+                              ▼
+               tracker.storage: load existing → merge/dedupe/retain
+                              → validate against schemas/ → atomic write
+                              ▼
+                        site/data/*.json
+                              ▼
+         site/index.html + site/assets/app.js (fetch + render in browser)
+```
+
+## Modules (`src/tracker/`)
+| Module | Responsibility | Does NOT |
+|---|---|---|
+| `__main__.py` | Parse CLI args, set up logging, call `pipeline.run`, map result to exit code | Contain business logic |
+| `config.py` | Load `sources.yaml` into frozen dataclasses; validate fields; raise `ConfigError` | Fetch anything |
+| `errors.py` | Exception hierarchy: `TrackerError` → `ConfigError`, `FetchError`, `ParseError`, `ValidationError` | — |
+| `http.py` | One shared `requests.Session`: User-Agent, timeout, retry/backoff, per-host rate limit | Parse content |
+| `models.py` | Frozen dataclasses `NewsItem`, `Draw`, `PageWatch`, `SourceStatus`, with `to_dict()` | Do I/O |
+| `sources/base.py` | `Source` protocol and `SourceResult` type | — |
+| `sources/feed.py` | Atom/RSS → `NewsItem` via feedparser | Tag items |
+| `sources/ee_draws.py` | IRCC EE JSON → `Draw`; strict field validation | Write files |
+| `sources/page_watch.py` | HTML → extracted text → hash → `PageWatch` | Decide what changed (storage merge does) |
+| `tagging.py` | Whole-word, case-insensitive keyword tagging | Fetch anything |
+| `storage.py` | Read existing JSON, merge, dedupe, retention, schema validation, atomic deterministic write | Fetch anything |
+| `pipeline.py` | Orchestrate sources, isolate failures, build `meta.json` | Parse source formats |
+
+## Design principles
+- **Pure core, I/O at the edges:** Parsers take strings or bytes and return models, so tests feed fixtures directly.
+- **Config over code:** New feeds and watched pages are YAML entries. A new source *type* needs a module.
+- **Fail loudly, fail locally:** Raise specific exceptions inside a source and catch them only at the pipeline boundary.
+- **Deterministic output:** Same input produces byte-identical JSON, so git history is a clean audit log.
+
+## Testing strategy
+- **Unit tests per module:**
+  - parsers use real responses saved in `tests/fixtures/`,
+  - merge, dedupe, and retention use small hand-written inputs.
+- **Pipeline test:** One source raises, the others succeed. Assert valid output plus the correct `meta.json`.
+- **Schema test:** Every fixture-driven output validates against `schemas/`.
+- **Network guard:** `tests/conftest.py` has an autouse fixture that patches `requests.Session.request` to raise, so any accidental network call fails the test.
+- **Test style:** Arrange / Act / Assert, one behaviour per test, names like `test_<unit>_<condition>_<expected>`.
+
+## Frontend (`site/`)
+- `index.html`: semantic structure for the W1–W6 sections in SPEC §4.3
+- `assets/app.js`: entry module; loads JSON in parallel and calls one render function per section
+- `assets/filters.js`: filter state ↔ URL query string
+- `assets/format.js`: date and number formatting via `Intl`
+- `assets/styles.css`: mobile-first, CSS custom properties for colours and spacing
+
+## Workflows
+- `ci.yml`: push/PR → ruff, mypy, pytest
+- `update.yml`: schedule + manual → pipeline → commit data if changed → deploy Pages
+
+## Decisions
+Record new decisions here: date, decision, why, alternatives considered.
+
+- **D1 (2026-10-19) Static site + JSON committed to the repo.**
+  - Why: free hosting; the committed JSON persists state between runs, which `first_seen_at` and change detection need; git history doubles as an audit log.
+  - Rejected: a database or hosted backend (cost, complexity).
+- **D2 (2026-10-19) Vanilla JS, no build step.**
+  - Why: few moving parts, easy to maintain.
+  - Rejected: React or Astro (overkill for one page).
+- **D3 (2026-10-19) Change detection for pages without feeds.**
+  - Why: no structured parsing that breaks whenever page layout changes.
+  - Trade-off: we know *that* a page changed, not *what* changed. A diff view may come in v2.
+- **D4 (2026-10-19) Config-driven source registry.**
+  - Why: adding a source becomes a reviewable YAML change instead of new code.

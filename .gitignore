@@ -1,0 +1,25 @@
+# Files that must never be committed: build output, caches, environments, and secrets.
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+
+# Tool caches and coverage reports
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Secrets and personal settings
+.env
+.env.*
+CLAUDE.local.md

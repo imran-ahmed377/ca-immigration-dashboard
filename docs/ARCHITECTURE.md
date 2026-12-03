@@ -80,3 +80,6 @@ Record new decisions here: date, decision, why, alternatives considered.
   - Trade-off: we know *that* a page changed, not *what* changed. A diff view may come in v2.
 - **D4 (2026-10-19) Config-driven source registry.**
   - Why: adding a source becomes a reviewable YAML change instead of new code.
+- **D5 (2026-12-03) setuptools build, with coding standards enforced by ruff.**
+  - Why: setuptools is the standard build backend and supports the `src/` layout directly. Ruff checks docstrings, type hints, `print`, commented-out code, and magic numbers, so CI catches violations instead of reviewers.
+  - Rejected: hatchling (no benefit for one small package); ruff's default rules only (they miss most of the standards in CLAUDE.md).

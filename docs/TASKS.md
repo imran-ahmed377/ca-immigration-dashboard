@@ -6,7 +6,7 @@ How to use this file:
 - Tick `[x]` only after every "Done when" item is true and lint, types, and tests pass.
 
 ## Milestone 0: Project setup
-- [ ] **0.1 Scaffold the repo.** Refs: CLAUDE.md, ARCHITECTURE.md
+- [x] **0.1 Scaffold the repo.** Refs: CLAUDE.md, ARCHITECTURE.md
   - Create `pyproject.toml`:
     - package `tracker` in `src/`, Python >= 3.12,
     - runtime deps from CLAUDE.md, plus `dev` extras (pytest, pytest-cov, ruff, mypy, types-requests, types-PyYAML),

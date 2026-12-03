@@ -1,0 +1,70 @@
+# Packaging metadata and tool configuration (ruff, mypy, pytest) for the tracker pipeline.
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ca-immigration-dashboard"
+version = "0.1.0"
+description = "Collects official Canadian immigration updates into JSON for a static website."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "requests",
+    "feedparser",
+    "beautifulsoup4",
+    "pyyaml",
+    "jsonschema",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "ruff",
+    "mypy",
+    "types-requests",
+    "types-PyYAML",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+# Beyond the basics, these rules enforce the coding standards in CLAUDE.md.
+[tool.ruff.lint]
+select = [
+    "E",       # pycodestyle errors
+    "W",       # pycodestyle warnings
+    "F",       # pyflakes, including unused imports
+    "I",       # import sorting
+    "B",       # likely bugs
+    "UP",      # modern Python syntax
+    "SIM",     # simplifications
+    "D",       # docstrings on every module, class, and function
+    "ANN",     # type hints on every function; ANN401 flags Any
+    "T20",     # no print
+    "ERA",     # no commented-out code
+    "PLR2004", # no magic numbers
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+# Literal expected values make test assertions easier to read.
+"tests/**" = ["PLR2004"]
+
+[tool.mypy]
+files = ["src"]
+python_version = "3.12"
+strict = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]

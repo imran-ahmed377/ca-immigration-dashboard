@@ -83,3 +83,7 @@ Record new decisions here: date, decision, why, alternatives considered.
 - **D5 (2026-12-03) setuptools build, with coding standards enforced by ruff.**
   - Why: setuptools is the standard build backend and supports the `src/` layout directly. Ruff checks docstrings, type hints, `print`, commented-out code, and magic numbers, so CI catches violations instead of reviewers.
   - Rejected: hatchling (no benefit for one small package); ruff's default rules only (they miss most of the standards in CLAUDE.md).
+- **D6 (2026-12-03) Strict config validation, with one exception for disabled sources.**
+  - Why: unknown keys, misplaced selectors, and wrong types are nearly always typos, so the loader rejects them instead of ignoring them. Only enabled sources need a valid `http(s)` URL, so a source can be registered with a placeholder until its URL is confirmed.
+  - Trade-off: types and jurisdictions are fixed lists in `config.py`, so the first source for a new province needs a small code and schema change. Later sources for that province are config only.
+  - Rejected: requiring a valid URL for every source (it would reject the planned `oinp_updates` entry); ignoring unknown keys (a misspelled field would silently do nothing).

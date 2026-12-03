@@ -11,3 +11,4 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - Test guard that fails any test that tries to use the network through `requests`.
 - MIT license file.
 - CI workflow that runs ruff, mypy, and pytest on every push and pull request.
+- Source registry (`config/sources.yaml`) with a validating loader, and the shared exception hierarchy.

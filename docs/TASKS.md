@@ -19,7 +19,7 @@ How to use this file:
   - Done when: `.github/workflows/ci.yml` runs ruff, mypy, and pytest on push and pull requests, and passes on GitHub.
 
 ## Milestone 1: Core infrastructure
-- [ ] **1.1 Errors + config loader.** Refs: SPEC §4.1, DATA_SOURCES.md
+- [x] **1.1 Errors + config loader.** Refs: SPEC §4.1, DATA_SOURCES.md
   - `errors.py`, plus `config.py` with frozen dataclasses and validation (unique IDs, known types, `selector` only for page_watch, etc.).
   - Add `config/sources.yaml` exactly as shown in DATA_SOURCES.md.
   - Done when: tests cover a valid config and at least 4 invalid-config cases.

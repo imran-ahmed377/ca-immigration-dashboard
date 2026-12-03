@@ -34,7 +34,7 @@ Rules for every source:
 ```yaml
 # Registry of all data sources. Validated by tracker/config.py at startup.
 # Adding a feed or watched page should only require a new entry here.
-user_agent: "CanadaImmigrationTracker/1.0 (+https://github.com/YOUR_USERNAME/ca-immigration-dashboard)"
+user_agent: "CanadaImmigrationTracker/1.0 (+https://github.com/imran-ahmed377/ca-immigration-dashboard)"
 
 sources:
   - id: ircc_news

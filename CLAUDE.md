@@ -24,7 +24,7 @@ Read the docs relevant to the current task before starting. Don't rely on memory
 
 ## Commands
 ```bash
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"                              # package + dev tools
 python -m tracker                                     # full pipeline (uses the network)
 python -m tracker --source ee_draws                   # one source only

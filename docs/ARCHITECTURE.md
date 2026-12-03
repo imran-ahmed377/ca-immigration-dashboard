@@ -52,7 +52,7 @@ python -m tracker  ──►  tracker.pipeline.run()
   - merge, dedupe, and retention use small hand-written inputs.
 - **Pipeline test:** One source raises, the others succeed. Assert valid output plus the correct `meta.json`.
 - **Schema test:** Every fixture-driven output validates against `schemas/`.
-- **Network guard:** `tests/conftest.py` has an autouse fixture that patches `requests.Session.request` to raise, so any accidental network call fails the test.
+- **Network guard:** `tests/conftest.py` has an autouse fixture that patches `requests.Session.request` and `HTTPAdapter.send` (which prepared requests use) to call `pytest.fail`. Any accidental `requests` call fails the test, even inside an `except Exception` block.
 - **Test style:** Arrange / Act / Assert, one behaviour per test, names like `test_<unit>_<condition>_<expected>`.
 
 ## Frontend (`site/`)

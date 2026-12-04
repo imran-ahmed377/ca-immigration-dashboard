@@ -112,7 +112,7 @@ Filter state lives in the URL query string so filtered views are shareable.
 **A2: CI workflow** (`.github/workflows/ci.yml`). Runs ruff, mypy, and pytest on every push and pull request.
 
 ## 5. Data contracts
-All timestamps are ISO 8601 UTC with a `Z` suffix. Dates without a time use `YYYY-MM-DD`. Every file has a top-level `generated_at`. Schemas live in `schemas/<file>.schema.json` and must match this section exactly.
+All timestamps are ISO 8601 UTC with a `Z` suffix. Dates without a time use `YYYY-MM-DD`. Every file has a top-level `generated_at`: the time of the run that last changed the file's content. In `meta.json` it is always the time of the latest run. Schemas live in `schemas/<file>.schema.json` and must match this section exactly.
 
 ### 5.1 `site/data/news.json`
 ```json
@@ -180,7 +180,7 @@ Draws are sorted by `round` descending. `invitations` and `crs_cutoff` are integ
   ]
 }
 ```
-`last_changed_at` is `null` until the first real change after the baseline.
+`last_changed_at` is `null` until the first real change after the baseline. Pages are sorted by `id`.
 
 ### 5.4 `site/data/meta.json`
 ```json

@@ -26,6 +26,7 @@ dev = [
     "pytest-cov",
     "ruff",
     "mypy",
+    "types-jsonschema",
     "types-requests",
     "types-PyYAML",
 ]

@@ -94,3 +94,8 @@ Record new decisions here: date, decision, why, alternatives considered.
 - **D8 (2026-12-03) Strict schemas that check formats with patterns.**
   - Why: the `jsonschema` library ignores `format` unless it is set up specially, so timestamps, dates, hashes, and URLs use `pattern`. URLs must be `http(s)`, which keeps unsafe links such as `javascript:` out of the site's data. Unknown fields are rejected.
   - Trade-off: one bad record makes its whole file invalid, which fails the run (SPEC P5). Source modules must therefore catch bad values first, so that only that source fails.
+- **D9 (2026-12-03) Storage validates everything before writing anything, and unchanged files keep their `generated_at`.**
+  - Why: a failed validation leaves every file as it was, so the site never mixes data from different runs. Keeping the old time means `news.json` and `draws.json` appear in a commit only when their content changed.
+  - Trade-off: `meta.json` and `watches.json` record when sources were last checked, so every run still produces a commit.
+  - A corrupt stored file stops the run. Treating it as missing would overwrite the history with an empty start.
+  - Rejected: a new `generated_at` in every file on every run (every file would show a change every 4 hours).

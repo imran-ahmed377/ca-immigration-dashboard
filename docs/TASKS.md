@@ -27,7 +27,7 @@ How to use this file:
   - Done when: tests with a mocked transport cover the User-Agent header, timeout, retry on 5xx, no retry on 4xx, and rate limiting.
 - [x] **1.3 Models + JSON Schemas.** Refs: SPEC §5
   - Done when: `models.py` dataclasses and `schemas/*.schema.json` exist, and a test checks that `to_dict()` output validates against each schema.
-- [ ] **1.4 Storage.** Refs: SPEC P2, P3, P5, P6
+- [x] **1.4 Storage.** Refs: SPEC P2, P3, P5, P6
   - Done when: tests cover load-missing-file, merge, dedupe, retention, invalid output rejected, and byte-identical output for identical input.
 
 ## Milestone 2: Sources

@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "site/data/watches.json",
+  "description": "Latest state of each watched page. Defined in docs/SPEC.md section 5.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "generated_at",
+    "pages"
+  ],
+  "properties": {
+    "generated_at": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/page"
+      }
+    }
+  },
+  "$defs": {
+    "timestamp": {
+      "description": "ISO 8601 UTC time with a Z suffix.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "url": {
+      "description": "Absolute web address. Other schemes, such as javascript:, are unsafe as links.",
+      "type": "string",
+      "pattern": "^https?://"
+    },
+    "jurisdiction": {
+      "description": "Must list every Jurisdiction in tracker/config.py.",
+      "enum": [
+        "federal",
+        "ontario"
+      ]
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "url",
+        "jurisdiction",
+        "content_hash",
+        "last_checked_at",
+        "last_changed_at",
+        "changed_in_last_run",
+        "snippet"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/text"
+        },
+        "name": {
+          "$ref": "#/$defs/text"
+        },
+        "url": {
+          "$ref": "#/$defs/url"
+        },
+        "jurisdiction": {
+          "$ref": "#/$defs/jurisdiction"
+        },
+        "content_hash": {
+          "description": "SHA-256 of the extracted text.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "last_checked_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "last_changed_at": {
+          "description": "Null until the first change after the baseline.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "changed_in_last_run": {
+          "type": "boolean"
+        },
+        "snippet": {
+          "type": "string",
+          "maxLength": 280
+        }
+      }
+    }
+  }
+}

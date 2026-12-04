@@ -140,7 +140,7 @@ All timestamps are ISO 8601 UTC with a `Z` suffix. Dates without a time use `YYY
   - drop `utm_*` query params,
   - drop any trailing slash.
 - `jurisdiction`: `"federal"` or `"ontario"` in v1. Extend as sources are added.
-- `summary`: optional. Strip HTML and truncate to 300 chars on a word boundary.
+- `summary`: optional. Leave the field out when the source has none. Strip HTML and truncate to 300 chars on a word boundary.
 - Items are sorted by `published_at` descending, then `id`.
 
 ### 5.2 `site/data/draws.json`
@@ -200,7 +200,7 @@ Draws are sorted by `round` descending. `invitations` and `crs_cutoff` are integ
 }
 ```
 - `status` is one of `"ok"`, `"error"`, or `"skipped"` (disabled or filtered out).
-- On error, carry `last_success_at` forward from the previous `meta.json`.
+- On error, carry `last_success_at` forward from the previous `meta.json`. It is `null` if the source has never succeeded.
 
 ## 6. Non-functional requirements
 - **Reliability:** One broken source never breaks the site (P4).

@@ -13,3 +13,4 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - CI workflow that runs ruff, mypy, and pytest on every push and pull request.
 - Source registry (`config/sources.yaml`) with a validating loader, and the shared exception hierarchy.
 - HTTP client with a 20-second timeout, retries for timeouts and server errors, and a limit of one request per second per host.
+- Data models and JSON Schemas for the four files in `site/data/`.

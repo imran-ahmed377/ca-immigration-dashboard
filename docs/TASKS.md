@@ -25,7 +25,7 @@ How to use this file:
   - Done when: tests cover a valid config and at least 4 invalid-config cases.
 - [x] **1.2 HTTP client.** Refs: SPEC P7
   - Done when: tests with a mocked transport cover the User-Agent header, timeout, retry on 5xx, no retry on 4xx, and rate limiting.
-- [ ] **1.3 Models + JSON Schemas.** Refs: SPEC §5
+- [x] **1.3 Models + JSON Schemas.** Refs: SPEC §5
   - Done when: `models.py` dataclasses and `schemas/*.schema.json` exist, and a test checks that `to_dict()` output validates against each schema.
 - [ ] **1.4 Storage.** Refs: SPEC P2, P3, P5, P6
   - Done when: tests cover load-missing-file, merge, dedupe, retention, invalid output rejected, and byte-identical output for identical input.

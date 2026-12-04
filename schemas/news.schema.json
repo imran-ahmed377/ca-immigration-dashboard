@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "site/data/news.json",
+  "description": "News items collected from feeds. Defined in docs/SPEC.md section 5.1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "generated_at",
+    "items"
+  ],
+  "properties": {
+    "generated_at": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    }
+  },
+  "$defs": {
+    "timestamp": {
+      "description": "ISO 8601 UTC time with a Z suffix.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "url": {
+      "description": "Absolute web address. Other schemes, such as javascript:, are unsafe as links.",
+      "type": "string",
+      "pattern": "^https?://"
+    },
+    "jurisdiction": {
+      "description": "Must list every Jurisdiction in tracker/config.py.",
+      "enum": [
+        "federal",
+        "ontario"
+      ]
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "source_id",
+        "source_name",
+        "jurisdiction",
+        "title",
+        "url",
+        "published_at",
+        "first_seen_at",
+        "tags"
+      ],
+      "properties": {
+        "id": {
+          "description": "Start of the SHA-256 of the canonical URL.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "source_id": {
+          "$ref": "#/$defs/text"
+        },
+        "source_name": {
+          "$ref": "#/$defs/text"
+        },
+        "jurisdiction": {
+          "$ref": "#/$defs/jurisdiction"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "url": {
+          "$ref": "#/$defs/url"
+        },
+        "published_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "first_seen_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "summary": {
+          "description": "Left out when the source has no summary.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

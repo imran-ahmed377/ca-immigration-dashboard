@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "site/data/draws.json",
+  "description": "Express Entry rounds of invitations. Defined in docs/SPEC.md section 5.2.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "generated_at",
+    "source_url",
+    "draws"
+  ],
+  "properties": {
+    "generated_at": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "source_url": {
+      "$ref": "#/$defs/url"
+    },
+    "draws": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/draw"
+      }
+    }
+  },
+  "$defs": {
+    "timestamp": {
+      "description": "ISO 8601 UTC time with a Z suffix.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "url": {
+      "description": "Absolute web address. Other schemes, such as javascript:, are unsafe as links.",
+      "type": "string",
+      "pattern": "^https?://"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "draw": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "round",
+        "date",
+        "category",
+        "invitations",
+        "crs_cutoff"
+      ],
+      "properties": {
+        "round": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "invitations": {
+          "$ref": "#/$defs/count"
+        },
+        "crs_cutoff": {
+          "$ref": "#/$defs/count"
+        }
+      }
+    }
+  }
+}

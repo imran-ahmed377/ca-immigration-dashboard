@@ -91,3 +91,6 @@ Record new decisions here: date, decision, why, alternatives considered.
   - Why: the adapter sees every request, including retries and the redirects `requests` follows by itself, so nothing bypasses the limit. Retries wait 2 s, then 4 s.
   - Why fetch errors name only the exception type: library messages can vary between runs, and the text is committed in `meta.json`.
   - Rejected: urllib3's built-in `Retry` (it repeats requests below the adapter, so they would skip the rate limit).
+- **D8 (2026-12-03) Strict schemas that check formats with patterns.**
+  - Why: the `jsonschema` library ignores `format` unless it is set up specially, so timestamps, dates, hashes, and URLs use `pattern`. URLs must be `http(s)`, which keeps unsafe links such as `javascript:` out of the site's data. Unknown fields are rejected.
+  - Trade-off: one bad record makes its whole file invalid, which fails the run (SPEC P5). Source modules must therefore catch bad values first, so that only that source fails.

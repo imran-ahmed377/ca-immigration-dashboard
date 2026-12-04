@@ -12,3 +12,4 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - MIT license file.
 - CI workflow that runs ruff, mypy, and pytest on every push and pull request.
 - Source registry (`config/sources.yaml`) with a validating loader, and the shared exception hierarchy.
+- HTTP client with a 20-second timeout, retries for timeouts and server errors, and a limit of one request per second per host.

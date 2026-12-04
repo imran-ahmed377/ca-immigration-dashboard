@@ -87,3 +87,7 @@ Record new decisions here: date, decision, why, alternatives considered.
   - Why: unknown keys, misplaced selectors, and wrong types are nearly always typos, so the loader rejects them instead of ignoring them. Only enabled sources need a valid `http(s)` URL, so a source can be registered with a placeholder until its URL is confirmed.
   - Trade-off: types and jurisdictions are fixed lists in `config.py`, so the first source for a new province needs a small code and schema change. Later sources for that province are config only.
   - Rejected: requiring a valid URL for every source (it would reject the planned `oinp_updates` entry); ignoring unknown keys (a misspelled field would silently do nothing).
+- **D7 (2026-12-03) Retries written in `HttpClient`, with rate limiting in the transport adapter.**
+  - Why: the adapter sees every request, including retries and the redirects `requests` follows by itself, so nothing bypasses the limit. Retries wait 2 s, then 4 s.
+  - Why fetch errors name only the exception type: library messages can vary between runs, and the text is committed in `meta.json`.
+  - Rejected: urllib3's built-in `Retry` (it repeats requests below the adapter, so they would skip the rate limit).

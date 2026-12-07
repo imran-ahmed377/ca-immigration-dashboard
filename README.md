@@ -36,6 +36,10 @@ pytest && ruff check . && mypy src/                   # quality checks
 
 Scheduled workflows in public repos are disabled after 60 days without repository activity. Re-enable the workflow from the Actions tab if that happens.
 
+## Yearly maintenance
+Every January, Ontario starts a new OINP updates page. Update the `oinp_updates` URL as described in
+[`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md) ("Page watches").
+
 ## Data sources
 See [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md). Content belongs to its
 publishers; this site stores only titles, links, dates, and short summaries.

@@ -15,6 +15,7 @@ Rules for every source:
 | `ee_draws` | Express Entry rounds JSON | ee_draws | Verified 2026-12-07, field names confirmed |
 | `ircc_high_wage` | Express Entry high-wage occupations page | page_watch | Verified 2026-12-07 |
 | `oinp_updates` | 2026 OINP program updates (ontario.ca) | page_watch | Verified and enabled 2026-12-07. The URL changes every year (see notes) |
+| `oinp_main` | OINP main page (ontario.ca) | page_watch | Verified and enabled 2026-12-07 |
 
 ### Notes per source
 - **IRCC / GC news feeds:**
@@ -47,6 +48,8 @@ Rules for every source:
   - Inside `<main>`, the canada.ca "Page details" date and the ontario.ca "Updated:" line change only when the page is edited.
   - Outside `<main>`, canada.ca pages have a monitoring script that changes on every request. Hashing a whole page would report a change on every run.
   - **`oinp_updates` changes URL every year.** ontario.ca publishes a separate page for each year, such as `/page/2026-ontario-immigrant-nominee-program-updates`, and lists earlier years at the bottom. The URL must be updated when the 2027 page appears.
+    - `oinp_main` watches the main OINP page, whose "Review program updates" link points to the current year's page. Watches hash only text, and the link text has no year, so the switch shows up only if ontario.ca also changes the page's "Updated:" date, as it usually does when a page is edited.
+    - **Every January**, check the link on the main OINP page. When it points to the new year's page, verify that page, update the `oinp_updates` URL in `config/sources.yaml` and in this file, and add a verification-log row. The first run on the new URL records a fresh baseline.
   - ontario.ca's `robots.txt` sets `Crawl-delay: 1`, which the client's limit of one request per second per host meets. Neither site's `robots.txt` blocks the watched paths.
 - **Terms of use (checked 2026-12-07):**
   - canada.ca: non-commercial reproduction is allowed if the source is named, the copy is accurate, and it isn't presented as official or endorsed.
@@ -99,6 +102,15 @@ sources:
     ignore_selectors: []
     enabled: true
 
+  - id: oinp_main
+    name: OINP main page
+    type: page_watch
+    jurisdiction: ontario
+    url: "https://www.ontario.ca/page/ontario-immigrant-nominee-program-oinp"
+    selector: "main"
+    ignore_selectors: []
+    enabled: true
+
 # Keyword rules for tagging news (whole-word, case-insensitive, title + summary).
 tagging:
   express-entry: ["express entry", "comprehensive ranking system", "CRS", "invitations to apply"]
@@ -128,3 +140,4 @@ tagging:
 | 2026-12-07 | ee_draws | Field names and value formats confirmed against 458 rounds; fixture saved | Claude |
 | 2026-12-07 | ircc_high_wage | Page loads; one `<main>`; hash stable across two downloads; robots.txt and terms checked; excerpt saved | Claude |
 | 2026-12-07 | oinp_updates | URL found and confirmed; one `<main>`; hash stable across two downloads; robots.txt and terms checked; excerpt saved; enabled | Claude |
+| 2026-12-07 | oinp_main | Page loads; one `<main>`; hash stable across two downloads; links to the 2026 updates page; excerpt saved; enabled | Claude |

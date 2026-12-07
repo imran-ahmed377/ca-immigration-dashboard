@@ -10,12 +10,13 @@ They are stored byte for byte (`.gitattributes` turns off line-ending conversion
 | `ee_draws.json` | `ee_draws` | 2026-12-07 | Complete JSON response, 458 rounds |
 | `ircc_high_wage.html` | `ircc_high_wage` | 2026-12-07 | Excerpt (see below) |
 | `oinp_updates.html` | `oinp_updates` | 2026-12-07 | Excerpt (see below) |
+| `oinp_main.html` | `oinp_main` | 2026-12-07 | Excerpt (see below) |
 
 The URLs are in `config/sources.yaml`. Verification notes are in `docs/DATA_SOURCES.md`.
 
 ## Excerpts
 The feeds contain only titles, links, dates, and short summaries, so they are saved whole.
-The two web pages are cut down, because the project doesn't keep copies of full pages:
+The web pages are cut down, because the project doesn't keep copies of full pages:
 - Only the first ~1,200 and last ~400 characters of text inside `<main>` are kept. Elements left empty are removed.
 - Everything outside `<main>`, including `<head>` and scripts, is kept as served.
 - BeautifulSoup re-serialized the HTML, so markup details such as attribute quoting may differ from the original.

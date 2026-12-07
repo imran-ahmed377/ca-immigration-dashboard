@@ -16,3 +16,4 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - Data models and JSON Schemas for the four files in `site/data/`.
 - Storage that merges new data into the existing files, applies retention limits, and writes only validated output.
 - Real responses from each source saved as test fixtures. Source details verified, and the OINP updates page enabled.
+- Watch on the main OINP page, which links to the current year's updates page.

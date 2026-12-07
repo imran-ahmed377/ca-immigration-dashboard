@@ -135,7 +135,7 @@ The draws section and the footer of `site/index.html` link to official pages for
 |---|---|---|
 | IRCC newsroom: `https://www.canada.ca/en/immigration-refugees-citizenship/news.html` | footer | 2026-12-07 |
 | Government of Canada immigration news: same URL as `gc_immigration_topic` | footer | as a source |
-| Express Entry rounds of invitations: `https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds.html` | draws section, footer | Not yet. Inferred from the round links in IRCC's rounds file, which sit under `.../express-entry-rounds/`. |
+| Express Entry rounds of invitations: `https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds.html` | draws section, footer | 2026-12-07 |
 | High-wage occupations: same URL as `ircc_high_wage` | footer | as a source |
 | OINP: same URL as `oinp_main` | footer | as a source |
 
@@ -156,3 +156,4 @@ The draws section and the footer of `site/index.html` link to official pages for
 | 2026-12-07 | oinp_updates | URL found and confirmed; one `<main>`; hash stable across two downloads; robots.txt and terms checked; excerpt saved; enabled | Claude |
 | 2026-12-07 | oinp_main | Page loads; one `<main>`; hash stable across two downloads; links to the 2026 updates page; excerpt saved; enabled | Claude |
 | 2026-12-07 | IRCC newsroom (site link) | Page loads; its news list comes from the same api.io.canada.ca feeds as `ircc_news` | Claude |
+| 2026-12-07 | Express Entry rounds page (site link) | HTTP 200 with no redirect; lists every round with date, type, invitations, and CRS cut-off | Claude |

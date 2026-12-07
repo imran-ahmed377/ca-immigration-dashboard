@@ -41,6 +41,7 @@ Rules for every source:
 
   - Other fields are ignored: the score distribution (`dd1` to `dd18`), descriptive text, and HTML links (`drawNumberURL`, `mitext`).
   - `round` is stored as text, so rounds `91a` and `91b` stay separate (decided 2026-12-07, SPEC §5.2).
+  - The parser also accepts JSON numbers in these fields, in case IRCC stops quoting them. Any other change fails the source (SPEC F2).
   - The file is about 750 KB.
 - **Page watches:**
   - canada.ca and ontario.ca pages put content in `<main>`. Both watched pages have exactly one `<main>` (2026-12-07).

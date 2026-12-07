@@ -19,3 +19,4 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - Real responses from each source saved as test fixtures. Source details verified, and the OINP updates page enabled.
 - Watch on the main OINP page, which links to the current year's updates page.
 - Feed source that turns Atom and RSS entries into news items, with canonical IDs and cleaned, shortened summaries.
+- Express Entry source that reads IRCC's rounds file strictly, so a format change fails loudly instead of storing wrong draws.

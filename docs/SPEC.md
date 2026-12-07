@@ -39,6 +39,8 @@ Users mainly need answers to "What changed recently?", "When was the last draw a
 - If a response isn't RSS or Atom, or none of its entries can be used, the source fails (P4).
 
 **F2: Express Entry draws.** Fetch IRCC's Express Entry rounds JSON (`type: ee_draws`). Each round becomes a Draw (§5.2). Field mapping is documented in `docs/DATA_SOURCES.md`.
+- The file is undocumented, so one unexpected value fails the whole source, and the stored draws stay as they were (P4).
+- Unexpected values include a missing field, a malformed number, date, or round number, and a round number that appears twice.
 
 **F3: Page change watch.** For each `type: page_watch` source:
 1. Fetch the page and extract the element matching `selector` (default `main`).

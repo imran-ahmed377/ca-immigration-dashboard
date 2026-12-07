@@ -63,8 +63,10 @@ A different hash from the previous run means the page changed (§5.3). The first
 ```
 python -m tracker [--source ID ...] [--dry-run] [--log-level {DEBUG,INFO,WARNING,ERROR}]
 ```
-- `--source` limits the run to the given source IDs (repeatable).
+- `--source` limits the run to the given source IDs (repeatable). Other sources are recorded as `skipped` and keep their data. An unknown ID is bad usage.
 - `--dry-run` fetches, parses, and validates, but writes nothing.
+- Paths (`config/sources.yaml`, `schemas/`, `site/data/`) are relative to the current folder, so run the pipeline from the repository root.
+- `run_id` in `meta.json` comes from the `GITHUB_RUN_ID` environment variable, or is `"local"`.
 
 **P2: Merge and dedupe.** Load the existing `site/data/*.json` first, merge new records into it, then write it back.
 - News is deduplicated by `id` (§5.1). The first-seen record is kept, and tags from a later duplicate are merged into it.
@@ -90,7 +92,7 @@ python -m tracker [--source ID ...] [--dry-run] [--log-level {DEBUG,INFO,WARNING
 
 **P8: Exit codes.**
 - `0`: at least one source succeeded and all files validated.
-- `1`: every source failed, or validation failed.
+- `1`: no source succeeded (every selected source failed or was skipped), or validation failed.
 - `2`: bad CLI usage or invalid config.
 
 ### 4.3 Website (single page, `site/index.html`)

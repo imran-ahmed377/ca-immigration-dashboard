@@ -3,7 +3,7 @@
 import dataclasses
 import datetime as dt
 import logging
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 
 from tracker.config import Config, SourceConfig, SourceType
@@ -48,11 +48,23 @@ def run(
     *,
     now: dt.datetime,
     run_id: str,
+    only: Collection[str] | None = None,
+    dry_run: bool = False,
     fetchers: Mapping[SourceType, Fetcher] = FETCHERS,
 ) -> tuple[SourceStatus, ...]:
     """Fetch every enabled source, merge the results into the stored data, and write it.
 
     A failing source is recorded in `meta.json`, and its stored data stays as it was (SPEC P4).
+
+    Args:
+        config: The source registry.
+        storage: Where the data files are read and written.
+        http: The shared client for every download.
+        now: The time of this run.
+        run_id: Identifies the run in meta.json.
+        only: IDs of the sources to run. The others are skipped and keep their data.
+        dry_run: Validate the output without writing it (SPEC P1).
+        fetchers: The `fetch` function for each source type. Tests replace it.
 
     Returns:
         The status of each source, in config order.
@@ -63,7 +75,12 @@ def run(
     """
     stored = {file: storage.load(file) for file in DataFile}
     tagger = Tagger(config.tagging)
-    outcomes = [_run_source(source, http, now, fetchers, tagger) for source in config.sources]
+    outcomes = [
+        _run_source(source, http, now, fetchers, tagger)
+        if only is None or source.id in only
+        else _skip(source, "it was not selected")
+        for source in config.sources
+    ]
 
     bodies = _merge(config, stored, outcomes, now)
     statuses = _statuses(outcomes, stored, bodies, now)
@@ -73,7 +90,10 @@ def run(
     documents = {file: build_document(body, stored[file], now) for file, body in bodies.items()}
     meta = {"run_id": run_id, "sources": [status.to_dict() for status in statuses]}
     documents[DataFile.META] = build_document(meta, None, now)
-    storage.write_all(documents)
+    if dry_run:
+        storage.validate_all(documents)
+    else:
+        storage.write_all(documents)
     return statuses
 
 
@@ -86,8 +106,7 @@ def _run_source(
 ) -> _Outcome:
     """Fetch one source inside its own error boundary, and tag any news it returns."""
     if not source.enabled:
-        logger.info("%s: skipped because it is disabled", source.id)
-        return _Outcome(source, Status.SKIPPED)
+        return _skip(source, "it is disabled")
     try:
         result = fetchers[source.type](source, http, now)
         result = dataclasses.replace(result, news=tuple(tagger.tag(i) for i in result.news))
@@ -101,6 +120,12 @@ def _run_source(
         return _Outcome(source, Status.ERROR, error=f"Unexpected error ({type(err).__name__})")
     logger.info("%s: fetched %d records", source.id, result.count)
     return _Outcome(source, Status.OK, result)
+
+
+def _skip(source: SourceConfig, reason: str) -> _Outcome:
+    """Record a source that doesn't run this time, so its stored data stays as it is."""
+    logger.info("%s: skipped because %s", source.id, reason)
+    return _Outcome(source, Status.SKIPPED)
 
 
 def _merge(

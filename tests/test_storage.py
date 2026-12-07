@@ -150,6 +150,18 @@ def test_write_all_invalid_document_leaves_every_file_untouched(
     assert [path.name for path in data_dir.iterdir()] == ["news.json"]
 
 
+def test_validate_all_invalid_document_raises_without_writing(
+    storage: Storage, data_dir: Path
+) -> None:
+    """Checking alone never creates or changes files."""
+    with pytest.raises(ValidationError, match=r"draws\.json is invalid"):
+        storage.validate_all(
+            {DataFile.NEWS: _news_document(_news()), DataFile.DRAWS: {"draws": "none"}}
+        )
+
+    assert not data_dir.exists()
+
+
 def test_write_all_interrupted_write_keeps_old_file(
     storage: Storage, data_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

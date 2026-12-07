@@ -69,6 +69,15 @@ class Storage:
         if error is not None:
             raise ValidationError(f"{file}.json is invalid at {error.json_path}: {error.message}")
 
+    def validate_all(self, documents: Mapping[DataFile, JsonObject]) -> None:
+        """Check every document against its schema, without writing anything.
+
+        Raises:
+            ValidationError: For the first invalid document.
+        """
+        for file, document in documents.items():
+            self.validate(file, document)
+
     def write_all(self, documents: Mapping[DataFile, JsonObject]) -> None:
         """Validate every document, then write them all.
 
@@ -76,8 +85,7 @@ class Storage:
             ValidationError: If any document is invalid. Nothing is written in that case.
         """
         # Finish everything that can reject the data before touching the first file.
-        for file, document in documents.items():
-            self.validate(file, document)
+        self.validate_all(documents)
         contents = {self._path(file): _encode(document) for file, document in documents.items()}
 
         self._data_dir.mkdir(parents=True, exist_ok=True)

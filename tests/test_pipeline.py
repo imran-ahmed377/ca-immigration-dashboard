@@ -12,7 +12,7 @@ import pytest
 from tracker.config import Config, SourceConfig, SourceType, load_config
 from tracker.errors import FetchError, ValidationError
 from tracker.http import HttpClient
-from tracker.models import NewsItem, SourceStatus, Status
+from tracker.models import NewsItem, PageWatch, SourceStatus, Status
 from tracker.pipeline import run
 from tracker.sources import FETCHERS
 from tracker.sources.base import Fetcher, SourceResult
@@ -70,6 +70,8 @@ def _run(
     responses: Mapping[str, bytes | Exception] = RESPONSES,
     config: Config = CONFIG,
     fetchers: Mapping[SourceType, Fetcher] = FETCHERS,
+    only: frozenset[str] | None = None,
+    dry_run: bool = False,
 ) -> tuple[dict[str, SourceStatus], FakeHttp]:
     """Run the pipeline, and return each source's status by ID and the fake client."""
     http = FakeHttp(responses)
@@ -79,6 +81,8 @@ def _run(
         http,  # type: ignore[arg-type]
         now=now,
         run_id="local",
+        only=only,
+        dry_run=dry_run,
         fetchers=fetchers,
     )
     return {status.id: status for status in statuses}, http
@@ -275,6 +279,44 @@ def test_run_without_draws_source_leaves_draws_file_alone(storage: Storage) -> N
 
     assert storage.load(DataFile.DRAWS) is None
     assert storage.load(DataFile.NEWS) is not None
+
+
+# Options
+
+
+def test_run_only_selected_sources_run_and_others_keep_their_data(storage: Storage) -> None:
+    """Sources left out of `only` are skipped, keep their last success, and aren't fetched."""
+    _run(storage, NOW)
+
+    statuses, http = _run(storage, LATER, only=frozenset({"ee_draws"}))
+
+    assert http.urls == [_url("ee_draws")]
+    assert statuses["ee_draws"].last_success_at == LATER
+    assert statuses["ircc_news"].status is Status.SKIPPED
+    assert statuses["ircc_news"].last_success_at == NOW
+
+
+def test_run_dry_run_validates_without_writing(storage: Storage, tmp_path: Path) -> None:
+    """A dry run fetches and checks everything, but leaves the data folder untouched."""
+    statuses, http = _run(storage, dry_run=True)
+
+    assert len(http.urls) == len(CONFIG.sources)
+    assert {status.status for status in statuses.values()} == {Status.OK}
+    assert not (tmp_path / "data").exists()
+
+
+def test_run_dry_run_still_rejects_invalid_output(storage: Storage, tmp_path: Path) -> None:
+    """Validation runs in a dry run too, so it fails the same way a real run would."""
+
+    def unsafe(source: SourceConfig, http: HttpClient, now: dt.datetime) -> SourceResult:
+        """Return a page that the watches schema rejects."""
+        page = PageWatch(
+            source.id, "Page", "javascript:x", source.jurisdiction, "a" * 64, now, None, False, "x"
+        )
+        return SourceResult(pages=(page,))
+
+    with pytest.raises(ValidationError, match="watches.json is invalid"):
+        _run(storage, dry_run=True, fetchers=dict(FETCHERS) | {SourceType.PAGE_WATCH: unsafe})
 
 
 # Output

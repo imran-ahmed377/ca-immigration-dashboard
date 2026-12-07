@@ -118,7 +118,7 @@ def _run_source(
     except Exception as err:
         logger.exception("%s: failed with an unexpected error", source.id)
         return _Outcome(source, Status.ERROR, error=f"Unexpected error ({type(err).__name__})")
-    logger.info("%s: fetched %d records", source.id, result.count)
+    logger.info("%s: ok, %d fetched", source.id, result.count)
     return _Outcome(source, Status.OK, result)
 
 

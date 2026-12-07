@@ -45,7 +45,7 @@ How to use this file:
 ## Milestone 3: Pipeline
 - [x] **3.1 Orchestration.** Refs: SPEC P4, §5.4. Done when: a test where one source raises still produces valid files and the correct `meta.json`, including `last_success_at` carried forward.
 - [x] **3.2 CLI.** Refs: SPEC P1, P8. Done when: tests cover `--source`, `--dry-run` (no files written), and all three exit codes.
-- [ ] **3.3 First real run.** ASK BEFORE STARTING. Run `python -m tracker`, show me a summary of each output file, and fix any issues found.
+- [x] **3.3 First real run.** ASK BEFORE STARTING. Run `python -m tracker`, show me a summary of each output file, and fix any issues found.
 
 ## Milestone 4: Website
 - [ ] **4.1 Page structure + styles.** Refs: SPEC W1–W6, §6. Semantic HTML, mobile-first CSS, disclaimer footer.

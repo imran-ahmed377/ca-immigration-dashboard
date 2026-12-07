@@ -25,3 +25,4 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - Keyword tagging of news items from the rules in `config/sources.yaml`.
 - Pipeline that runs every source in isolation, tags news, merges into stored data, and records each source's outcome in `meta.json`.
 - Command line (`python -m tracker`) with `--source`, `--dry-run`, and `--log-level`, and the exit codes from SPEC P8.
+- First real pipeline run: all six sources succeeded, and its data is committed in `site/data/`.

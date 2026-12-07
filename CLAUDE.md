@@ -17,7 +17,7 @@ Read the docs relevant to the current task before starting. Don't rely on memory
 
 ## Tech stack
 - Python 3.12 pipeline as the package `src/tracker/`, run with `python -m tracker`
-- Runtime deps: requests, feedparser, beautifulsoup4, pyyaml, jsonschema
+- Runtime deps: requests, feedparser, beautifulsoup4, pyyaml, jsonschema, urllib3 (for its timeout error type)
 - Dev tools: pytest, ruff (lint + format), mypy (strict on `src/`)
 - Frontend: plain HTML, CSS, vanilla JavaScript (ES modules) in `site/`. No framework, no build step.
 - CI/CD: GitHub Actions in `.github/workflows/`, deployed to GitHub Pages

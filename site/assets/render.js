@@ -1,0 +1,448 @@
+/**
+ * Fills each section of the page from the data files (SPEC W1–W4, W6).
+ *
+ * Everything in site/data/ comes from outside sources, so it is treated as untrusted:
+ * - text is only ever set with textContent, so markup in it shows as plain text;
+ * - a URL becomes a link only if it starts with http:// or https://;
+ * - a record with missing or wrongly typed fields is skipped, not shown half-broken;
+ * - a file without the expected top-level shape puts its section in the error state.
+ */
+
+import {
+  formatCalendarDate,
+  formatDate,
+  formatDateTime,
+  formatNumber,
+  parseCalendarDate,
+  parseTimestamp,
+} from "./format.js";
+
+/** How many draws the table shows (SPEC W2). */
+const DRAWS_SHOWN = 10;
+
+/** How far back a watched page's change still counts as recent (SPEC W3). */
+const CHANGED_WINDOW_DAYS = 14;
+
+/** Milliseconds in one day. */
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+/** Only these schemes may become links, which keeps out javascript: and data: URLs. */
+const WEB_URL_PATTERN = /^https?:\/\//;
+
+/** Ids of the elements this module fills. Each must exist in index.html. */
+const IDS = Object.freeze({
+  lastUpdated: "last-updated",
+  drawsRows: "draws-rows",
+  changesList: "changes-list",
+  newsList: "news-list",
+});
+
+/** For each section, its message element and the element that holds its data. */
+const SECTIONS = Object.freeze({
+  draws: { state: "draws-state", content: "draws-table-wrap" },
+  changes: { state: "changes-state", content: "changes-list" },
+  news: { state: "news-state", content: "news-list" },
+});
+
+/** What each section says when it has nothing to show or its file failed (SPEC W6). */
+const MESSAGES = Object.freeze({
+  lastUpdatedError: "unavailable",
+  drawsEmpty: "No Express Entry draws have been recorded yet.",
+  drawsError: "The draws couldn't be loaded. Try again later, or see all rounds on canada.ca.",
+  changesEmpty: `None of the watched pages changed in the last ${CHANGED_WINDOW_DAYS} days.`,
+  changesError: "The watched pages couldn't be loaded. Try again later.",
+  newsEmpty: "No news has been collected yet.",
+  newsError: "The news couldn't be loaded. Try again later.",
+});
+
+/** A data file that doesn't have the shape the page expects. */
+export class DataError extends Error {
+  /**
+   * @param {string} message What is wrong, for the browser console.
+   */
+  constructor(message) {
+    super(message);
+    this.name = "DataError";
+  }
+}
+
+/**
+ * Show when the data was last updated, in the visitor's time zone (SPEC W1).
+ * @param {unknown} meta The parsed meta.json.
+ * @returns {void}
+ * @throws {DataError} If meta.json has no valid generated_at.
+ */
+export function renderLastUpdated(meta) {
+  const generatedAt = isRecord(meta) ? meta.generated_at : undefined;
+  const date = parseTimestamp(generatedAt);
+  if (date === null) {
+    throw new DataError('meta.json has no valid "generated_at"');
+  }
+  const time = byId(IDS.lastUpdated);
+  time.dateTime = generatedAt;
+  time.title = generatedAt;
+  time.textContent = formatDateTime(date);
+}
+
+/**
+ * Show that the last update time is unknown.
+ * @returns {void}
+ */
+export function showLastUpdatedError() {
+  byId(IDS.lastUpdated).textContent = MESSAGES.lastUpdatedError;
+}
+
+/**
+ * Fill the draws table with the most recent rounds (SPEC W2).
+ * @param {unknown} data The parsed draws.json.
+ * @returns {void}
+ * @throws {DataError} If draws.json has no draws list.
+ */
+export function renderDraws(data) {
+  const draws = keepValid(listField(data, "draws", "draws.json"), isDraw, "draws.json");
+  if (draws.length === 0) {
+    showMessage("draws", MESSAGES.drawsEmpty, false);
+    return;
+  }
+  // draws.json is already sorted newest round first (SPEC §5.2).
+  byId(IDS.drawsRows).replaceChildren(...draws.slice(0, DRAWS_SHOWN).map(drawRow));
+  showContent("draws");
+}
+
+/**
+ * List the watched pages that changed recently, newest first (SPEC W3).
+ * @param {unknown} data The parsed watches.json.
+ * @param {number} now The current time in milliseconds, as from Date.now().
+ * @returns {void}
+ * @throws {DataError} If watches.json has no pages list.
+ */
+export function renderChanges(data, now) {
+  const pages = keepValid(listField(data, "pages", "watches.json"), isPage, "watches.json");
+  const since = now - CHANGED_WINDOW_DAYS * MS_PER_DAY;
+  const recent = pages
+    .map((page) => ({ page, changedAt: parseTimestamp(page.last_changed_at) }))
+    .filter(({ changedAt }) => changedAt !== null && changedAt.getTime() >= since)
+    .sort((a, b) => b.changedAt.getTime() - a.changedAt.getTime());
+  if (recent.length === 0) {
+    showMessage("changes", MESSAGES.changesEmpty, false);
+    return;
+  }
+  const items = recent.map(({ page, changedAt }) => changeItem(page, changedAt));
+  byId(IDS.changesList).replaceChildren(...items);
+  showContent("changes");
+}
+
+/**
+ * Return the usable news items from news.json, newest first as stored (SPEC §5.1).
+ * @param {unknown} data The parsed news.json.
+ * @returns {object[]} The items that have every field the list needs.
+ * @throws {DataError} If news.json has no items list.
+ */
+export function newsItems(data) {
+  return keepValid(listField(data, "items", "news.json"), isNewsItem, "news.json");
+}
+
+/**
+ * Show news items in the news list, or the empty state if there are none (SPEC W4).
+ * @param {object[]} items Items from newsItems().
+ * @returns {void}
+ */
+export function renderNewsList(items) {
+  if (items.length === 0) {
+    showMessage("news", MESSAGES.newsEmpty, false);
+    return;
+  }
+  byId(IDS.newsList).replaceChildren(...items.map(newsItem));
+  showContent("news");
+}
+
+/**
+ * Put a section in its error state after its data file failed (SPEC W6).
+ * @param {"draws" | "changes" | "news"} section
+ * @returns {void}
+ */
+export function showError(section) {
+  showMessage(section, MESSAGES[`${section}Error`], true);
+}
+
+/**
+ * Build one table row for a draw. The round number labels the row for screen readers.
+ * @param {object} draw A draw that passed isDraw.
+ * @returns {HTMLTableRowElement}
+ */
+function drawRow(draw) {
+  const round = element("th", undefined, draw.round);
+  round.scope = "row";
+  const date = timeElement(draw.date, formatCalendarDate(parseCalendarDate(draw.date)));
+  const row = element("tr");
+  row.append(
+    round,
+    cell(date, "nowrap"),
+    cell(draw.category),
+    cell(formatNumber(draw.invitations), "numeric"),
+    cell(formatNumber(draw.crs_cutoff), "numeric"),
+  );
+  return row;
+}
+
+/**
+ * Build one table cell.
+ * @param {string | Node} content Text, added as a text node, or an element.
+ * @param {string} [className]
+ * @returns {HTMLTableCellElement}
+ */
+function cell(content, className) {
+  const td = element("td", className);
+  td.append(content);
+  return td;
+}
+
+/**
+ * Build one item of the changed pages list: the page's name as a link, and when it changed.
+ * @param {object} page A page that passed isPage.
+ * @param {Date} changedAt When the page last changed.
+ * @returns {HTMLLIElement}
+ */
+function changeItem(page, changedAt) {
+  const meta = element("p", "item-meta", "Changed ");
+  meta.append(timeElement(page.last_changed_at, formatDateTime(changedAt)));
+  const item = element("li");
+  item.append(linkOrText(page.url, page.name), meta);
+  return item;
+}
+
+/**
+ * Build one news item: linked title, source, date, the source's summary, and tags.
+ * @param {object} news An item that passed isNewsItem.
+ * @returns {HTMLLIElement}
+ */
+function newsItem(news) {
+  const heading = element("h3");
+  heading.append(linkOrText(news.url, news.title));
+  const published = parseTimestamp(news.published_at);
+  const meta = element("p", "item-meta", `${news.source_name} · `);
+  meta.append(timeElement(news.published_at, formatDate(published), formatDateTime(published)));
+  const item = element("li");
+  item.append(heading, meta);
+  if (news.summary !== undefined) {
+    item.append(element("p", "item-summary", news.summary));
+  }
+  if (news.tags.length > 0) {
+    item.append(tagList(news.tags));
+  }
+  return item;
+}
+
+/**
+ * Build the list of a news item's tags. The text carries the meaning, not the colour.
+ * @param {string[]} tags
+ * @returns {HTMLUListElement}
+ */
+function tagList(tags) {
+  const list = element("ul", "tags");
+  list.setAttribute("aria-label", "Tags");
+  list.append(...tags.map((tag) => element("li", "tag", tag)));
+  return list;
+}
+
+/**
+ * Create an element with an optional class and text.
+ * @param {string} tagName
+ * @param {string} [className]
+ * @param {string} [text] Set with textContent, so any markup in it shows as plain text.
+ * @returns {HTMLElement}
+ */
+function element(tagName, className, text) {
+  const node = document.createElement(tagName);
+  if (className !== undefined) {
+    node.className = className;
+  }
+  if (text !== undefined) {
+    node.textContent = text;
+  }
+  return node;
+}
+
+/**
+ * Link to a URL from the data, or show plain text if the URL isn't a web address.
+ * @param {unknown} url
+ * @param {string} text
+ * @returns {HTMLElement}
+ */
+function linkOrText(url, text) {
+  if (!isWebUrl(url)) {
+    return element("span", undefined, text);
+  }
+  const link = element("a", undefined, text);
+  link.href = url;
+  return link;
+}
+
+/**
+ * Create a <time> element whose machine-readable value is the original string.
+ * @param {string} value A date or timestamp from the data.
+ * @param {string} text What the visitor sees.
+ * @param {string} [title] Shown on hover.
+ * @returns {HTMLTimeElement}
+ */
+function timeElement(value, text, title) {
+  const time = element("time", undefined, text);
+  time.dateTime = value;
+  if (title !== undefined) {
+    time.title = title;
+  }
+  return time;
+}
+
+/**
+ * Show a section's message in place of its data.
+ * @param {"draws" | "changes" | "news"} section
+ * @param {string} message
+ * @param {boolean} isError Whether to style the message as an error.
+ * @returns {void}
+ */
+function showMessage(section, message, isError) {
+  const state = byId(SECTIONS[section].state);
+  state.textContent = message;
+  state.classList.toggle("state-error", isError);
+  state.hidden = false;
+  byId(SECTIONS[section].content).hidden = true;
+}
+
+/**
+ * Show a section's data and hide its message.
+ * @param {"draws" | "changes" | "news"} section
+ * @returns {void}
+ */
+function showContent(section) {
+  byId(SECTIONS[section].state).hidden = true;
+  byId(SECTIONS[section].content).hidden = false;
+}
+
+/**
+ * Find an element the page must have.
+ * @param {string} id
+ * @returns {HTMLElement}
+ * @throws {Error} If index.html has no element with this id.
+ */
+function byId(id) {
+  const found = document.getElementById(id);
+  if (found === null) {
+    throw new Error(`index.html has no element with id "${id}"`);
+  }
+  return found;
+}
+
+/**
+ * Return a top-level list from a data file.
+ * @param {unknown} data The parsed file.
+ * @param {string} field The list's key.
+ * @param {string} file The file's name, for the error message.
+ * @returns {unknown[]}
+ * @throws {DataError} If the file has no such list.
+ */
+function listField(data, field, file) {
+  const list = isRecord(data) ? data[field] : undefined;
+  if (!Array.isArray(list)) {
+    throw new DataError(`${file} has no "${field}" list`);
+  }
+  return list;
+}
+
+/**
+ * Keep the records that pass a check, and log how many were dropped.
+ * @param {unknown[]} records
+ * @param {(record: unknown) => boolean} isValid
+ * @param {string} file The file's name, for the console message.
+ * @returns {object[]}
+ */
+function keepValid(records, isValid, file) {
+  const valid = records.filter(isValid);
+  const skipped = records.length - valid.length;
+  if (skipped > 0) {
+    console.warn(`Skipped ${skipped} malformed record(s) in ${file}`);
+  }
+  return valid;
+}
+
+/**
+ * Check that a draw has every field the table shows.
+ * @param {unknown} draw
+ * @returns {boolean}
+ */
+function isDraw(draw) {
+  return (
+    isRecord(draw) &&
+    isText(draw.round) &&
+    parseCalendarDate(draw.date) !== null &&
+    isText(draw.category) &&
+    isCount(draw.invitations) &&
+    isCount(draw.crs_cutoff)
+  );
+}
+
+/**
+ * Check that a watched page has a name and a valid or null change time.
+ * @param {unknown} page
+ * @returns {boolean}
+ */
+function isPage(page) {
+  return (
+    isRecord(page) &&
+    isText(page.name) &&
+    (page.last_changed_at === null || parseTimestamp(page.last_changed_at) !== null)
+  );
+}
+
+/**
+ * Check that a news item has every field the list shows. The URL is checked when linked.
+ * @param {unknown} news
+ * @returns {boolean}
+ */
+function isNewsItem(news) {
+  return (
+    isRecord(news) &&
+    isText(news.title) &&
+    isText(news.source_name) &&
+    parseTimestamp(news.published_at) !== null &&
+    (news.summary === undefined || isText(news.summary)) &&
+    Array.isArray(news.tags) &&
+    news.tags.every(isText)
+  );
+}
+
+/**
+ * Check for a plain object, as opposed to null, an array, or a primitive.
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+function isRecord(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Check for a non-empty string.
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+function isText(value) {
+  return typeof value === "string" && value.length > 0;
+}
+
+/**
+ * Check for a whole number of zero or more.
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+function isCount(value) {
+  return Number.isInteger(value) && value >= 0;
+}
+
+/**
+ * Check that a URL is a web address that is safe to use as a link.
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+function isWebUrl(value) {
+  return typeof value === "string" && WEB_URL_PATTERN.test(value);
+}

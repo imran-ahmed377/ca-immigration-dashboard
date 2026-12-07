@@ -60,6 +60,7 @@ python -m tracker  ──►  tracker.pipeline.run()
 ## Frontend (`site/`)
 - `index.html`: semantic structure for the W1–W6 sections in SPEC §4.3
 - `assets/app.js`: entry module; loads JSON in parallel and calls one render function per section
+- `assets/render.js`: one render function per section, plus its empty and error states; checks every record before showing it
 - `assets/filters.js`: filter state ↔ URL query string
 - `assets/format.js`: date and number formatting via `Intl`
 - `assets/styles.css`: mobile-first, CSS custom properties for colours and spacing
@@ -117,3 +118,11 @@ Record new decisions here: date, decision, why, alternatives considered.
   - The yearly OINP updates page is left out of the footer because its URL changes every year. The OINP main page links to it.
   - On narrow screens the draws table keeps a 36rem minimum width and scrolls sideways inside a focusable region. WCAG 1.4.10 allows this for data tables. The cut-off column and an edge shadow show that it scrolls. Rejected: restyling rows as stacked cards, because changing a table's `display` removes its table semantics in some screen readers.
   - Colours are defined only as `:root` custom properties, and `tests/test_site.py` checks each foreground and background pair against WCAG 2.1 AA.
+- **D13 (2026-12-07) How the page loads and shows data.**
+  - All four files are requested at once, and each section renders as soon as its own file arrives. A failed, slow, or malformed file puts only its own section in the error state. Requests give up after 15 s, so no section says "Loading…" forever.
+  - Requests use `cache: "no-cache"`. GitHub Pages lets browsers keep files for 10 minutes, and this makes the browser check for a newer version on every visit. An unchanged file costs only a 304 reply.
+  - The data is untrusted even though the pipeline validates it. A record with missing or wrongly typed fields is skipped (and counted in the console). A file without its top-level list shows the error state. A URL becomes a link only if it starts with `http://` or `https://`, and otherwise shows as plain text.
+  - Dates use the `en-CA` locale. Timestamps show in the visitor's time zone with the zone name. Draw dates have no time, so they are formatted in UTC, which keeps the same calendar day in every time zone.
+  - News items also show the source's summary, which SPEC W4 doesn't list, because the search filter matches summaries and a match should be visible. Changed pages don't show their snippet, because it is the page's opening text, not what changed.
+  - `render.js` holds the section renderers, so `app.js` only loads files and `filters.js` (TASKS 4.3) can re-render the news list from the items it already has.
+  - Testing: the project has no JavaScript test runner. `tests/test_scripts.py` checks the modules as text (no HTML sinks, JSDoc, relative imports, ids and classes that exist). Behaviour was checked by loading the page in a browser with normal, broken, and hostile data. Rejected for now: Node's built-in test runner, which would add Node to the toolchain and CI.

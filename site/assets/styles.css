@@ -210,6 +210,11 @@ thead th {
   font-variant-numeric: tabular-nums;
 }
 
+/* Keeps short values such as dates on one line, so rows don't grow taller on phones. */
+.nowrap {
+  white-space: nowrap;
+}
+
 .more-link {
   margin-bottom: 0;
 }

@@ -22,3 +22,4 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - Express Entry source that reads IRCC's rounds file strictly, so a format change fails loudly instead of storing wrong draws.
 - Page watch source that hashes the visible text of a page's selected element and keeps a short snippet.
 - Watched pages ignore their menus and breadcrumbs, so snippets start with the page's own content.
+- Keyword tagging of news items from the rules in `config/sources.yaml`.

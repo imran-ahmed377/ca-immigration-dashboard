@@ -52,6 +52,9 @@ If nothing matches `selector`, or what matches has no text, the source fails (P4
 A different hash from the previous run means the page changed (§5.3). The first run records a baseline and does not count as a change.
 
 **F4: Tagging.** Assign tags to NewsItems using keyword rules in `config/sources.yaml` under `tagging`. Matching is case-insensitive, whole-word, and runs on title + summary. The tag vocabulary is fixed by the config, and an item may have zero or more tags.
+- Whole-word means a keyword can't touch a letter, digit, or underscore on either side, so "CRS" doesn't match "CRSX".
+- Title and summary are searched separately, so a phrase can't match across the two. Spaces in a phrase match any whitespace.
+- Tags are listed in config order.
 
 ### 4.2 Pipeline behaviour
 

@@ -40,7 +40,7 @@ How to use this file:
 - [x] **2.2 Feed source.** Refs: SPEC F1, §5.1. Done when: fixture tests cover parsing, canonical URL/id, summary cleanup and truncation, and missing dates.
 - [x] **2.3 Express Entry source.** Refs: SPEC F2, §5.2. Done when: fixture tests pass, and malformed payloads (missing `rounds`, missing field, bad number) raise `ParseError`.
 - [x] **2.4 Page watch source.** Refs: SPEC F3, §5.3. Done when: tests cover baseline, unchanged, changed, `ignore_selectors`, and missing selector (raises `ParseError`).
-- [ ] **2.5 Tagging.** Refs: SPEC F4. Done when: tests cover whole-word matching (e.g. "CRS" must not match "CRSX") and case-insensitivity.
+- [x] **2.5 Tagging.** Refs: SPEC F4. Done when: tests cover whole-word matching (e.g. "CRS" must not match "CRSX") and case-insensitivity.
 
 ## Milestone 3: Pipeline
 - [ ] **3.1 Orchestration.** Refs: SPEC P4, §5.4. Done when: a test where one source raises still produces valid files and the correct `meta.json`, including `last_success_at` carried forward.

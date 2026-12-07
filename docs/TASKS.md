@@ -37,7 +37,7 @@ How to use this file:
   - Find and confirm the OINP updates URL, set it in config, and set `enabled: true`.
   - Add rows to the verification log.
   - Done when: the fixtures are committed and DATA_SOURCES.md has no remaining "UNVERIFIED" or "TODO" entries for v1.
-- [ ] **2.2 Feed source.** Refs: SPEC F1, §5.1. Done when: fixture tests cover parsing, canonical URL/id, summary cleanup and truncation, and missing dates.
+- [x] **2.2 Feed source.** Refs: SPEC F1, §5.1. Done when: fixture tests cover parsing, canonical URL/id, summary cleanup and truncation, and missing dates.
 - [ ] **2.3 Express Entry source.** Refs: SPEC F2, §5.2. Done when: fixture tests pass, and malformed payloads (missing `rounds`, missing field, bad number) raise `ParseError`.
 - [ ] **2.4 Page watch source.** Refs: SPEC F3, §5.3. Done when: tests cover baseline, unchanged, changed, `ignore_selectors`, and missing selector (raises `ParseError`).
 - [ ] **2.5 Tagging.** Refs: SPEC F4. Done when: tests cover whole-word matching (e.g. "CRS" must not match "CRSX") and case-insensitivity.

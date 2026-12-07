@@ -126,7 +126,7 @@ def _parse_source(data: object, number: int) -> SourceConfig:
     # A disabled source may hold a placeholder URL until the real one is confirmed.
     enabled = _require_bool(raw["enabled"], f"{where}: enabled")
     url = _require_text(raw["url"], f"{where}: url")
-    if enabled and not _is_web_url(url):
+    if enabled and not is_web_url(url):
         raise ConfigError(f"{where}: url must be a full http(s) URL when enabled, got {url!r}")
 
     return SourceConfig(
@@ -156,7 +156,7 @@ def _parse_tagging(data: object) -> tuple[TagRule, ...]:
     return tuple(rules)
 
 
-def _is_web_url(url: str) -> bool:
+def is_web_url(url: str) -> bool:
     """Return whether `url` is absolute, with an http(s) scheme and a host."""
     # urlsplit raises ValueError on malformed hosts such as "https://[".
     try:

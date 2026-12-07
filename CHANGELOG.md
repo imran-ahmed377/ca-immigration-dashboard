@@ -18,3 +18,4 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - Storage that merges new data into the existing files, applies retention limits, and writes only validated output.
 - Real responses from each source saved as test fixtures. Source details verified, and the OINP updates page enabled.
 - Watch on the main OINP page, which links to the current year's updates page.
+- Feed source that turns Atom and RSS entries into news items, with canonical IDs and cleaned, shortened summaries.

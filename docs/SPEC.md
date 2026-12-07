@@ -34,6 +34,9 @@ Users mainly need answers to "What changed recently?", "When was the last draw a
 ### 4.1 Data collection
 
 **F1: News feeds.** Fetch the Atom/RSS feeds listed in `config/sources.yaml` with `type: feed`. Each entry becomes a NewsItem (§5.1).
+- `published_at` is the entry's published date, or its updated date if it has none.
+- An entry is skipped, with a logged warning, if it has neither date, no `http(s)` link, or no title.
+- If a response isn't RSS or Atom, or none of its entries can be used, the source fails (P4).
 
 **F2: Express Entry draws.** Fetch IRCC's Express Entry rounds JSON (`type: ee_draws`). Each round becomes a Draw (§5.2). Field mapping is documented in `docs/DATA_SOURCES.md`.
 
@@ -140,7 +143,7 @@ All timestamps are ISO 8601 UTC with a `Z` suffix. Dates without a time use `YYY
   - drop `utm_*` query params,
   - drop any trailing slash.
 - `jurisdiction`: `"federal"` or `"ontario"` in v1. Extend as sources are added.
-- `summary`: optional. Leave the field out when the source has none. Strip HTML and truncate to 300 chars on a word boundary.
+- `summary`: optional. Leave the field out when the source has none. Strip HTML and truncate to 300 chars on a word boundary. A shortened summary ends with "…", which counts towards the 300.
 - Items are sorted by `published_at` descending, then `id`.
 
 ### 5.2 `site/data/draws.json`

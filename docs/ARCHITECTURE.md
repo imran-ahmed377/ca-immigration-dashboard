@@ -99,3 +99,8 @@ Record new decisions here: date, decision, why, alternatives considered.
   - Trade-off: `meta.json` and `watches.json` record when sources were last checked, so every run still produces a commit.
   - A corrupt stored file stops the run. Treating it as missing would overwrite the history with an empty start.
   - Rejected: a new `generated_at` in every file on every run (every file would show a change every 4 hours).
+- **D10 (2026-12-07) Feed parsing details.**
+  - The stored `url` is the feed's own link. The canonical form is used only to compute the `id`.
+  - Markup is stripped from a title or summary only when the feed marks it as HTML, so a plain-text title can't lose words that look like tags.
+  - Content is passed to feedparser as a stream. Given a string or bytes, feedparser may try to open it as a URL or file.
+  - The shared `Source` protocol in `sources/base.py` waits until TASKS 3.1, when all three source types exist to design it against.

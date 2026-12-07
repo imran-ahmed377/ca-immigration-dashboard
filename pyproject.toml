@@ -68,6 +68,11 @@ files = ["src"]
 python_version = "3.12"
 strict = true
 
+# feedparser has no type hints and no stub package, so code that uses it checks every value.
+[[tool.mypy.overrides]]
+module = ["feedparser"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["-ra", "--strict-markers", "--strict-config"]

@@ -50,9 +50,12 @@ class NewsItem:
 
 @dataclass(frozen=True)
 class Draw:
-    """One Express Entry round of invitations (SPEC §5.2)."""
+    """One Express Entry round of invitations (SPEC §5.2).
 
-    round: int
+    `round` is text because two early rounds have a letter suffix: `91a` and `91b`.
+    """
+
+    round: str
     date: dt.date
     category: str
     invitations: int

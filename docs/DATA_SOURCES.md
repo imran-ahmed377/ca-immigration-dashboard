@@ -40,7 +40,7 @@ Rules for every source:
     | `drawCRS` | `crs_cutoff` | Digits |
 
   - Other fields are ignored: the score distribution (`dd1` to `dd18`), descriptive text, and HTML links (`drawNumberURL`, `mitext`).
-  - **Open question for TASKS 2.3:** SPEC §5.2 makes `round` an integer, but rounds `91a` and `91b` would both become 91.
+  - `round` is stored as text, so rounds `91a` and `91b` stay separate (decided 2026-12-07, SPEC §5.2).
   - The file is about 750 KB.
 - **Page watches:**
   - canada.ca and ontario.ca pages put content in `<main>`. Both watched pages have exactly one `<main>` (2026-12-07).

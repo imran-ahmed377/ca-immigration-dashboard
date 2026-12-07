@@ -42,7 +42,7 @@ def _news(number: int = 1, **changes: Any) -> NewsItem:  # noqa: ANN401
     return NewsItem(**(fields | changes))
 
 
-def _draw(number: int, crs_cutoff: int = 435) -> Draw:
+def _draw(number: str, crs_cutoff: int = 435) -> Draw:
     """Build a valid draw."""
     return Draw(number, dt.date(2026, 10, 16), "French", 5000, crs_cutoff)
 
@@ -269,15 +269,24 @@ def test_merge_news_over_1000_items_drops_the_oldest() -> None:
 
 def test_merge_draws_same_round_uses_fetched_values() -> None:
     """IRCC's corrections replace stored values, and other rounds are kept (SPEC P2)."""
-    stored = [_draw(449).to_dict(), _draw(450, crs_cutoff=400).to_dict()]
+    stored = [_draw("449").to_dict(), _draw("450", crs_cutoff=400).to_dict()]
 
-    merged = merge_draws(stored, [_draw(450, crs_cutoff=435), _draw(451)])
+    merged = merge_draws(stored, [_draw("450", crs_cutoff=435), _draw("451")])
 
     assert [(record["round"], record["crs_cutoff"]) for record in merged] == [
-        (451, 435),
-        (450, 435),
-        (449, 435),
+        ("451", 435),
+        ("450", 435),
+        ("449", 435),
     ]
+
+
+def test_merge_draws_rounds_sort_by_number_then_suffix() -> None:
+    """Text rounds sort as numbers, and lettered rounds keep their place (SPEC §5.2)."""
+    rounds = ["9", "91a", "100", "92", "91b", "90"]
+
+    merged = merge_draws([], [_draw(number) for number in rounds])
+
+    assert [record["round"] for record in merged] == ["100", "92", "91b", "91a", "90", "9"]
 
 
 # Watched pages

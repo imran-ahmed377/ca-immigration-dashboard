@@ -150,7 +150,7 @@ All timestamps are ISO 8601 UTC with a `Z` suffix. Dates without a time use `YYY
   "source_url": "https://www.canada.ca/content/dam/ircc/documents/json/ee_rounds_123_en.json",
   "draws": [
     {
-      "round": 450,
+      "round": "450",
       "date": "2026-10-16",
       "category": "French-language proficiency 2026-Version 2",
       "invitations": 5000,
@@ -159,7 +159,7 @@ All timestamps are ISO 8601 UTC with a `Z` suffix. Dates without a time use `YYY
   ]
 }
 ```
-Draws are sorted by `round` descending. `invitations` and `crs_cutoff` are integers; parse thousands separators.
+`round` is text, because two early rounds are numbered `91a` and `91b`. Draws are sorted by the number in `round` descending, then by letter suffix descending (`92`, `91b`, `91a`, `90`). `invitations` and `crs_cutoff` are integers; parse thousands separators.
 
 ### 5.3 `site/data/watches.json`
 ```json

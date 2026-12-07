@@ -50,8 +50,9 @@
       ],
       "properties": {
         "round": {
-          "type": "integer",
-          "minimum": 1
+          "description": "Round number as text. Two early rounds have a letter suffix: 91a and 91b.",
+          "type": "string",
+          "pattern": "^[1-9][0-9]*[a-z]?$"
         },
         "date": {
           "type": "string",

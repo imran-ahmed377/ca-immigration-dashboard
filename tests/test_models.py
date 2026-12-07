@@ -30,7 +30,7 @@ NEWS_ITEM = NewsItem(
     tags=("express-entry", "pnp"),
 )
 DRAW = Draw(
-    round=450,
+    round="450",
     date=dt.date(2026, 10, 16),
     category="French-language proficiency",
     invitations=5000,
@@ -102,7 +102,7 @@ def test_news_item_without_summary_omits_the_field() -> None:
 def test_draw_to_dict_matches_spec_shape() -> None:
     """Every field in SPEC §5.2 is present, with a plain date."""
     assert DRAW.to_dict() == {
-        "round": 450,
+        "round": "450",
         "date": "2026-10-16",
         "category": "French-language proficiency",
         "invitations": 5000,
@@ -179,6 +179,8 @@ def test_to_dict_output_validates_against_schema(
         pytest.param(replace(NEWS_ITEM, id="not-a-hash"), id="malformed-news-id"),
         pytest.param(replace(NEWS_ITEM, title=""), id="empty-title"),
         pytest.param(replace(DRAW, invitations="5,000"), id="number-as-text"),
+        pytest.param(replace(DRAW, round=450), id="round-as-number"),
+        pytest.param(replace(DRAW, round="91A"), id="round-capital-suffix"),
         pytest.param(replace(DRAW, crs_cutoff=-1), id="negative-number"),
         pytest.param(replace(PAGE_WATCH, content_hash="abc"), id="malformed-hash"),
         pytest.param(replace(PAGE_WATCH, snippet="x" * 281), id="snippet-too-long"),

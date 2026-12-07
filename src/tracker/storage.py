@@ -2,6 +2,7 @@
 
 import datetime as dt
 import json
+import string
 from collections.abc import Iterable, Mapping
 from enum import StrEnum
 from pathlib import Path
@@ -133,7 +134,7 @@ def merge_draws(stored: Iterable[JsonObject], fetched: Iterable[Draw]) -> list[J
     """Combine draws by round, newest round first. Fetched values win (SPEC P2)."""
     merged = {record["round"]: record for record in stored}
     merged.update({draw.round: draw.to_dict() for draw in fetched})
-    return [merged[number] for number in sorted(merged, reverse=True)]
+    return [merged[number] for number in sorted(merged, key=_round_order, reverse=True)]
 
 
 def merge_pages(stored: Iterable[JsonObject], fetched: Iterable[PageWatch]) -> list[JsonObject]:
@@ -154,6 +155,12 @@ def merge_pages(stored: Iterable[JsonObject], fetched: Iterable[PageWatch]) -> l
             record["last_changed_at"] = known["last_changed_at"] if known else None
         merged[page.id] = record
     return [merged[page_id] for page_id in sorted(merged)]
+
+
+def _round_order(number: str) -> tuple[int, str]:
+    """Sort rounds by their number, then by letter suffix, so that "100" follows "99"."""
+    digits = number.rstrip(string.ascii_lowercase)
+    return int(digits), number[len(digits) :]
 
 
 def _encode(document: JsonObject) -> bytes:

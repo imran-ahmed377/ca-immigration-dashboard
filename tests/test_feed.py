@@ -10,7 +10,7 @@ import pytest
 from tracker.config import Jurisdiction, SourceConfig, SourceType
 from tracker.errors import ParseError
 from tracker.models import NewsItem
-from tracker.sources.feed import canonical_url, fetch, news_id, parse_feed, truncate
+from tracker.sources.feed import canonical_url, fetch, news_id, parse_feed
 from tracker.storage import DataFile, Storage
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -195,22 +195,6 @@ def test_parse_feed_long_summary_is_truncated_on_a_word() -> None:
     assert len(item.summary) <= 300
     assert item.summary.endswith("word…")
     assert set(item.summary.removesuffix("…").split(" ")) == {"word"}
-
-
-@pytest.mark.parametrize(
-    ("text", "expected"),
-    [
-        pytest.param("one two", "one two", id="short-unchanged"),
-        pytest.param("one two three", "one two three", id="exactly-at-limit"),
-        pytest.param("one two three four", "one two…", id="cut-mid-word"),
-        pytest.param("one two, three four", "one two…", id="trailing-comma"),
-        pytest.param("abc defghijk lmnop", "abc defghijk…", id="cut-at-word-end"),
-        pytest.param("onetwothreefour", "onetwothreef…", id="one-long-word"),
-    ],
-)
-def test_truncate_text_fits_limit_of_13(text: str, expected: str) -> None:
-    """Word-boundary rules, checked against a small limit."""
-    assert truncate(text, 13) == expected
 
 
 def test_parse_feed_plain_text_title_keeps_angle_brackets() -> None:

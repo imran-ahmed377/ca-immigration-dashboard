@@ -16,10 +16,10 @@ from tracker.config import SourceConfig, is_web_url
 from tracker.errors import ParseError
 from tracker.http import HttpClient
 from tracker.models import NewsItem
+from tracker.text import collapse_whitespace, truncate
 
 ID_LENGTH = 16
 SUMMARY_MAX_LENGTH = 300
-ELLIPSIS = "…"
 
 _TRACKING_PARAM_PREFIX = "utm_"
 _HTML_TYPES = frozenset({"text/html", "application/xhtml+xml"})
@@ -96,22 +96,7 @@ def clean_text(text: str, *, is_html: bool) -> str:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", MarkupResemblesLocatorWarning)
             text = BeautifulSoup(text, "html.parser").get_text(" ")
-    return " ".join(text.split())
-
-
-def truncate(text: str, limit: int) -> str:
-    """Shorten `text` to at most `limit` characters, cutting at a word boundary.
-
-    Shortened text ends with an ellipsis. A single word longer than the limit is cut.
-    """
-    if len(text) <= limit:
-        return text
-    room = limit - len(ELLIPSIS)
-    head = text[:room]
-    # Step back to the last full word, unless the cut already falls just before a space.
-    if text[room] != " " and " " in head:
-        head = head.rsplit(" ", 1)[0]
-    return head.rstrip(" ,;:") + ELLIPSIS
+    return collapse_whitespace(text)
 
 
 def _parse_entry(entry: Mapping[str, object], source: SourceConfig, now: dt.datetime) -> NewsItem:

@@ -37,6 +37,7 @@ python -m tracker  ──►  tracker.pipeline.run()
 | `sources/ee_draws.py` | IRCC EE JSON → `Draw`; strict field validation | Write files |
 | `sources/page_watch.py` | HTML → extracted text → hash → `PageWatch` | Decide what changed (storage merge does) |
 | `tagging.py` | Whole-word, case-insensitive keyword tagging | Fetch anything |
+| `text.py` | Plain-text helpers shared by sources: whitespace cleanup, word-boundary truncation | Know about any source |
 | `storage.py` | Read existing JSON, merge, dedupe, retention, schema validation, atomic deterministic write | Fetch anything |
 | `pipeline.py` | Orchestrate sources, isolate failures, build `meta.json` | Parse source formats |
 

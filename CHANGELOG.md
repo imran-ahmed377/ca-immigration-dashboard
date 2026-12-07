@@ -21,3 +21,4 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - Feed source that turns Atom and RSS entries into news items, with canonical IDs and cleaned, shortened summaries.
 - Express Entry source that reads IRCC's rounds file strictly, so a format change fails loudly instead of storing wrong draws.
 - Page watch source that hashes the visible text of a page's selected element and keeps a short snippet.
+- Watched pages ignore their menus and breadcrumbs, so snippets start with the page's own content.

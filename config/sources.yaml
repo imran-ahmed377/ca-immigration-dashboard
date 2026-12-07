@@ -30,7 +30,7 @@ sources:
     jurisdiction: federal
     url: "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/check-score/high-wage.html"
     selector: "main"
-    ignore_selectors: []
+    ignore_selectors: ["nav.gc-subway", "nav.gc-subway-pagination"]
     enabled: true
 
   - id: oinp_updates
@@ -39,7 +39,7 @@ sources:
     jurisdiction: ontario
     url: "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates"
     selector: "main"
-    ignore_selectors: []
+    ignore_selectors: [".breadcrumb-container", ".toc__wrapper"]
     enabled: true
 
   - id: oinp_main
@@ -48,7 +48,7 @@ sources:
     jurisdiction: ontario
     url: "https://www.ontario.ca/page/ontario-immigrant-nominee-program-oinp"
     selector: "main"
-    ignore_selectors: []
+    ignore_selectors: [".breadcrumb-container", ".toc__wrapper"]
     enabled: true
 
 # Keyword rules for tagging news (whole-word, case-insensitive, title + summary).

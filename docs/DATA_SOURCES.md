@@ -45,7 +45,9 @@ Rules for every source:
   - The file is about 750 KB.
 - **Page watches:**
   - canada.ca and ontario.ca pages put content in `<main>`. Both watched pages have exactly one `<main>` (2026-12-07).
-  - Two downloads a minute apart gave the same hash of the `<main>` text, so no `ignore_selectors` are needed yet.
+  - Two downloads a minute apart gave the same hash of the `<main>` text.
+  - `ignore_selectors` drop navigation inside `<main>`, so that snippets start with the page's own content (2026-12-07): the section menu and next-page link on canada.ca (`nav.gc-subway`, `nav.gc-subway-pagination`), and the breadcrumbs and "On this page" list on ontario.ca (`.breadcrumb-container`, `.toc__wrapper`). Edits to those menus no longer count as changes.
+  - Changing a watch's `selector` or `ignore_selectors` changes its hash, so the next run reports that page as changed once.
   - Inside `<main>`, the canada.ca "Page details" date and the ontario.ca "Updated:" line change only when the page is edited.
   - Outside `<main>`, canada.ca pages have a monitoring script that changes on every request. Hashing a whole page would report a change on every run.
   - **`oinp_updates` changes URL every year.** ontario.ca publishes a separate page for each year, such as `/page/2026-ontario-immigrant-nominee-program-updates`, and lists earlier years at the bottom. The URL must be updated when the 2027 page appears.
@@ -91,7 +93,7 @@ sources:
     jurisdiction: federal
     url: "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/check-score/high-wage.html"
     selector: "main"
-    ignore_selectors: []
+    ignore_selectors: ["nav.gc-subway", "nav.gc-subway-pagination"]
     enabled: true
 
   - id: oinp_updates
@@ -100,7 +102,7 @@ sources:
     jurisdiction: ontario
     url: "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates"
     selector: "main"
-    ignore_selectors: []
+    ignore_selectors: [".breadcrumb-container", ".toc__wrapper"]
     enabled: true
 
   - id: oinp_main
@@ -109,7 +111,7 @@ sources:
     jurisdiction: ontario
     url: "https://www.ontario.ca/page/ontario-immigrant-nominee-program-oinp"
     selector: "main"
-    ignore_selectors: []
+    ignore_selectors: [".breadcrumb-container", ".toc__wrapper"]
     enabled: true
 
 # Keyword rules for tagging news (whole-word, case-insensitive, title + summary).

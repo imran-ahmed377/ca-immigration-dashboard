@@ -1,0 +1,54 @@
+{
+  "generated_at": "2026-12-07T17:34:26Z",
+  "run_id": "local",
+  "sources": [
+    {
+      "error": null,
+      "id": "ircc_news",
+      "items_fetched": 50,
+      "last_success_at": "2026-12-07T17:34:26Z",
+      "new_items": 50,
+      "status": "ok"
+    },
+    {
+      "error": null,
+      "id": "gc_immigration_topic",
+      "items_fetched": 100,
+      "last_success_at": "2026-12-07T17:34:26Z",
+      "new_items": 21,
+      "status": "ok"
+    },
+    {
+      "error": null,
+      "id": "ee_draws",
+      "items_fetched": 458,
+      "last_success_at": "2026-12-07T17:34:26Z",
+      "new_items": 458,
+      "status": "ok"
+    },
+    {
+      "error": null,
+      "id": "ircc_high_wage",
+      "items_fetched": 1,
+      "last_success_at": "2026-12-07T17:34:26Z",
+      "new_items": 0,
+      "status": "ok"
+    },
+    {
+      "error": null,
+      "id": "oinp_updates",
+      "items_fetched": 1,
+      "last_success_at": "2026-12-07T17:34:26Z",
+      "new_items": 0,
+      "status": "ok"
+    },
+    {
+      "error": null,
+      "id": "oinp_main",
+      "items_fetched": 1,
+      "last_success_at": "2026-12-07T17:34:26Z",
+      "new_items": 0,
+      "status": "ok"
+    }
+  ]
+}

@@ -43,9 +43,11 @@ Users mainly need answers to "What changed recently?", "When was the last draw a
 - Unexpected values include a missing field, a malformed number, date, or round number, and a round number that appears twice.
 
 **F3: Page change watch.** For each `type: page_watch` source:
-1. Fetch the page and extract the element matching `selector` (default `main`).
-2. Remove elements matching `ignore_selectors`.
+1. Fetch the page and remove every element matching `ignore_selectors`, anywhere on the page.
+2. Extract the text of every element matching `selector` (default `main`), in page order. Text inside `<script>` and `<style>`, and comments, is not text.
 3. Normalize whitespace and hash the text with SHA-256.
+
+If nothing matches `selector`, or what matches has no text, the source fails (P4). An empty page would otherwise look unchanged on every run.
 
 A different hash from the previous run means the page changed (§5.3). The first run records a baseline and does not count as a change.
 
@@ -180,12 +182,12 @@ All timestamps are ISO 8601 UTC with a `Z` suffix. Dates without a time use `YYY
       "last_checked_at": "2026-10-19T22:00:00Z",
       "last_changed_at": "2026-10-16T08:00:00Z",
       "changed_in_last_run": false,
-      "snippet": "First 280 chars of the extracted text, for context."
+      "snippet": "Start of the extracted text, for context."
     }
   ]
 }
 ```
-`last_changed_at` is `null` until the first real change after the baseline. Pages are sorted by `id`.
+`last_changed_at` is `null` until the first real change after the baseline. Pages are sorted by `id`. `snippet` is at most 280 characters, cut at a word boundary, and ends with "…" when shortened.
 
 ### 5.4 `site/data/meta.json`
 ```json

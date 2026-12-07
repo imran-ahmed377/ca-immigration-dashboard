@@ -20,3 +20,4 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - Watch on the main OINP page, which links to the current year's updates page.
 - Feed source that turns Atom and RSS entries into news items, with canonical IDs and cleaned, shortened summaries.
 - Express Entry source that reads IRCC's rounds file strictly, so a format change fails loudly instead of storing wrong draws.
+- Page watch source that hashes the visible text of a page's selected element and keeps a short snippet.

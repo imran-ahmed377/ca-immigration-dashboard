@@ -15,3 +15,4 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - HTTP client with a 20-second timeout, retries for timeouts and server errors, and a limit of one request per second per host.
 - Data models and JSON Schemas for the four files in `site/data/`.
 - Storage that merges new data into the existing files, applies retention limits, and writes only validated output.
+- Real responses from each source saved as test fixtures. Source details verified, and the OINP updates page enabled.

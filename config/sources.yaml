@@ -37,10 +37,10 @@ sources:
     name: OINP program updates
     type: page_watch
     jurisdiction: ontario
-    url: "TODO: confirm the current ontario.ca OINP program updates page URL"
+    url: "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates"
     selector: "main"
     ignore_selectors: []
-    enabled: false   # enable after the URL is confirmed (TASKS 2.1)
+    enabled: true
 
 # Keyword rules for tagging news (whole-word, case-insensitive, title + summary).
 tagging:

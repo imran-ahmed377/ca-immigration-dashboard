@@ -233,6 +233,6 @@ Draws are sorted by `round` descending. `invitations` and `crs_cutoff` are integ
 See the "Backlog (v2)" section of `docs/TASKS.md`. Don't start backlog items without approval.
 
 ## 9. Open questions
-- Q1: Exact current URL of Ontario's OINP updates page. (Resolve in TASKS 2.1.)
+- Q1: ~~Exact current URL of Ontario's OINP updates page.~~ Resolved 2026-12-07: ontario.ca has one updates page per year. See `docs/DATA_SOURCES.md`.
 - Q2: Which other provinces' PNP pages to watch in v2?
 - Q3: Custom domain, or the default `<user>.github.io/<repo>`?

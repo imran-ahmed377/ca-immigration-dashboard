@@ -10,27 +10,50 @@ Rules for every source:
 
 | ID | Name | Type | Status |
 |---|---|---|---|
-| `ircc_news` | IRCC news releases (Atom) | feed | URL seen in public feed directories 2026-10-19; re-verify in TASKS 2.1 |
-| `gc_immigration_topic` | GC news, topic "Immigration and citizenship" (Atom) | feed | Same as above |
-| `ee_draws` | Express Entry rounds JSON | ee_draws | File confirmed to exist 2026-10-19; field names UNVERIFIED |
-| `ircc_high_wage` | Express Entry high-wage occupations page | page_watch | URL taken from IRCC's Oct 16, 2026 news release |
-| `oinp_updates` | OINP program updates (ontario.ca) | page_watch | URL TODO; disabled until confirmed |
+| `ircc_news` | IRCC news releases (Atom) | feed | Verified 2026-12-07 |
+| `gc_immigration_topic` | GC news, topic "Immigration and citizenship" (Atom) | feed | Verified 2026-12-07 |
+| `ee_draws` | Express Entry rounds JSON | ee_draws | Verified 2026-12-07, field names confirmed |
+| `ircc_high_wage` | Express Entry high-wage occupations page | page_watch | Verified 2026-12-07 |
+| `oinp_updates` | 2026 OINP program updates (ontario.ca) | page_watch | Verified and enabled 2026-12-07. The URL changes every year (see notes) |
 
 ### Notes per source
 - **IRCC / GC news feeds:**
   - Served by the Government of Canada news API at `api.io.canada.ca`, in Atom format.
   - The `publishedDate%3E=` parameter is a lower-bound date filter.
   - `pick=` sets how many items are returned.
+  - Entries have `title`, `id`, `link`, `summary`, `updated`, an author, and a `category`, but **no `published` date**. Use `updated` as the publication time.
+  - Times carry a Toronto offset, such as `-05:00`, and must be converted to UTC.
+  - Summaries are plain text in a `type="html"` element, up to about 800 characters, so they need cleaning and truncating. There is no full article content.
+  - The two feeds overlap: an IRCC release appears in both, with the same link. Deduplication by `id` handles this.
+  - `api.io.canada.ca` has no `robots.txt` (404 on 2026-12-07).
 - **`ee_draws`:**
-  - Undocumented JSON behind IRCC's rounds page, with a top-level `rounds` array.
-  - Expected fields per round, to be **confirmed against the live file in TASKS 2.1**: `drawNumber`, `drawDate`, `drawName`, `drawSize`, `drawCRS`.
-  - Numbers may arrive as strings with thousands separators (e.g. `"5,000"`).
-  - Record the confirmed mapping here once verified.
+  - Undocumented JSON behind IRCC's rounds page. Top-level keys are `classes` and `rounds`, and rounds are listed newest first.
+  - Confirmed mapping (2026-12-07, 458 rounds). Every value is a string:
+
+    | JSON field | Draw field | Format seen |
+    |---|---|---|
+    | `drawNumber` | `round` | Digits, except two rounds numbered `"91a"` and `"91b"` |
+    | `drawDate` | `date` | `YYYY-MM-DD` |
+    | `drawName` | `category` | Free text, e.g. `"Provincial Nominee Program"` |
+    | `drawSize` | `invitations` | Digits, with a thousands separator from 1,000 up (`"1,500"`) |
+    | `drawCRS` | `crs_cutoff` | Digits |
+
+  - Other fields are ignored: the score distribution (`dd1` to `dd18`), descriptive text, and HTML links (`drawNumberURL`, `mitext`).
+  - **Open question for TASKS 2.3:** SPEC §5.2 makes `round` an integer, but rounds `91a` and `91b` would both become 91.
+  - The file is about 750 KB.
 - **Page watches:**
-  - canada.ca and ontario.ca pages put content in `<main>`.
+  - canada.ca and ontario.ca pages put content in `<main>`. Both watched pages have exactly one `<main>` (2026-12-07).
+  - Two downloads a minute apart gave the same hash of the `<main>` text, so no `ignore_selectors` are needed yet.
+  - Inside `<main>`, the canada.ca "Page details" date and the ontario.ca "Updated:" line change only when the page is edited.
+  - Outside `<main>`, canada.ca pages have a monitoring script that changes on every request. Hashing a whole page would report a change on every run.
+  - **`oinp_updates` changes URL every year.** ontario.ca publishes a separate page for each year, such as `/page/2026-ontario-immigrant-nominee-program-updates`, and lists earlier years at the bottom. The URL must be updated when the 2027 page appears.
+  - ontario.ca's `robots.txt` sets `Crawl-delay: 1`, which the client's limit of one request per second per host meets. Neither site's `robots.txt` blocks the watched paths.
+- **Terms of use (checked 2026-12-07):**
+  - canada.ca: non-commercial reproduction is allowed if the source is named, the copy is accurate, and it isn't presented as official or endorsed.
+  - ontario.ca: non-commercial reproduction is allowed if credit is given, Crown copyright is acknowledged, and the original content isn't changed.
   - If false-positive changes appear (e.g. timestamps or rotating banners), add the noisy elements to `ignore_selectors` and note them here.
 
-## `config/sources.yaml` (initial version)
+## `config/sources.yaml`
 ```yaml
 # Registry of all data sources. Validated by tracker/config.py at startup.
 # Adding a feed or watched page should only require a new entry here.
@@ -71,10 +94,10 @@ sources:
     name: OINP program updates
     type: page_watch
     jurisdiction: ontario
-    url: "TODO: confirm the current ontario.ca OINP program updates page URL"
+    url: "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates"
     selector: "main"
     ignore_selectors: []
-    enabled: false   # enable after the URL is confirmed (TASKS 2.1)
+    enabled: true
 
 # Keyword rules for tagging news (whole-word, case-insensitive, title + summary).
 tagging:
@@ -100,3 +123,8 @@ tagging:
 | Date | Source | What was checked | By |
 |---|---|---|---|
 | 2026-10-19 | ee_draws | File exists with a `rounds` array | initial research |
+| 2026-12-07 | ircc_news | Atom feed loads (50 entries); fields and robots.txt checked; fixture saved | Claude |
+| 2026-12-07 | gc_immigration_topic | Atom feed loads (100 entries); fields checked; fixture saved | Claude |
+| 2026-12-07 | ee_draws | Field names and value formats confirmed against 458 rounds; fixture saved | Claude |
+| 2026-12-07 | ircc_high_wage | Page loads; one `<main>`; hash stable across two downloads; robots.txt and terms checked; excerpt saved | Claude |
+| 2026-12-07 | oinp_updates | URL found and confirmed; one `<main>`; hash stable across two downloads; robots.txt and terms checked; excerpt saved; enabled | Claude |

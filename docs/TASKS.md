@@ -31,7 +31,7 @@ How to use this file:
   - Done when: tests cover load-missing-file, merge, dedupe, retention, invalid output rejected, and byte-identical output for identical input.
 
 ## Milestone 2: Sources
-- [ ] **2.1 Capture fixtures and verify sources.** Refs: DATA_SOURCES.md. ASK BEFORE STARTING: this task uses the network.
+- [x] **2.1 Capture fixtures and verify sources.** Refs: DATA_SOURCES.md. ASK BEFORE STARTING: this task uses the network.
   - Download one real response per v1 source into `tests/fixtures/`.
   - Confirm the `ee_draws` field names and update DATA_SOURCES.md.
   - Find and confirm the OINP updates URL, set it in config, and set `enabled: true`.

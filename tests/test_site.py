@@ -1,0 +1,302 @@
+"""Static checks on the website's page and stylesheet (SPEC §4.3 W1–W6 and §6).
+
+These tests read `site/index.html` and `site/assets/styles.css` as files. They check the
+structure, labels, security headers and colour contrast that can be verified without a
+browser. Rendering with real data is tested once `assets/app.js` exists.
+"""
+
+import re
+from pathlib import Path
+from urllib.parse import urlparse
+
+import pytest
+from bs4 import BeautifulSoup, Tag
+
+SITE_DIR = Path(__file__).parents[1] / "site"
+INDEX_HTML = SITE_DIR / "index.html"
+STYLES_CSS = SITE_DIR / "assets" / "styles.css"
+
+DISCLAIMER = "Not legal advice. Always confirm on the official source."
+SECTION_IDS = ("draws", "changes", "news")
+DRAW_COLUMNS = ["Round", "Date", "Category", "Invitations", "CRS cut-off"]
+JURISDICTION_VALUES = ["all", "federal", "ontario"]
+FORM_CONTROLS = ("input", "select", "textarea", "button")
+
+# WCAG 2.1 AA: 4.5:1 for normal text (1.4.3) and 3:1 for focus rings and borders (1.4.11).
+TEXT_CONTRAST = 4.5
+UI_CONTRAST = 3.0
+COLOUR_PAIRS = [
+    ("color-text", "color-bg", TEXT_CONTRAST),
+    ("color-text", "color-surface", TEXT_CONTRAST),
+    ("color-muted", "color-bg", TEXT_CONTRAST),
+    ("color-muted", "color-surface", TEXT_CONTRAST),
+    ("color-link", "color-bg", TEXT_CONTRAST),
+    ("color-link", "color-surface", TEXT_CONTRAST),
+    ("color-link-visited", "color-bg", TEXT_CONTRAST),
+    ("color-link-visited", "color-surface", TEXT_CONTRAST),
+    ("color-header-text", "color-header-bg", TEXT_CONTRAST),
+    ("color-warning-text", "color-warning-bg", TEXT_CONTRAST),
+    ("color-error-text", "color-bg", TEXT_CONTRAST),
+    ("color-tag-text", "color-tag-bg", TEXT_CONTRAST),
+    ("color-focus", "color-bg", UI_CONTRAST),
+    ("color-focus", "color-surface", UI_CONTRAST),
+    ("color-border", "color-bg", UI_CONTRAST),
+]
+
+# sRGB to linear light, from the WCAG 2.1 definition of relative luminance.
+SRGB_MAX = 255
+SRGB_LINEAR_LIMIT = 0.04045
+SRGB_LINEAR_SLOPE = 12.92
+SRGB_OFFSET = 0.055
+SRGB_GAMMA = 2.4
+LUMINANCE_WEIGHTS = (0.2126, 0.7152, 0.0722)
+CONTRAST_FLARE = 0.05
+
+
+@pytest.fixture(scope="module")
+def page() -> BeautifulSoup:
+    """Parse the page once for every test in this module."""
+    return BeautifulSoup(INDEX_HTML.read_text(encoding="utf-8"), "html.parser")
+
+
+@pytest.fixture(scope="module")
+def css() -> str:
+    """Read the stylesheet once for every test in this module."""
+    return STYLES_CSS.read_text(encoding="utf-8")
+
+
+def _one(page: BeautifulSoup, selector: str) -> Tag:
+    """Return the only element matching `selector`, failing the test otherwise."""
+    matches = page.select(selector)
+    assert len(matches) == 1, f"expected one {selector!r}, found {len(matches)}"
+    return matches[0]
+
+
+def _root_tokens(css: str) -> dict[str, str]:
+    """Return the custom properties declared in the stylesheet's `:root` rule."""
+    root = re.search(r":root\s*\{(?P<body>[^}]*)\}", css)
+    assert root is not None, "styles.css has no :root rule"
+    return dict(re.findall(r"--([\w-]+)\s*:\s*([^;]+?)\s*;", root["body"]))
+
+
+def _luminance(hex_colour: str) -> float:
+    """Return the WCAG relative luminance of a `#rrggbb` colour."""
+    digits = hex_colour.removeprefix("#")
+    assert re.fullmatch(r"[0-9a-fA-F]{6}", digits), f"not a #rrggbb colour: {hex_colour}"
+    channels = [int(digits[i : i + 2], 16) / SRGB_MAX for i in (0, 2, 4)]
+    linear = [
+        c / SRGB_LINEAR_SLOPE
+        if c <= SRGB_LINEAR_LIMIT
+        else ((c + SRGB_OFFSET) / (1 + SRGB_OFFSET)) ** SRGB_GAMMA
+        for c in channels
+    ]
+    return sum(weight * c for weight, c in zip(LUMINANCE_WEIGHTS, linear, strict=True))
+
+
+def _contrast(foreground: str, background: str) -> float:
+    """Return the WCAG contrast ratio between two `#rrggbb` colours."""
+    lighter, darker = sorted((_luminance(foreground), _luminance(background)), reverse=True)
+    return (lighter + CONTRAST_FLARE) / (darker + CONTRAST_FLARE)
+
+
+def test_contrast_matches_known_values() -> None:
+    """Black on white is 21:1 and a colour on itself is 1:1, so the formula is right."""
+    assert _contrast("#000000", "#ffffff") == pytest.approx(21)
+    assert _contrast("#767676", "#767676") == pytest.approx(1)
+    # #767676 on white is the usual example of a colour that just passes 4.5:1.
+    assert _contrast("#767676", "#ffffff") == pytest.approx(4.54, abs=0.01)
+
+
+def test_document_basics(page: BeautifulSoup) -> None:
+    """The page declares its language, encoding, viewport and title."""
+    html = _one(page, "html")
+    assert html.get("lang") == "en"
+    assert _one(page, "meta[charset]").get("charset") == "utf-8"
+    assert "width=device-width" in str(_one(page, "meta[name=viewport]").get("content"))
+    assert _one(page, "title").get_text(strip=True) == "Canada Immigration Tracker"
+
+
+def test_page_has_landmarks_and_one_h1(page: BeautifulSoup) -> None:
+    """The page has a header, a main region the skip link targets, a footer, and one h1."""
+    _one(page, "header")
+    main = _one(page, "main")
+    _one(page, "footer")
+    _one(page, "h1")
+    skip_link = page.select("a")[0]
+    assert skip_link.get("href") == f"#{main.get('id')}"
+
+
+def test_headings_never_skip_a_level(page: BeautifulSoup) -> None:
+    """Each heading is at most one level below the one before it."""
+    levels = [int(h.name[1]) for h in page.find_all(re.compile(r"^h[1-6]$"))]
+    assert levels[0] == 1
+    for before, after in zip(levels, levels[1:], strict=False):
+        assert after <= before + 1, f"heading levels jump from h{before} to h{after}"
+
+
+def test_element_ids_are_unique(page: BeautifulSoup) -> None:
+    """No two elements share an id, so labels and ARIA references are unambiguous."""
+    ids = [str(element["id"]) for element in page.find_all(id=True)]
+    assert len(ids) == len(set(ids))
+
+
+def test_aria_and_label_references_exist(page: BeautifulSoup) -> None:
+    """Every id named by `for`, `aria-labelledby` or a fragment link exists on the page."""
+    ids = {str(element["id"]) for element in page.find_all(id=True)}
+    referenced = [str(label["for"]) for label in page.find_all("label", attrs={"for": True})]
+    for element in page.find_all(attrs={"aria-labelledby": True}):
+        referenced += str(element["aria-labelledby"]).split()
+    referenced += [str(a["href"])[1:] for a in page.select("a[href^='#']")]
+    assert set(referenced) <= ids
+
+
+@pytest.mark.parametrize("section_id", SECTION_IDS)
+def test_each_section_starts_in_its_loading_state(page: BeautifulSoup, section_id: str) -> None:
+    """Each section is named by its h2 and shows a loading message until data arrives (W6)."""
+    section = _one(page, f"section#{section_id}")
+    heading = _one(page, f"#{section['aria-labelledby']}")
+    assert heading.name == "h2"
+    assert heading.find_parent("section") is section
+    state = _one(page, f"#{section_id}-state")
+    assert state.find_parent("section") is section
+    assert state.get("role") == "status"
+    assert state.get_text(strip=True).startswith("Loading")
+    assert not state.has_attr("hidden")
+
+
+def test_draws_table_has_the_spec_columns(page: BeautifulSoup) -> None:
+    """The draws table has a caption and one column header per field in W2."""
+    table = _one(page, "#draws table")
+    assert table.caption is not None
+    assert table.caption.get_text(strip=True)
+    headers = table.select("thead th")
+    assert [th.get_text(strip=True) for th in headers] == DRAW_COLUMNS
+    assert all(th.get("scope") == "col" for th in headers)
+    _one(page, "tbody#draws-rows")
+
+
+def test_draws_table_scrolls_inside_a_focusable_region(page: BeautifulSoup) -> None:
+    """Keyboard users can focus and scroll the table when it is wider than the screen."""
+    wrapper = _one(page, "#draws table").parent
+    assert wrapper is not None
+    assert wrapper.get("role") == "region"
+    assert wrapper.get("tabindex") == "0"
+    assert wrapper.has_attr("aria-labelledby")
+
+
+def test_draws_section_links_to_the_official_rounds_page(page: BeautifulSoup) -> None:
+    """The draws section links to IRCC's own list of rounds (W2)."""
+    links = [str(a["href"]) for a in page.select("#draws a[href]")]
+    assert any(urlparse(link).hostname == "www.canada.ca" for link in links)
+
+
+def test_news_filters_match_the_spec(page: BeautifulSoup) -> None:
+    """The news section has jurisdiction, tag and search filters (W4)."""
+    form = _one(page, "#news form")
+    assert form.get("role") == "search"
+    radios = form.select("input[type=radio][name=jurisdiction]")
+    assert [radio.get("value") for radio in radios] == JURISDICTION_VALUES
+    assert radios[0].has_attr("checked")
+    _one(page, "#news form #tag-options")
+    _one(page, "#news form input[type=search]")
+
+
+def _has_accessible_name(page: BeautifulSoup, control: Tag) -> bool:
+    """Return whether a form control has a label or an ARIA name."""
+    if control.has_attr("aria-label") or control.has_attr("aria-labelledby"):
+        return True
+    if control.find_parent("label") is not None:
+        return True
+    control_id = control.get("id")
+    return control_id is not None and page.find("label", attrs={"for": control_id}) is not None
+
+
+def test_every_control_has_a_label(page: BeautifulSoup) -> None:
+    """Every form control has an accessible name, and every fieldset has a legend (§6)."""
+    controls = page.find_all(FORM_CONTROLS)
+    assert controls
+    unlabelled = [str(c) for c in controls if not _has_accessible_name(page, c)]
+    assert unlabelled == []
+    for fieldset in page.find_all("fieldset"):
+        legend = fieldset.find("legend")
+        assert legend is not None
+        assert legend.get_text(strip=True)
+
+
+def test_footer_shows_the_disclaimer(page: BeautifulSoup) -> None:
+    """The footer carries the exact disclaimer from W5."""
+    footer = _one(page, "footer")
+    assert DISCLAIMER in footer.get_text(" ", strip=True)
+
+
+def test_footer_lists_data_sources(page: BeautifulSoup) -> None:
+    """The footer links to the official sources the data comes from (W5)."""
+    links = page.select("footer .source-list a[href]")
+    assert links
+    for link in links:
+        assert urlparse(str(link["href"])).scheme == "https"
+        assert link.get_text(strip=True)
+
+
+def test_external_links_use_https(page: BeautifulSoup) -> None:
+    """Every absolute link on the page uses https."""
+    for link in page.select("a[href]"):
+        href = str(link["href"])
+        if urlparse(href).scheme:
+            assert href.startswith("https://"), href
+
+
+def test_page_loads_only_its_own_files(page: BeautifulSoup) -> None:
+    """Scripts and styles are local files, never inline or from another site (§6)."""
+    assert page.find("style") is None
+    assert page.find(attrs={"style": True}) is None
+    for script in page.find_all("script"):
+        src = script.get("src")
+        assert src is not None, "inline scripts are blocked by the CSP"
+        assert not urlparse(str(src)).scheme
+        assert (SITE_DIR / str(src)).is_file()
+    stylesheets = page.select("link[rel=stylesheet]")
+    assert stylesheets
+    for stylesheet in stylesheets:
+        href = str(stylesheet["href"])
+        assert not urlparse(href).scheme
+        assert not href.startswith("/"), "absolute paths break under the GitHub Pages subfolder"
+        assert (SITE_DIR / href).is_file()
+
+
+def test_content_security_policy_allows_only_this_site(page: BeautifulSoup) -> None:
+    """The CSP blocks third-party and inline scripts, so injected feed text can't run."""
+    meta = _one(page, "meta[http-equiv=Content-Security-Policy]")
+    directives = {
+        name: values
+        for name, _, values in (
+            part.strip().partition(" ") for part in str(meta["content"]).split(";")
+        )
+    }
+    assert directives["default-src"] == "'self'"
+    assert directives["script-src"] == "'self'"
+    assert directives["connect-src"] == "'self'"
+    assert "unsafe" not in str(meta["content"])
+
+
+def test_every_css_variable_is_defined(css: str) -> None:
+    """Every `var(--name)` in the stylesheet refers to a token declared in :root."""
+    defined = set(_root_tokens(css))
+    used = set(re.findall(r"var\(--([\w-]+)\)", css))
+    assert used <= defined, f"undefined: {sorted(used - defined)}"
+
+
+def test_colours_come_from_tokens(css: str) -> None:
+    """Hex colours appear only in :root, so the contrast checks below cover every colour."""
+    outside_root = re.sub(r":root\s*\{[^}]*\}", "", css)
+    assert re.findall(r"#[0-9a-fA-F]{3,8}\b", outside_root) == []
+
+
+@pytest.mark.parametrize(("foreground", "background", "minimum"), COLOUR_PAIRS)
+def test_colour_pairs_meet_wcag_aa(
+    css: str, foreground: str, background: str, minimum: float
+) -> None:
+    """Each colour pair the page uses meets WCAG 2.1 AA contrast."""
+    tokens = _root_tokens(css)
+    ratio = _contrast(tokens[foreground], tokens[background])
+    assert ratio >= minimum, f"{foreground} on {background} is {ratio:.2f}:1"

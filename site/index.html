@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<!--
+  Canada Immigration Tracker: the site's only page (SPEC §4.3).
+  This file holds the structure. assets/app.js fills each section from the JSON in data/.
+  Every section starts in its loading state, so the page makes sense before the data arrives.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Only this site's own files may load. Feed text is untrusted, so this backs up the textContent rule. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Official Canadian immigration updates in one place: IRCC news, Express Entry draws, and changes to key program pages.">
+  <title>Canada Immigration Tracker</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <h1>Canada Immigration Tracker</h1>
+      <p class="tagline">Official Canadian immigration updates in one place, checked about every 4 hours.</p>
+      <p class="last-updated">Last updated: <time id="last-updated">loading…</time></p>
+    </div>
+  </header>
+
+  <div id="health-banner" class="banner banner-warning" role="alert" hidden>
+    <div class="container">
+      <p id="health-message">Some sources haven't updated for more than 48 hours, so recent changes may be missing.</p>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="banner banner-warning">
+      <div class="container">
+        <p>This page needs JavaScript to show its data. The official sources are listed at the bottom of the page.</p>
+      </div>
+    </div>
+  </noscript>
+
+  <main id="content" class="container">
+    <section id="draws" class="section" aria-labelledby="draws-heading">
+      <h2 id="draws-heading">Express Entry draws</h2>
+      <p id="draws-state" class="state" role="status">Loading draws…</p>
+      <div id="draws-table-wrap" class="table-scroll" role="region" aria-labelledby="draws-caption" tabindex="0" hidden>
+        <table>
+          <caption id="draws-caption">The 10 most recent rounds of invitations</caption>
+          <thead>
+            <tr>
+              <th scope="col">Round</th>
+              <th scope="col">Date</th>
+              <th scope="col">Category</th>
+              <th scope="col" class="numeric">Invitations</th>
+              <th scope="col" class="numeric">CRS cut-off</th>
+            </tr>
+          </thead>
+          <tbody id="draws-rows"></tbody>
+        </table>
+      </div>
+      <p class="more-link">
+        <a href="https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds.html">All rounds of invitations on canada.ca</a>
+      </p>
+    </section>
+
+    <section id="changes" class="section" aria-labelledby="changes-heading">
+      <h2 id="changes-heading">Recently changed pages</h2>
+      <p class="section-intro">Official pages we watch that changed in the last 14 days.</p>
+      <p id="changes-state" class="state" role="status">Loading watched pages…</p>
+      <ul id="changes-list" class="change-list" hidden></ul>
+    </section>
+
+    <section id="news" class="section" aria-labelledby="news-heading">
+      <h2 id="news-heading">News</h2>
+      <form id="news-filters" class="filters" role="search" aria-label="Filter news">
+        <fieldset class="filter-group">
+          <legend>Jurisdiction</legend>
+          <label class="choice"><input type="radio" name="jurisdiction" value="all" checked> All</label>
+          <label class="choice"><input type="radio" name="jurisdiction" value="federal"> Federal</label>
+          <label class="choice"><input type="radio" name="jurisdiction" value="ontario"> Ontario</label>
+        </fieldset>
+        <fieldset id="tag-filter" class="filter-group" hidden>
+          <legend>Tags</legend>
+          <div id="tag-options" class="tag-options"></div>
+        </fieldset>
+        <div class="filter-group search">
+          <label for="news-search">Search titles and summaries</label>
+          <input type="search" id="news-search" name="q" autocomplete="off">
+        </div>
+      </form>
+      <p id="news-state" class="state" role="status">Loading news…</p>
+      <ol id="news-list" class="news-list" hidden></ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="disclaimer"><strong>Not legal advice. Always confirm on the official source.</strong></p>
+      <p>Every item links to its official source. This site keeps only titles, links, dates, and short summaries.</p>
+      <h2>Data sources</h2>
+      <ul class="source-list">
+        <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/news.html">IRCC newsroom</a></li>
+        <li><a href="https://api.io.canada.ca/io-server/gc/news/en/v2?topic=immigrationandcitizenship&amp;sort=publishedDate&amp;orderBy=desc&amp;publishedDate%3E=2021-10-25&amp;pick=100&amp;format=atom">Government of Canada news on immigration and citizenship (Atom feed)</a></li>
+        <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds.html">Express Entry rounds of invitations</a></li>
+        <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/check-score/high-wage.html">Express Entry high-wage occupations</a></li>
+        <li><a href="https://www.ontario.ca/page/ontario-immigrant-nominee-program-oinp">Ontario Immigrant Nominee Program (OINP)</a></li>
+      </ul>
+      <p class="credits">Content from canada.ca: Government of Canada. This site is not an official version and is not endorsed by the Government of Canada. Content from ontario.ca: © King's Printer for Ontario.</p>
+      <p class="credits">Source code: <a href="https://github.com/imran-ahmed377/ca-immigration-dashboard">github.com/imran-ahmed377/ca-immigration-dashboard</a></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,358 @@
+/*
+  Styles for the Canada Immigration Tracker page.
+  Mobile-first: the base rules target small screens (from 360 px), and the media query
+  at the end adjusts wider layouts. Colours and spacing come from the custom properties
+  in :root. tests/test_site.py checks each text colour pair against WCAG 2.1 AA.
+*/
+
+/* Design tokens */
+:root {
+  --color-bg: #ffffff;
+  --color-surface: #f5f7fa;
+  --color-text: #1b1b1b;
+  --color-muted: #545454;
+  --color-link: #1a4f8b;
+  --color-link-visited: #5b2a86;
+  --color-header-bg: #26374a;
+  --color-header-text: #ffffff;
+  --color-border: #767676;
+  --color-rule: #d7dce3;
+  --color-focus: #0b5fff;
+  --color-warning-bg: #fff4d6;
+  --color-warning-text: #4d3300;
+  --color-warning-border: #b37400;
+  --color-error-text: #a12622;
+  --color-tag-bg: #e6edf5;
+  --color-tag-text: #1b3a5c;
+  --color-scroll-shadow: rgb(0 0 0 / 0.2);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --line-height: 1.5;
+  --radius: 0.25rem;
+  --focus-width: 3px;
+  --content-width: 60rem;
+  --table-min-width: 36rem;
+  --scroll-cover: 2.5rem;
+  --scroll-shadow: 0.875rem;
+}
+
+/* Base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* The hidden attribute must win over any display rule below. */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  line-height: var(--line-height);
+  /* Long URLs and words in feed text must not widen the page on small screens. */
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+}
+
+a {
+  color: var(--color-link);
+}
+
+a:visited {
+  color: var(--color-link-visited);
+}
+
+/* A clear focus ring for keyboard users on every interactive element. */
+:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.container {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 0 var(--space-3);
+}
+
+/* Skip link: off-screen until focused, then shown at the top. */
+.skip-link {
+  position: absolute;
+  left: var(--space-2);
+  top: -10rem;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg);
+  color: var(--color-link);
+  z-index: 1;
+}
+
+.skip-link:focus {
+  top: var(--space-2);
+}
+
+/* Header */
+.site-header {
+  background: var(--color-header-bg);
+  color: var(--color-header-text);
+  padding: var(--space-4) 0;
+}
+
+.site-header h1 {
+  margin: 0 0 var(--space-2);
+  font-size: 1.75rem;
+}
+
+.site-header p {
+  margin: var(--space-1) 0;
+}
+
+/* Banners: warnings that apply to the whole page. */
+.banner {
+  padding: var(--space-3) 0;
+  border-bottom: 2px solid var(--color-warning-border);
+}
+
+.banner p {
+  margin: 0;
+}
+
+.banner-warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+/* Sections */
+.section {
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.section h2 {
+  margin-top: 0;
+}
+
+.section-intro,
+.state {
+  color: var(--color-muted);
+}
+
+/* app.js adds .state-error when a JSON file fails to load. */
+.state-error {
+  color: var(--color-error-text);
+  font-weight: 600;
+}
+
+/*
+  Draws table: on narrow screens it keeps a readable width and scrolls sideways inside
+  its own box (WCAG 1.4.10 allows this for data tables). The cut-off column at the edge,
+  plus a soft shadow on any side with more to see, shows that it scrolls. The shadows sit
+  in the box's background, and two white covers that move with the content hide each
+  shadow once that end is reached.
+*/
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(to right, var(--color-bg) 30%, transparent) left / var(--scroll-cover) 100%
+      no-repeat local,
+    linear-gradient(to left, var(--color-bg) 30%, transparent) right / var(--scroll-cover) 100%
+      no-repeat local,
+    radial-gradient(farthest-side at 0 50%, var(--color-scroll-shadow), transparent) left /
+      var(--scroll-shadow) 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, var(--color-scroll-shadow), transparent) right /
+      var(--scroll-shadow) 100% no-repeat scroll;
+}
+
+table {
+  width: 100%;
+  min-width: var(--table-min-width);
+  border-collapse: collapse;
+  overflow-wrap: normal;
+}
+
+caption {
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-muted);
+}
+
+th,
+td {
+  padding: var(--space-2);
+  text-align: left;
+  vertical-align: top;
+  border-top: 1px solid var(--color-rule);
+}
+
+thead th {
+  background: var(--color-surface);
+  white-space: nowrap;
+}
+
+.numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.more-link {
+  margin-bottom: 0;
+}
+
+/* Lists of changed pages and news items. Only direct items get the divider, not tags. */
+.change-list,
+.news-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.change-list > li,
+.news-list > li {
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-rule);
+}
+
+.news-list h3 {
+  margin: 0 0 var(--space-1);
+  font-size: 1.125rem;
+}
+
+.item-meta {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+}
+
+.item-summary {
+  margin: var(--space-2) 0 0;
+}
+
+/* Tags show as labelled chips. The text carries the meaning, not the colour. */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+}
+
+.tag {
+  background: var(--color-tag-bg);
+  color: var(--color-tag-text);
+  border-radius: var(--radius);
+  padding: 0 var(--space-2);
+  font-size: 0.875rem;
+}
+
+/* News filters */
+.filters {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border-radius: var(--radius);
+}
+
+.filter-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.filter-group legend,
+.search label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-weight: 600;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-right: var(--space-3);
+  /* Large enough to tap comfortably on a phone. */
+  min-height: 2.75rem;
+}
+
+.tag-options {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-3);
+}
+
+input[type="search"] {
+  width: 100%;
+  padding: var(--space-2);
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+/* Footer */
+.site-footer {
+  padding: var(--space-4) 0 var(--space-5);
+  background: var(--color-surface);
+}
+
+.site-footer h2 {
+  font-size: 1.125rem;
+}
+
+.disclaimer {
+  margin-top: 0;
+  font-size: 1.0625rem;
+}
+
+.source-list {
+  padding-left: var(--space-4);
+}
+
+.credits {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+/* Wider screens: more room around the content, and filters side by side. */
+@media (min-width: 48rem) {
+  .container {
+    padding: 0 var(--space-4);
+  }
+
+  .site-header h1 {
+    font-size: 2.25rem;
+  }
+
+  th,
+  td {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .filters {
+    grid-template-columns: auto 1fr;
+  }
+
+  .filters .search {
+    grid-column: 1 / -1;
+  }
+}

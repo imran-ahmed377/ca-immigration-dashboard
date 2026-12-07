@@ -103,7 +103,7 @@ def test_fetch_downloads_configured_url_and_parses_it() -> None:
     """`fetch` asks the shared client for the source's URL."""
     http = FakeHttp(_payload(_round()))
 
-    draws = fetch(SOURCE, http)  # type: ignore[arg-type]
+    draws = fetch(SOURCE, http, dt.datetime(2026, 12, 7, tzinfo=dt.UTC)).draws  # type: ignore[arg-type]
 
     assert http.urls == ["https://example.com/ee.json"]
     assert [draw.round for draw in draws] == ["457"]

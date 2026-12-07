@@ -16,6 +16,7 @@ from tracker.config import SourceConfig, is_web_url
 from tracker.errors import ParseError
 from tracker.http import HttpClient
 from tracker.models import NewsItem
+from tracker.sources.base import SourceResult
 from tracker.text import collapse_whitespace, truncate
 
 ID_LENGTH = 16
@@ -33,14 +34,14 @@ class _SkippedEntryError(Exception):
     """An entry that can't become a news item. The message says why."""
 
 
-def fetch(source: SourceConfig, http: HttpClient, now: dt.datetime) -> tuple[NewsItem, ...]:
+def fetch(source: SourceConfig, http: HttpClient, now: dt.datetime) -> SourceResult:
     """Download and parse one feed. `now` becomes each item's `first_seen_at`.
 
     Raises:
         FetchError: If the download fails.
         ParseError: If the response isn't a usable feed.
     """
-    return parse_feed(http.get(source.url), source, now)
+    return SourceResult(news=parse_feed(http.get(source.url), source, now))
 
 
 def parse_feed(content: bytes, source: SourceConfig, now: dt.datetime) -> tuple[NewsItem, ...]:

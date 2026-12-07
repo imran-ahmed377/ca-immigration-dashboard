@@ -125,7 +125,7 @@ def test_fetch_downloads_configured_url_and_parses_it() -> None:
     """`fetch` asks the shared client for the source's URL."""
     http = FakeHttp(_atom(_entry()))
 
-    items = fetch(SOURCE, http, NOW)  # type: ignore[arg-type]
+    items = fetch(SOURCE, http, NOW).news  # type: ignore[arg-type]
 
     assert http.urls == ["https://example.com/feed"]
     assert len(items) == 1

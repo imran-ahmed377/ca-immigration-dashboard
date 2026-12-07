@@ -32,7 +32,8 @@ python -m tracker  ──►  tracker.pipeline.run()
 | `errors.py` | Exception hierarchy: `TrackerError` → `ConfigError`, `FetchError`, `ParseError`, `ValidationError` | — |
 | `http.py` | One shared `requests.Session`: User-Agent, timeout, retry/backoff, per-host rate limit | Parse content |
 | `models.py` | Frozen dataclasses `NewsItem`, `Draw`, `PageWatch`, `SourceStatus`, with `to_dict()` | Do I/O |
-| `sources/base.py` | `Source` protocol and `SourceResult` type | — |
+| `sources/__init__.py` | `FETCHERS`: the `fetch` function for each source type | — |
+| `sources/base.py` | `Fetcher` protocol and `SourceResult` type | — |
 | `sources/feed.py` | Atom/RSS → `NewsItem` via feedparser | Tag items |
 | `sources/ee_draws.py` | IRCC EE JSON → `Draw`; strict field validation | Write files |
 | `sources/page_watch.py` | HTML → extracted text → hash → `PageWatch` | Decide what changed (storage merge does) |
@@ -105,3 +106,8 @@ Record new decisions here: date, decision, why, alternatives considered.
   - Markup is stripped from a title or summary only when the feed marks it as HTML, so a plain-text title can't lose words that look like tags.
   - Content is passed to feedparser as a stream. Given a string or bytes, feedparser may try to open it as a URL or file.
   - The shared `Source` protocol in `sources/base.py` waits until TASKS 3.1, when all three source types exist to design it against.
+- **D11 (2026-12-07) One `fetch` signature for every source type, and how a run is counted.**
+  - Every source module's `fetch(source, http, now)` returns a `SourceResult`, so the pipeline treats all types alike. A new type needs a module and one `FETCHERS` entry.
+  - Each source runs inside `except Exception`, the only broad catch in `src/`, so a bug in one source can't stop the others (SPEC P4). `pytest.fail` from the test network guard is not an `Exception`, so it still fails tests.
+  - News counts as new only if it survives retention. Otherwise feed entries older than 365 days would count as new on every run.
+  - A watched page is dropped when its source leaves the config, so a stale "changed" entry can't stay on the site.

@@ -210,7 +210,14 @@ All timestamps are ISO 8601 UTC with a `Z` suffix. Dates without a time use `YYY
 }
 ```
 - `status` is one of `"ok"`, `"error"`, or `"skipped"` (disabled or filtered out).
-- On error, carry `last_success_at` forward from the previous `meta.json`. It is `null` if the source has never succeeded.
+- On error or skip, carry `last_success_at` forward from the previous `meta.json`. It is `null` if the source has never succeeded.
+- `items_fetched` counts the records the source returned this run. A watched page counts as 1.
+- `new_items` counts what this run added to the site:
+  - news items that weren't stored before and survived retention (P3), credited to the first source in config order if two sources return the same item,
+  - draws whose round wasn't stored before,
+  - 1 for a watched page that changed.
+- `error` is the failure's message. For an unexpected error (a bug), it is only `Unexpected error (<type>)`, and the details go to the log.
+- `sources` lists the configured sources in config order. When a source is removed from the config, its watched page is dropped from `watches.json`, while its news and draws stay until retention removes them.
 
 ## 6. Non-functional requirements
 - **Reliability:** One broken source never breaks the site (P4).

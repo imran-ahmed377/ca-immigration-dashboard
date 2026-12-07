@@ -9,6 +9,7 @@ from tracker.config import SourceConfig
 from tracker.errors import ParseError
 from tracker.http import HttpClient
 from tracker.models import Draw
+from tracker.sources.base import SourceResult
 
 # Field names in IRCC's undocumented file, confirmed on 2026-12-07 (docs/DATA_SOURCES.md).
 ROUNDS_KEY = "rounds"
@@ -25,14 +26,16 @@ _DATE_PATTERN = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 _COUNT_PATTERN = re.compile(r"[0-9]{1,3}(,[0-9]{3}){1,2}|[0-9]{1,9}")
 
 
-def fetch(source: SourceConfig, http: HttpClient) -> tuple[Draw, ...]:
+def fetch(source: SourceConfig, http: HttpClient, now: dt.datetime) -> SourceResult:
     """Download and parse the rounds file.
+
+    `now` isn't needed, but every source's `fetch` takes it so they share one signature.
 
     Raises:
         FetchError: If the download fails.
         ParseError: If anything in the file is not in the expected format.
     """
-    return parse_draws(http.get(source.url), source)
+    return SourceResult(draws=parse_draws(http.get(source.url), source))
 
 
 def parse_draws(content: bytes, source: SourceConfig) -> tuple[Draw, ...]:

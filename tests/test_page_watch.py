@@ -92,7 +92,7 @@ def test_fetch_downloads_configured_url_and_parses_it() -> None:
     """`fetch` asks the shared client for the source's URL."""
     http = FakeHttp(_html("Text"))
 
-    page = fetch(SOURCE, http, NOW)  # type: ignore[arg-type]
+    [page] = fetch(SOURCE, http, NOW).pages  # type: ignore[arg-type]
 
     assert http.urls == ["https://example.com/page"]
     assert page.snippet == "Text"

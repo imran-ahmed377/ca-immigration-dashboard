@@ -9,19 +9,20 @@ from tracker.config import SourceConfig
 from tracker.errors import ParseError
 from tracker.http import HttpClient
 from tracker.models import PageWatch
+from tracker.sources.base import SourceResult
 from tracker.text import collapse_whitespace, truncate
 
 SNIPPET_MAX_LENGTH = 280
 
 
-def fetch(source: SourceConfig, http: HttpClient, now: dt.datetime) -> PageWatch:
+def fetch(source: SourceConfig, http: HttpClient, now: dt.datetime) -> SourceResult:
     """Download one watched page and record its state at `now`.
 
     Raises:
         FetchError: If the download fails.
         ParseError: If the page has no usable text where the selector points.
     """
-    return parse_page(http.get(source.url), source, now)
+    return SourceResult(pages=(parse_page(http.get(source.url), source, now),))
 
 
 def parse_page(content: bytes, source: SourceConfig, now: dt.datetime) -> PageWatch:

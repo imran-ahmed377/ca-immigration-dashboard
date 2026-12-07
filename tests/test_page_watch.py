@@ -6,6 +6,7 @@ import hashlib
 from pathlib import Path
 
 import pytest
+from bs4 import BeautifulSoup
 
 from tracker.config import Jurisdiction, SourceConfig, SourceType, load_config
 from tracker.errors import ParseError
@@ -73,6 +74,18 @@ def test_parse_page_each_configured_watch_works_on_its_fixture(
     Storage(tmp_path, SCHEMAS_DIR).validate(DataFile.WATCHES, document)
     assert (page.id, page.name, page.url) == (source.id, source.name, source.url)
     assert page.last_checked_at == NOW
+
+
+@pytest.mark.parametrize(
+    ("source", "selector"),
+    [(source, selector) for source in WATCHED_SOURCES for selector in source.ignore_selectors],
+    ids=lambda value: value if isinstance(value, str) else value.id,
+)
+def test_config_ignore_selector_matches_its_saved_page(source: SourceConfig, selector: str) -> None:
+    """An ignore selector that no longer matches anything is noticed after a redesign."""
+    soup = BeautifulSoup((FIXTURES / f"{source.id}.html").read_bytes(), "html.parser")
+
+    assert soup.select(selector)
 
 
 def test_fetch_downloads_configured_url_and_parses_it() -> None:

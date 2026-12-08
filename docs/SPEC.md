@@ -99,7 +99,7 @@ python -m tracker [--source ID ...] [--dry-run] [--log-level {DEBUG,INFO,WARNING
 
 **W1: Status header.** Shows "Last updated" in the visitor's local time, with the ISO timestamp in a `title` attribute. Shows a warning banner if any enabled source's `last_success_at` is older than 48 hours. In `meta.json` a disabled source has status `skipped`, so the page checks only sources with status `ok` or `error`. A source that never succeeded (`last_success_at` is `null`) counts as out of date. Age is measured from the visitor's current time, so the banner also appears when the whole pipeline has stopped running.
 
-**W2: Express Entry draws.** A table of the 10 most recent draws (round, date, category, invitations, CRS cut-off), with a link to IRCC's official rounds page.
+**W2: Express Entry draws.** A table of the 20 most recent draws (round, date, category, invitations, CRS cut-off), with a link to IRCC's official rounds page.
 
 **W3: Watched pages.** Every watched page, so key official pages such as the OINP's are always visible. Each shows the page name (linked), its jurisdiction, when it last changed (or that no change has been detected yet), when it was last checked, and its opening text (`snippet`), quoted from the page. A page that changed in the last 14 days is marked "Changed recently" in words, not only by colour. Order: latest change first, then pages that never changed, each by name.
 

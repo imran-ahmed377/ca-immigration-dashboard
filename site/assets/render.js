@@ -21,7 +21,7 @@ import {
 } from "./format.js";
 
 /** How many draws the table shows (SPEC W2). */
-const DRAWS_SHOWN = 10;
+const DRAWS_SHOWN = 20;
 
 /** Only these schemes may become links, which keeps out javascript: and data: URLs. */
 const WEB_URL_PATTERN = /^https?:\/\//;

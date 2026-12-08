@@ -37,3 +37,4 @@ Versioning: [Semantic Versioning](https://semver.org/).
 
 ### Changed
 - The pipeline runs once a day instead of every 4 hours.
+- The draws table shows the 20 most recent rounds instead of 10.

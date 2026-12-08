@@ -183,6 +183,15 @@ def test_draws_table_has_the_spec_columns(page: BeautifulSoup) -> None:
     _one(page, "tbody#draws-rows")
 
 
+def test_draws_caption_matches_the_number_shown(page: BeautifulSoup) -> None:
+    """The caption names the same number of rounds that render.js shows (W2)."""
+    render_js = (SITE_DIR / "assets" / "render.js").read_text(encoding="utf-8")
+    shown = re.search(r"const DRAWS_SHOWN = (\d+);", render_js)
+    assert shown is not None
+    caption = _one(page, "#draws caption").get_text(strip=True)
+    assert caption == f"The {shown[1]} most recent rounds of invitations"
+
+
 def test_draws_table_scrolls_inside_a_focusable_region(page: BeautifulSoup) -> None:
     """Keyboard users can focus and scroll the table when it is wider than the screen."""
     wrapper = _one(page, "#draws table").parent

@@ -1,45 +1,84 @@
 /*
   Styles for the Canada Immigration Tracker page.
-  Mobile-first: the base rules target small screens (from 360 px), and the media query
-  at the end adjusts wider layouts. Colours and spacing come from the custom properties
-  in :root. tests/test_site.py checks each text colour pair against WCAG 2.1 AA.
+
+  The look follows mobile app-store design: a light grey background, white rounded
+  cards, large bold titles, small uppercase labels above titles, pill-shaped controls,
+  and one blue accent. It is deliberately unlike the official Government of Canada
+  pages, so the site is never mistaken for one.
+
+  Mobile-first: the base rules target small screens (from 360 px), and the media
+  queries at the end adjust wider layouts. Colours, sizes, and shadows come from the
+  custom properties in :root. tests/test_site.py checks each text colour pair against
+  WCAG 2.1 AA.
 */
 
 /* Design tokens */
 :root {
-  --color-bg: #ffffff;
-  --color-surface: #f5f7fa;
-  --color-text: #1b1b1b;
-  --color-muted: #545454;
-  --color-link: #1a4f8b;
-  --color-link-visited: #5b2a86;
-  --color-header-bg: #26374a;
-  --color-header-text: #ffffff;
-  --color-border: #767676;
-  --color-rule: #d7dce3;
-  --color-focus: #0b5fff;
-  --color-warning-bg: #fff4d6;
-  --color-warning-text: #4d3300;
-  --color-warning-border: #b37400;
-  --color-error-text: #a12622;
-  --color-tag-bg: #e6edf5;
-  --color-tag-text: #1b3a5c;
-  --color-scroll-shadow: rgb(0 0 0 / 0.2);
+  --color-bg: #f2f2f7;
+  --color-surface: #ffffff;
+  --color-fill: #e8e8ed;
+  --color-text: #1d1d1f;
+  --color-muted: #6a6a70;
+  --color-accent: #0062c4;
+  --color-accent-text: #ffffff;
+  --color-separator: #d9d9de;
+  --color-border: #86868b;
+  --color-focus: #0062c4;
+  --color-warning-bg: #fff3dc;
+  --color-warning-text: #6b3d00;
+  --color-warning-border: #f2c46d;
+  --color-error-text: #b3261e;
+  --color-tag-bg: #f2f2f7;
+  --color-tag-text: #3a3a3c;
+  --color-icon-text: #ffffff;
+  --color-app-icon-start: #2a6fdb;
+  --color-app-icon-end: #5a3fcf;
+  --color-federal-start: #d6334a;
+  --color-federal-end: #9c1a30;
+  --color-ontario-start: #2369c8;
+  --color-ontario-end: #174f9e;
+  --color-other-start: #6a6a70;
+  --color-other-end: #3a3a3c;
+  --color-scroll-shadow: rgb(0 0 0 / 0.14);
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 6px 20px rgb(0 0 0 / 0.06);
+  --shadow-raised: 0 1px 3px rgb(0 0 0 / 0.14), 0 1px 1px rgb(0 0 0 / 0.04);
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
-  --space-3: 1rem;
-  --space-4: 1.5rem;
-  --space-5: 2.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.5rem;
 
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --line-height: 1.5;
-  --radius: 0.25rem;
+  --font-body: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  --line-height: 1.45;
+  --text-small: 0.8125rem;
+  --text-eyebrow: 0.75rem;
+  --title-large: 2.125rem;
+  --title-section: 1.375rem;
+  --title-card: 1.0625rem;
+  --tracking-tight: -0.022em;
+  --tracking-eyebrow: 0.04em;
+
+  --radius-card: 1.125rem;
+  --radius-control: 0.625rem;
+  --radius-pill: 999px;
+  --radius-icon: 0.75rem;
+  --radius-app-icon: 1.125rem;
+  --icon-size: 2.75rem;
+  --app-icon-size: 4rem;
+  --tap-target: 2.75rem;
+  --chip-height: 2.25rem;
   --focus-width: 3px;
-  --content-width: 60rem;
+  --content-width: 64rem;
   --table-min-width: 36rem;
   --scroll-cover: 2.5rem;
   --scroll-shadow: 0.875rem;
+  --snippet-lines: 4;
+  --summary-lines: 5;
+  --icon-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6.5' cy='6.5' r='5' fill='none' stroke='%236a6a70' stroke-width='2'/%3E%3Cpath d='m10.5 10.5 4 4' stroke='%236a6a70' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
 /* Base */
@@ -60,6 +99,7 @@ body {
   color: var(--color-text);
   font-family: var(--font-body);
   line-height: var(--line-height);
+  -webkit-font-smoothing: antialiased;
   /* Long URLs and words in feed text must not widen the page on small screens. */
   overflow-wrap: anywhere;
 }
@@ -68,14 +108,11 @@ h1,
 h2,
 h3 {
   line-height: 1.2;
+  letter-spacing: var(--tracking-tight);
 }
 
 a {
-  color: var(--color-link);
-}
-
-a:visited {
-  color: var(--color-link-visited);
+  color: var(--color-accent);
 }
 
 /* A clear focus ring for keyboard users on every interactive element. */
@@ -84,10 +121,20 @@ a:visited {
   outline-offset: 2px;
 }
 
+/* Text for screen readers only, such as the rest of a short link's name. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .container {
   max-width: var(--content-width);
   margin: 0 auto;
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-4);
 }
 
 /* Skip link: off-screen until focused, then shown at the top. */
@@ -95,58 +142,114 @@ a:visited {
   position: absolute;
   left: var(--space-2);
   top: -10rem;
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-bg);
-  color: var(--color-link);
-  z-index: 1;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  z-index: 2;
 }
 
 .skip-link:focus {
   top: var(--space-2);
 }
 
-/* Header */
+/* Small uppercase label above a title, as on app-store cards. */
+.eyebrow {
+  margin: 0 0 var(--space-1);
+  color: var(--color-muted);
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+}
+
+/* Header: laid out like an app's product page, with an icon beside the name. */
 .site-header {
-  background: var(--color-header-bg);
-  color: var(--color-header-text);
-  padding: var(--space-4) 0;
+  padding: var(--space-6) 0 var(--space-4);
+}
+
+.header-inner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.app-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--app-icon-size);
+  height: var(--app-icon-size);
+  border-radius: var(--radius-app-icon);
+  background: linear-gradient(135deg, var(--color-app-icon-start), var(--color-app-icon-end));
+  box-shadow: var(--shadow-raised);
+  color: var(--color-icon-text);
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: var(--tracking-tight);
 }
 
 .site-header h1 {
-  margin: 0 0 var(--space-2);
-  font-size: 1.75rem;
-}
-
-.site-header p {
-  margin: var(--space-1) 0;
-}
-
-/* Banners: warnings that apply to the whole page. */
-.banner {
-  padding: var(--space-3) 0;
-  border-bottom: 2px solid var(--color-warning-border);
-}
-
-.banner p {
   margin: 0;
+  font-size: var(--title-large);
+  font-weight: 800;
 }
 
-.banner-warning {
+.tagline {
+  margin: var(--space-1) 0 0;
+  color: var(--color-muted);
+}
+
+.last-updated {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+
+/* Banners: warnings that apply to the whole page, as rounded cards. */
+.banner {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius-card);
   background: var(--color-warning-bg);
   color: var(--color-warning-text);
+  font-weight: 500;
 }
 
-/* Sections */
+/* Sections: each starts with a bold title, and sometimes a "See all" link on the right. */
 .section {
-  padding: var(--space-4) 0;
-  border-bottom: 1px solid var(--color-rule);
+  padding: var(--space-5) 0 0;
+}
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
 }
 
 .section h2 {
-  margin-top: 0;
+  margin: 0 0 var(--space-3);
+  font-size: var(--title-section);
+  font-weight: 700;
 }
 
-.section-intro,
+.see-all {
+  flex: none;
+  text-decoration: none;
+  font-size: 1.0625rem;
+}
+
+.see-all:hover {
+  text-decoration: underline;
+}
+
+.section-intro {
+  margin: calc(-1 * var(--space-2)) 0 var(--space-3);
+  color: var(--color-muted);
+}
+
 .state {
   color: var(--color-muted);
 }
@@ -157,26 +260,101 @@ a:visited {
   font-weight: 600;
 }
 
+/* Cards: the white rounded panels that hold each group of content. */
+.card {
+  position: relative;
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+/* The title link covers its whole card, so the card is one big tap target. */
+.card-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.card-link:hover {
+  text-decoration: underline;
+}
+
+/* The focus ring goes around the whole card instead of only the title. */
+.card-link:focus-visible {
+  outline: none;
+}
+
+.card:has(.card-link:focus-visible) {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.card-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* News cards: the source and date sit above the title, as a small uppercase label. */
+.news-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.news-card .eyebrow {
+  order: -1;
+}
+
+.card h3 {
+  margin: 0;
+  font-size: var(--title-card);
+  font-weight: 600;
+}
+
+.item-meta {
+  margin: var(--space-1) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+
+.item-summary {
+  display: -webkit-box;
+  margin: var(--space-2) 0 0;
+  overflow: hidden;
+  color: var(--color-muted);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--summary-lines);
+  line-clamp: var(--summary-lines);
+}
+
 /*
-  Draws table: on narrow screens it keeps a readable width and scrolls sideways inside
-  its own box (WCAG 1.4.10 allows this for data tables). The cut-off column at the edge,
-  plus a soft shadow on any side with more to see, shows that it scrolls. The shadows sit
-  in the box's background, and two white covers that move with the content hide each
-  shadow once that end is reached.
+  Draws table: a card that scrolls sideways on narrow screens while keeping a readable
+  width (WCAG 1.4.10 allows this for data tables). A soft shadow shows on any side with
+  more to see. The shadows sit in the box's background, and two covers that move with
+  the content hide each shadow once that end is reached.
 */
 .table-scroll {
+  padding: 0;
   overflow-x: auto;
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius);
   background:
-    linear-gradient(to right, var(--color-bg) 30%, transparent) left / var(--scroll-cover) 100%
-      no-repeat local,
-    linear-gradient(to left, var(--color-bg) 30%, transparent) right / var(--scroll-cover) 100%
-      no-repeat local,
+    linear-gradient(to right, var(--color-surface) 30%, transparent) left / var(--scroll-cover)
+      100% no-repeat local,
+    linear-gradient(to left, var(--color-surface) 30%, transparent) right / var(--scroll-cover)
+      100% no-repeat local,
     radial-gradient(farthest-side at 0 50%, var(--color-scroll-shadow), transparent) left /
       var(--scroll-shadow) 100% no-repeat scroll,
     radial-gradient(farthest-side at 100% 50%, var(--color-scroll-shadow), transparent) right /
-      var(--scroll-shadow) 100% no-repeat scroll;
+      var(--scroll-shadow) 100% no-repeat scroll,
+    var(--color-surface);
 }
 
 table {
@@ -187,22 +365,48 @@ table {
 }
 
 caption {
-  text-align: left;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4) 0;
   color: var(--color-muted);
+  font-size: var(--text-small);
+  text-align: left;
 }
 
 th,
 td {
-  padding: var(--space-2);
+  padding: var(--space-3) var(--space-2);
   text-align: left;
-  vertical-align: top;
-  border-top: 1px solid var(--color-rule);
+  vertical-align: middle;
 }
 
+th:first-child,
+td:first-child {
+  padding-left: var(--space-4);
+}
+
+th:last-child,
+td:last-child {
+  padding-right: var(--space-4);
+}
+
+/* Column headings in the small uppercase style of a grouped list. */
 thead th {
-  background: var(--color-surface);
+  color: var(--color-muted);
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
   white-space: nowrap;
+  border-bottom: 1px solid var(--color-separator);
+}
+
+tbody tr + tr > * {
+  border-top: 1px solid var(--color-separator);
+}
+
+/* The round number labels each row, styled like a chart position. */
+tbody th {
+  color: var(--color-muted);
+  font-weight: 700;
 }
 
 .numeric {
@@ -215,46 +419,52 @@ thead th {
   white-space: nowrap;
 }
 
-.more-link {
-  margin-bottom: 0;
+/* The CRS cut-off, in a pill like an app-store "Get" button. */
+.score {
+  display: inline-block;
+  min-width: 3.5rem;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-fill);
+  color: var(--color-accent);
+  font-weight: 700;
+  text-align: center;
 }
 
-/* Lists of changed pages and news items. Only direct items get the divider, not tags. */
-.change-list,
-.news-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+/* Watched pages: an icon tile for the jurisdiction, beside the page's details. */
+.page-card {
+  display: grid;
+  grid-template-columns: var(--icon-size) 1fr;
+  gap: var(--space-3);
 }
 
-.change-list > li,
-.news-list > li {
-  padding: var(--space-3) 0;
-  border-top: 1px solid var(--color-rule);
-}
-
-.change-list h3,
-.news-list h3 {
-  margin: 0 0 var(--space-1);
-  font-size: 1.125rem;
-}
-
-.item-meta {
-  margin: 0;
-  color: var(--color-muted);
+.page-icon {
+  display: grid;
+  place-items: center;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  border-radius: var(--radius-icon);
+  background: linear-gradient(135deg, var(--color-other-start), var(--color-other-end));
+  color: var(--color-icon-text);
   font-size: 0.9375rem;
+  font-weight: 800;
 }
 
-.item-summary {
-  margin: var(--space-2) 0 0;
+.page-icon[data-jurisdiction="federal"] {
+  background: linear-gradient(135deg, var(--color-federal-start), var(--color-federal-end));
+}
+
+.page-icon[data-jurisdiction="ontario"] {
+  background: linear-gradient(135deg, var(--color-ontario-start), var(--color-ontario-end));
 }
 
 /* "Changed recently" marker on a watched page. The words carry the meaning. */
 .badge {
   display: inline-block;
+  margin-right: var(--space-1);
   padding: 0 var(--space-2);
   border: 1px solid var(--color-warning-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-pill);
   background: var(--color-warning-bg);
   color: var(--color-warning-text);
   font-weight: 600;
@@ -264,129 +474,221 @@ thead th {
 .snippet {
   margin: var(--space-2) 0 0;
   padding-left: var(--space-3);
-  border-left: 3px solid var(--color-rule);
-}
-
-.snippet p {
-  margin: 0;
-}
-
-/* Tags show as labelled chips. The text carries the meaning, not the colour. */
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  list-style: none;
-  margin: var(--space-2) 0 0;
-  padding: 0;
-}
-
-.tag {
-  background: var(--color-tag-bg);
-  color: var(--color-tag-text);
-  border-radius: var(--radius);
-  padding: 0 var(--space-2);
-  font-size: 0.875rem;
-}
-
-/* News filters */
-.filters {
-  display: grid;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
-  padding: var(--space-3);
-  background: var(--color-surface);
-  border-radius: var(--radius);
-}
-
-/* "Showing 12 of 71 news items", under the filters. */
-.result-count {
-  margin: 0 0 var(--space-2);
+  border-left: 3px solid var(--color-separator);
   color: var(--color-muted);
 }
 
+.snippet p {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--snippet-lines);
+  line-clamp: var(--snippet-lines);
+}
+
+/* News filters, in their own card. */
+.filters {
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
 .filter-group {
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 
 .filter-group legend,
-.search label {
+.search-field label {
   display: block;
-  margin-bottom: var(--space-1);
+  margin-bottom: var(--space-2);
+  padding: 0;
+  color: var(--color-muted);
+  font-size: var(--text-eyebrow);
   font-weight: 600;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
 }
 
-.choice {
-  display: inline-flex;
+/*
+  Segmented control for the jurisdiction. Each segment is a real radio button, made
+  invisible but still focusable and clickable over its whole label. The chosen segment
+  is raised, bold, and blue.
+*/
+.segmented {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-control);
+  background: var(--color-fill);
+}
+
+.segment {
+  position: relative;
+  display: flex;
   align-items: center;
-  gap: var(--space-1);
-  margin-right: var(--space-3);
-  /* Large enough to tap comfortably on a phone. */
-  min-height: 2.75rem;
+  justify-content: center;
+  min-height: var(--tap-target);
+  border-radius: calc(var(--radius-control) - 2px);
+  font-weight: 500;
+  cursor: pointer;
 }
 
-.tag-options {
+.segment input,
+.chip input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segment:has(input:checked) {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.segment:has(input:focus-visible),
+.chip:has(input:focus-visible) {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Tag chips: real checkboxes shown as pills. A ticked chip turns blue and gains a tick. */
+.chips {
   display: flex;
   flex-wrap: wrap;
-  column-gap: var(--space-3);
+  gap: var(--space-2);
 }
 
-input[type="search"] {
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--chip-height);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-fill);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.chip:has(input:checked) {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+/* The tick is decoration for sighted users; the checkbox already reports its state. */
+.chip:has(input:checked)::before {
+  content: "✓";
+  content: "✓" / "";
+  margin-right: var(--space-2);
+  font-weight: 700;
+}
+
+/* Search field: rounded and filled, with a magnifying glass. */
+.search-field input {
   width: 100%;
-  padding: var(--space-2);
-  font: inherit;
-  color: var(--color-text);
-  background: var(--color-bg);
+  min-height: var(--tap-target);
+  padding: 0 var(--space-3) 0 calc(var(--space-3) * 2 + 1rem);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-control);
+  background: var(--color-fill) var(--icon-search) no-repeat var(--space-3) center / 1rem;
+  color: var(--color-text);
+  font: inherit;
+}
+
+/* "Showing 12 of 71 news items", under the filters. */
+.result-count {
+  margin: 0 0 var(--space-3);
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+
+/* Tags show as small grey pills. The text carries the meaning, not the colour. */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-tag-bg);
+  color: var(--color-tag-text);
+  font-size: var(--text-small);
 }
 
 /* Footer */
 .site-footer {
-  padding: var(--space-4) 0 var(--space-5);
-  background: var(--color-surface);
+  margin-top: var(--space-6);
+  padding: var(--space-5) 0 var(--space-6);
+  border-top: 1px solid var(--color-separator);
+  font-size: var(--text-small);
 }
 
 .site-footer h2 {
-  font-size: 1.125rem;
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: 1rem;
 }
 
 .disclaimer {
   margin-top: 0;
-  font-size: 1.0625rem;
+  font-size: 1rem;
 }
 
 .source-list {
-  padding-left: var(--space-4);
+  margin: 0;
+  padding-left: var(--space-5);
 }
 
 .credits {
   color: var(--color-muted);
-  font-size: 0.875rem;
 }
 
-/* Wider screens: more room around the content, and filters side by side. */
+/* Wider screens: a bigger header, filters side by side, and news in two columns. */
 @media (min-width: 48rem) {
   .container {
-    padding: 0 var(--space-4);
+    padding: 0 var(--space-5);
   }
 
   .site-header h1 {
-    font-size: 2.25rem;
+    font-size: 2.5rem;
+  }
+
+  .app-icon {
+    width: 5rem;
+    height: 5rem;
+    border-radius: 1.375rem;
+    font-size: 1.75rem;
+  }
+
+  .filters {
+    grid-template-columns: minmax(16rem, 1fr) 2fr;
+  }
+
+  .filters .search-field {
+    grid-column: 1 / -1;
+  }
+
+  .news-grid {
+    grid-template-columns: 1fr 1fr;
   }
 
   th,
   td {
-    padding: var(--space-2) var(--space-3);
-  }
-
-  .filters {
-    grid-template-columns: auto 1fr;
-  }
-
-  .filters .search {
-    grid-column: 1 / -1;
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
   }
 }

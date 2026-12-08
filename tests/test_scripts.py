@@ -38,7 +38,8 @@ ID_OBJECT = re.compile(
 STRING_LITERAL = re.compile(r"\"([^\"]*)\"")
 # element("tag", "class", ...) and cell(content, "class") are render.js's helpers.
 CLASS_USES = re.compile(
-    r"\belement\(\s*\"\w+\"\s*,\s*\"([\w-]+)\"|\bcell\((?:[^,()]|\([^()]*\))+,\s*\"([\w-]+)\"\)"
+    r"\belement\(\s*\"\w+\"\s*,\s*\"([\w -]+)\"|\bcell\((?:[^,()]|\([^()]*\))+,\s*\"([\w-]+)\"\)"
+    r"|\blinkOrText\([^()]*,\s*\"([\w-]+)\"\)"
     r"|classList\.\w+\(\s*\"([\w-]+)\"|className = \"([\w-]+)\""
 )
 
@@ -136,8 +137,8 @@ def test_css_classes_used_by_scripts_exist_in_the_stylesheet() -> None:
         name
         for script in SCRIPTS
         for groups in CLASS_USES.findall(_source(script))
-        for name in groups
-        if name
+        for value in groups
+        for name in value.split()
     }
     assert used, "no classes found; has the element() helper been renamed?"
     missing = sorted(name for name in used if not re.search(rf"\.{name}\b", css))

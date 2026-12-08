@@ -59,8 +59,17 @@ const MESSAGES = Object.freeze({
   newsError: "The news couldn't be loaded. Try again later.",
 });
 
-/** How each jurisdiction id in the data is shown. An unknown id is shown as it is. */
-const JURISDICTION_LABELS = Object.freeze({ federal: "Federal", ontario: "Ontario" });
+/**
+ * How each jurisdiction id in the data is shown: its name, and the letters on its icon
+ * tile. An unknown id is shown as it is, on a grey tile.
+ */
+const JURISDICTIONS = Object.freeze({
+  federal: { label: "Federal", short: "CA" },
+  ontario: { label: "Ontario", short: "ON" },
+});
+
+/** How many letters of an unknown jurisdiction's id go on its icon tile. */
+const ICON_LETTERS = 2;
 
 /** The text marker for a page that changed recently. The words carry the meaning. */
 const RECENT_LABEL = "Changed recently";
@@ -235,7 +244,7 @@ function drawRow(draw) {
     cell(date, "nowrap"),
     cell(draw.category),
     cell(formatNumber(draw.invitations), "numeric"),
-    cell(formatNumber(draw.crs_cutoff), "numeric"),
+    cell(element("span", "score", formatNumber(draw.crs_cutoff)), "numeric"),
   );
   return row;
 }
@@ -261,15 +270,33 @@ function cell(content, className) {
 function watchedPageItem(entry) {
   const { page, changedAt, recent } = entry;
   const heading = element("h3");
-  heading.append(linkOrText(page.url, page.name));
-  const item = element("li");
-  item.append(heading, watchedPageStatus(page, changedAt, recent));
+  heading.append(linkOrText(page.url, page.name, "card-link"));
+  const details = element("div");
+  details.append(heading, watchedPageStatus(page, changedAt, recent));
   if (page.snippet !== "") {
     const quote = element("blockquote", "snippet");
     quote.append(element("p", undefined, page.snippet));
-    item.append(quote);
+    details.append(quote);
   }
+  const item = element("li", "card page-card");
+  item.append(jurisdictionIcon(page.jurisdiction), details);
   return item;
+}
+
+/**
+ * Build the icon tile for a jurisdiction, such as "ON" on a blue tile. It only repeats
+ * the jurisdiction named in the status line, so screen readers skip it.
+ * @param {string} jurisdiction A jurisdiction id from the data.
+ * @returns {HTMLSpanElement}
+ */
+function jurisdictionIcon(jurisdiction) {
+  const short = JURISDICTIONS[jurisdiction]?.short ?? jurisdiction.slice(0, ICON_LETTERS);
+  const icon = element("span", "page-icon", short.toUpperCase());
+  icon.setAttribute("aria-hidden", "true");
+  // A data attribute, not a class: the value comes from the data, and CSS styles only
+  // the ids it knows.
+  icon.dataset.jurisdiction = jurisdiction;
+  return icon;
 }
 
 /**
@@ -284,7 +311,7 @@ function watchedPageStatus(page, changedAt, recent) {
   if (recent) {
     status.append(element("span", "badge", RECENT_LABEL), " ");
   }
-  status.append(`${JURISDICTION_LABELS[page.jurisdiction] ?? page.jurisdiction} · `);
+  status.append(`${JURISDICTIONS[page.jurisdiction]?.label ?? page.jurisdiction} · `);
   if (changedAt === null) {
     status.append("No change detected yet");
   } else {
@@ -303,11 +330,12 @@ function watchedPageStatus(page, changedAt, recent) {
  */
 function newsItem(news) {
   const heading = element("h3");
-  heading.append(linkOrText(news.url, news.title));
+  heading.append(linkOrText(news.url, news.title, "card-link"));
+  // The source and date come after the title for screen readers; CSS shows them above it.
   const published = parseTimestamp(news.published_at);
-  const meta = element("p", "item-meta", `${news.source_name} · `);
+  const meta = element("p", "eyebrow", `${news.source_name} · `);
   meta.append(timeElement(news.published_at, formatDate(published), formatDateTime(published)));
-  const item = element("li");
+  const item = element("li", "card news-card");
   item.append(heading, meta);
   if (news.summary !== undefined) {
     item.append(element("p", "item-summary", news.summary));
@@ -340,7 +368,7 @@ function tagOption(tag) {
   box.type = "checkbox";
   box.name = PARAMS.tag;
   box.value = tag;
-  const label = element("label", "choice");
+  const label = element("label", "chip");
   label.append(box, ` ${tag}`);
   return label;
 }
@@ -367,13 +395,14 @@ function element(tagName, className, text) {
  * Link to a URL from the data, or show plain text if the URL isn't a web address.
  * @param {unknown} url
  * @param {string} text
+ * @param {string} [className] A class for the link. Plain text never gets it.
  * @returns {HTMLElement}
  */
-function linkOrText(url, text) {
+function linkOrText(url, text, className) {
   if (!isWebUrl(url)) {
     return element("span", undefined, text);
   }
-  const link = element("a", undefined, text);
+  const link = element("a", className, text);
   link.href = url;
   return link;
 }

@@ -158,3 +158,10 @@ Record new decisions here: date, decision, why, alternatives considered.
   - Code changes reach the live site on the next daily run, or straight away when the workflow is started by hand. Deploying on every push was not added, because each run would also fetch every source.
   - GitHub Pages is set to build from GitHub Actions (the repo's Settings → Pages), not from a branch.
   - `tests/test_workflows.py` checks both workflows against `.claude/rules/github-actions.md`.
+- **D18 (2026-12-08) An app-store look, distinct from government sites.**
+  - Owner's request: the site should look nothing like the official IRCC pages, and instead like a phone app store. It uses a light grey background, white rounded cards, large bold titles, small uppercase labels above titles, pill-shaped controls, and one blue accent. The header shows the site like an app's product page, with an icon tile and the word "Unofficial".
+  - Controls stay real form elements: the jurisdiction radios look like a segmented control and the tag checkboxes like chips. Each input is transparent and covers its whole label, so it stays focusable and clickable, and screen readers announce it as before. Their look depends on CSS `:has()`, supported by all current browsers. A ticked chip also shows a tick, so the state never relies on colour alone.
+  - In news and watched-page cards the title link stretches over the whole card, so the card is one tap target, and the focus ring goes around the card. In the markup the source and date follow the title, so screen readers reach the title first. CSS shows them above it.
+  - Each watched page has an icon tile ("CA", "ON"). Its colour comes from a `data-jurisdiction` attribute, not a class, because the value comes from the data. It is hidden from screen readers, because the status line names the jurisdiction.
+  - The draws table stays a real table inside a card. Each CRS cut-off sits in a pill, and the "See all" link next to the heading has hidden text naming where it goes.
+  - Not done: a dark mode. It would need a second palette and its own contrast checks.

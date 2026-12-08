@@ -28,19 +28,27 @@ UI_CONTRAST = 3.0
 COLOUR_PAIRS = [
     ("color-text", "color-bg", TEXT_CONTRAST),
     ("color-text", "color-surface", TEXT_CONTRAST),
+    ("color-text", "color-fill", TEXT_CONTRAST),
     ("color-muted", "color-bg", TEXT_CONTRAST),
     ("color-muted", "color-surface", TEXT_CONTRAST),
-    ("color-link", "color-bg", TEXT_CONTRAST),
-    ("color-link", "color-surface", TEXT_CONTRAST),
-    ("color-link-visited", "color-bg", TEXT_CONTRAST),
-    ("color-link-visited", "color-surface", TEXT_CONTRAST),
-    ("color-header-text", "color-header-bg", TEXT_CONTRAST),
+    ("color-accent", "color-bg", TEXT_CONTRAST),
+    ("color-accent", "color-surface", TEXT_CONTRAST),
+    ("color-accent", "color-fill", TEXT_CONTRAST),
+    ("color-accent-text", "color-accent", TEXT_CONTRAST),
     ("color-warning-text", "color-warning-bg", TEXT_CONTRAST),
     ("color-error-text", "color-bg", TEXT_CONTRAST),
     ("color-tag-text", "color-tag-bg", TEXT_CONTRAST),
+    ("color-icon-text", "color-app-icon-start", TEXT_CONTRAST),
+    ("color-icon-text", "color-app-icon-end", TEXT_CONTRAST),
+    ("color-icon-text", "color-federal-start", TEXT_CONTRAST),
+    ("color-icon-text", "color-federal-end", TEXT_CONTRAST),
+    ("color-icon-text", "color-ontario-start", TEXT_CONTRAST),
+    ("color-icon-text", "color-ontario-end", TEXT_CONTRAST),
+    ("color-icon-text", "color-other-start", TEXT_CONTRAST),
+    ("color-icon-text", "color-other-end", TEXT_CONTRAST),
     ("color-focus", "color-bg", UI_CONTRAST),
     ("color-focus", "color-surface", UI_CONTRAST),
-    ("color-border", "color-bg", UI_CONTRAST),
+    ("color-border", "color-surface", UI_CONTRAST),
 ]
 
 # sRGB to linear light, from the WCAG 2.1 definition of relative luminance.
@@ -124,6 +132,11 @@ def test_page_has_landmarks_and_one_h1(page: BeautifulSoup) -> None:
     _one(page, "h1")
     skip_link = page.select("a")[0]
     assert skip_link.get("href") == f"#{main.get('id')}"
+
+
+def test_header_says_the_site_is_unofficial(page: BeautifulSoup) -> None:
+    """The header tells visitors this isn't a government site (frontend rules, "Look")."""
+    assert "Unofficial" in _one(page, "header").get_text(" ", strip=True)
 
 
 def test_headings_never_skip_a_level(page: BeautifulSoup) -> None:

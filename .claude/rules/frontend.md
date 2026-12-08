@@ -29,3 +29,7 @@ paths:
 - Make everything usable by keyboard, with a visible focus style.
 - Meet WCAG 2.1 AA contrast, and never use colour alone to carry meaning.
 - Design mobile-first, and check the layout at 360 px wide.
+
+## Look
+- Keep the site visibly unofficial and unlike government websites: no Canada.ca colours, wordmarks, or layouts. The header says "Unofficial".
+- Follow the app-store style in `styles.css` (cards, pills, large titles). Build styled controls from real form elements, as the segmented control and tag chips do.

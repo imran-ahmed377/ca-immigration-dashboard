@@ -20,32 +20,35 @@
   <a class="skip-link" href="#content">Skip to content</a>
 
   <header class="site-header">
-    <div class="container">
-      <h1>Canada Immigration Tracker</h1>
-      <p class="tagline">Official Canadian immigration updates in one place, checked every day.</p>
-      <p class="last-updated">Last updated: <time id="last-updated" class="nowrap">loading…</time></p>
+    <div class="container header-inner">
+      <div class="app-icon" aria-hidden="true">CA</div>
+      <div>
+        <p class="eyebrow">Unofficial · Updated daily</p>
+        <h1>Canada Immigration Tracker</h1>
+        <p class="tagline">Official Canadian immigration updates in one place, checked every day.</p>
+        <p class="last-updated">Last updated: <time id="last-updated" class="nowrap">loading…</time></p>
+      </div>
     </div>
   </header>
 
-  <div id="health-banner" class="banner banner-warning" role="alert" hidden>
-    <div class="container">
-      <p id="health-message">Some data may be out of date, so recent changes may be missing.</p>
-    </div>
+  <div id="health-banner" class="container" role="alert" hidden>
+    <p id="health-message" class="banner">Some data may be out of date, so recent changes may be missing.</p>
   </div>
 
   <noscript>
-    <div class="banner banner-warning">
-      <div class="container">
-        <p>This page needs JavaScript to show its data. The official sources are listed at the bottom of the page.</p>
-      </div>
+    <div class="container">
+      <p class="banner">This page needs JavaScript to show its data. The official sources are listed at the bottom of the page.</p>
     </div>
   </noscript>
 
   <main id="content" class="container">
     <section id="draws" class="section" aria-labelledby="draws-heading">
-      <h2 id="draws-heading">Express Entry draws</h2>
+      <div class="section-header">
+        <h2 id="draws-heading">Express Entry draws</h2>
+        <a class="see-all" href="https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds.html">See all<span class="visually-hidden"> rounds of invitations on canada.ca</span></a>
+      </div>
       <p id="draws-state" class="state" role="status">Loading draws…</p>
-      <div id="draws-table-wrap" class="table-scroll" role="region" aria-labelledby="draws-caption" tabindex="0" hidden>
+      <div id="draws-table-wrap" class="card table-scroll" role="region" aria-labelledby="draws-caption" tabindex="0" hidden>
         <table>
           <caption id="draws-caption">The 20 most recent rounds of invitations</caption>
           <thead>
@@ -60,39 +63,38 @@
           <tbody id="draws-rows"></tbody>
         </table>
       </div>
-      <p class="more-link">
-        <a href="https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds.html">All rounds of invitations on canada.ca</a>
-      </p>
     </section>
 
     <section id="changes" class="section" aria-labelledby="changes-heading">
       <h2 id="changes-heading">Watched official pages</h2>
       <p class="section-intro">Key official pages we check for changes every day. A page that changed in the last 14 days is marked “Changed recently” and listed first.</p>
       <p id="changes-state" class="state" role="status">Loading watched pages…</p>
-      <ul id="changes-list" class="change-list" hidden></ul>
+      <ul id="changes-list" class="card-list" hidden></ul>
     </section>
 
     <section id="news" class="section" aria-labelledby="news-heading">
       <h2 id="news-heading">News</h2>
-      <form id="news-filters" class="filters" role="search" aria-label="Filter news">
+      <form id="news-filters" class="card filters" role="search" aria-label="Filter news">
         <fieldset class="filter-group">
           <legend>Jurisdiction</legend>
-          <label class="choice"><input type="radio" name="jurisdiction" value="all" checked> All</label>
-          <label class="choice"><input type="radio" name="jurisdiction" value="federal"> Federal</label>
-          <label class="choice"><input type="radio" name="jurisdiction" value="ontario"> Ontario</label>
+          <div class="segmented">
+            <label class="segment"><input type="radio" name="jurisdiction" value="all" checked> All</label>
+            <label class="segment"><input type="radio" name="jurisdiction" value="federal"> Federal</label>
+            <label class="segment"><input type="radio" name="jurisdiction" value="ontario"> Ontario</label>
+          </div>
         </fieldset>
         <fieldset id="tag-filter" class="filter-group" hidden>
           <legend>Tags</legend>
-          <div id="tag-options" class="tag-options"></div>
+          <div id="tag-options" class="chips"></div>
         </fieldset>
-        <div class="filter-group search">
+        <div class="filter-group search-field">
           <label for="news-search">Search titles and summaries</label>
           <input type="search" id="news-search" name="q" maxlength="200" autocomplete="off">
         </div>
       </form>
       <p id="news-count" class="result-count" role="status" hidden></p>
       <p id="news-state" class="state" role="status">Loading news…</p>
-      <ol id="news-list" class="news-list" hidden></ol>
+      <ol id="news-list" class="card-list news-grid" hidden></ol>
     </section>
   </main>
 

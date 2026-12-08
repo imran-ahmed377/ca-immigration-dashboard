@@ -14,7 +14,7 @@ what changed and when, and links back to the official source for every item.
 - G1: Show the latest IRCC news releases and Government of Canada immigration news.
 - G2: Show Express Entry draw results (round, date, category, invitations, CRS cut-off).
 - G3: Detect and highlight when key official pages change (e.g., OINP updates, high-wage occupations list).
-- G4: Update automatically at least every 4 hours with no manual work.
+- G4: Update automatically once a day with no manual work.
 - G5: Cost $0 to run (GitHub Actions + GitHub Pages only).
 
 ### Non-goals (v1)
@@ -117,7 +117,7 @@ All filters apply together, and a count shows how many items match. Filter state
 ### 4.4 Automation
 
 **A1: Update workflow** (`.github/workflows/update.yml`).
-- Runs every 4 hours on a schedule, and manually via `workflow_dispatch`.
+- Runs once a day on a schedule (10:23 UTC), and manually via `workflow_dispatch`.
 - Runs the pipeline and commits `site/data/` only if something changed.
 - Deploys `site/` to GitHub Pages.
 

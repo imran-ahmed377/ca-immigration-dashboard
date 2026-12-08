@@ -103,7 +103,7 @@ Record new decisions here: date, decision, why, alternatives considered.
   - Why: a failed validation leaves every file as it was, so the site never mixes data from different runs. Keeping the old time means `news.json` and `draws.json` appear in a commit only when their content changed.
   - Trade-off: `meta.json` and `watches.json` record when sources were last checked, so every run still produces a commit.
   - A corrupt stored file stops the run. Treating it as missing would overwrite the history with an empty start.
-  - Rejected: a new `generated_at` in every file on every run (every file would show a change every 4 hours).
+  - Rejected: a new `generated_at` in every file on every run (every file would show a change on every run).
 - **D10 (2026-12-07) Feed parsing details.**
   - The stored `url` is the feed's own link. The canonical form is used only to compute the `id`.
   - Markup is stripped from a title or summary only when the feed marks it as HTML, so a plain-text title can't lose words that look like tags.
@@ -149,3 +149,12 @@ Record new decisions here: date, decision, why, alternatives considered.
   - Recent changes are marked with the words "Changed recently" and sorted first. The order and the 14-day rule are pure functions in `watches.js`, tested in `tests/js/watches.test.mjs`.
   - The section keeps its `changes` element ids, so only its heading and contents changed.
   - Not done: an Ontario news feed and OINP invitation rounds. They are larger changes and would need new or newly verified sources.
+- **D17 (2026-12-08) Daily updates, and how the update workflow commits and deploys.**
+  - The pipeline runs once a day instead of every 4 hours (owner's decision). It runs at 10:23 UTC, early morning in Canada, so the previous day's news and draws are on the site by the morning. The minute is away from the top of the hour, when GitHub delays scheduled runs most.
+  - The 48-hour stale limit (SPEC W1) stays. With daily runs it means two missed updates in a row, so one failed or late run never shows the banner.
+  - One workflow both commits and deploys. A push made with `GITHUB_TOKEN` doesn't start other workflows, so a separate deploy workflow would never run after a data commit.
+  - The `update` job packages `site/` after its commit, and the `deploy` job only deploys that package. Only `update` can write to the repo, and only `deploy` can publish to Pages.
+  - Before pushing, the data commit is rebased onto anything pushed while the pipeline ran. It touches only `site/data/`, so this can't conflict with code changes.
+  - Code changes reach the live site on the next daily run, or straight away when the workflow is started by hand. Deploying on every push was not added, because each run would also fetch every source.
+  - GitHub Pages is set to build from GitHub Actions (the repo's Settings → Pages), not from a branch.
+  - `tests/test_workflows.py` checks both workflows against `.claude/rules/github-actions.md`.

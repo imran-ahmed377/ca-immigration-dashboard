@@ -20,7 +20,7 @@ paths:
 
 ## `update.yml` (SPEC A1)
 - Name it `Update immigration tracker`, which is the name the README uses.
-- Run every 4 hours and on `workflow_dispatch`. Schedule it away from the top of the hour, when GitHub delays are most common.
+- Run once a day and on `workflow_dispatch`. Schedule it away from the top of the hour, when GitHub delays are most common.
 - Cron runs in UTC and can be late, so never depend on exact timing.
 - Use a `concurrency` group with `cancel-in-progress: false`, so two runs never push at once.
 - Stop if the pipeline exits non-zero. Never commit or deploy after a failed run.

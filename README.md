@@ -10,7 +10,7 @@ pages like Ontario's OINP.
 > which is linked from every item.
 
 ## How it works
-Every 4 hours, a GitHub Actions workflow:
+Once a day, a GitHub Actions workflow:
 1. runs a Python pipeline that fetches official feeds and pages,
 2. saves normalized JSON in `site/data/`,
 3. commits any changes,

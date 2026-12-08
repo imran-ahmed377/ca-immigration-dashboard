@@ -32,3 +32,8 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - JavaScript unit tests for the filter and formatting logic, run by Node's built-in test runner through pytest, and in CI.
 - Warning banner when any source's data is more than 48 hours old, or when the whole page has stopped updating.
 - Every watched page, including the two OINP pages, is now always listed with its jurisdiction, last change, last check, and opening text. Recent changes are marked and listed first.
+- Update workflow that runs the pipeline once a day (and on demand), commits changed data, and deploys the site to GitHub Pages.
+- Tests that check both workflows against the GitHub Actions rules.
+
+### Changed
+- The pipeline runs once a day instead of every 4 hours.

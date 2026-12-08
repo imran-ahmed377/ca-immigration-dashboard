@@ -1,0 +1,81 @@
+# Update immigration tracker (SPEC A1). Runs once a day and whenever it is started by hand
+# from the Actions tab. It runs the pipeline, commits site/data/ if anything changed, and
+# deploys site/ to GitHub Pages. A push made with GITHUB_TOKEN doesn't trigger other
+# workflows, so the deploy happens here rather than in a separate workflow.
+name: Update immigration tracker
+
+on:
+  schedule:
+    # Every day at 10:23 UTC (5:23 a.m. Eastern in winter, 6:23 a.m. in summer), so the
+    # previous day's news and draws are on the site by morning. GitHub can start scheduled
+    # runs late, especially at the top of the hour, so nothing depends on the exact time.
+    - cron: "23 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never run two updates at once, because both would push to the same branch.
+concurrency:
+  group: update-immigration-tracker
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Fetch sources and commit data
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install the package
+        run: pip install -e .
+
+      # A non-zero exit stops the workflow here, so a failed run never commits or deploys.
+      - name: Run the pipeline
+        run: python -m tracker
+
+      - name: Commit the data if it changed
+        run: |
+          git add site/data/
+          if git diff --cached --quiet; then
+            echo "No data changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: update data (run $GITHUB_RUN_ID)"
+          # Someone may have pushed while the pipeline ran. This commit touches only
+          # site/data/, so replaying it on top of their work is safe.
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+
+      # Packaged after the commit, so the deployed site matches the branch.
+      - name: Package the site for Pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: update
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the site
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -201,6 +201,25 @@ def test_news_filters_match_the_spec(page: BeautifulSoup) -> None:
     _one(page, "#news form input[type=search]")
 
 
+def test_filter_controls_match_the_url_parameters(page: BeautifulSoup) -> None:
+    """Control names are the URL parameters in filters.js, and the search limits agree (W4)."""
+    filters_js = (SITE_DIR / "assets" / "filters.js").read_text(encoding="utf-8")
+    params = re.search(
+        r'PARAMS = Object\.freeze\(\{ jurisdiction: "(\w+)", tag: "(\w+)", query: "(\w+)" \}\)',
+        filters_js,
+    )
+    limit = re.search(r"MAX_QUERY_LENGTH = (\d+);", filters_js)
+    assert params is not None
+    assert limit is not None
+    radios = page.select("#news form input[type=radio]")
+    assert {radio.get("name") for radio in radios} == {params[1]}
+    search = _one(page, "#news form input[type=search]")
+    assert search.get("name") == params[3]
+    assert search.get("maxlength") == limit[1]
+    count = _one(page, "#news-count")
+    assert count.get("role") == "status"
+
+
 def _has_accessible_name(page: BeautifulSoup, control: Tag) -> bool:
     """Return whether a form control has a label or an ARIA name."""
     if control.has_attr("aria-label") or control.has_attr("aria-labelledby"):

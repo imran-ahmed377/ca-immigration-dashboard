@@ -21,6 +21,7 @@ paths:
 - Give every section a loading, empty, and error state (SPEC W6). One failed JSON file must not break the other sections.
 - Keep filter state in the URL query string (SPEC W4).
 - Format dates and numbers with `Intl`, through `assets/format.js`.
+- Keep logic that doesn't need the page in pure functions, and test it in `tests/js/` with `node:test` (no npm packages). A module the tests import must not touch the DOM when it loads.
 - Use relative paths for assets and data, because GitHub Pages serves the site from a subfolder.
 
 ## Accessibility

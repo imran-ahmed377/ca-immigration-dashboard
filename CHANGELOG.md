@@ -28,3 +28,5 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - First real pipeline run: all six sources succeeded, and its data is committed in `site/data/`.
 - Website page structure and mobile-first styles: status header, draws table, changed pages, news filters, and a footer with the disclaimer and data sources.
 - Website rendering: the page loads the data files in parallel and fills the last-updated time, the 10 latest draws, recently changed pages, and the news list, with empty and error states for each section.
+- News filters by jurisdiction, tag, and search, kept in the URL so a filtered view can be shared, with a count of matching items.
+- JavaScript unit tests for the filter and formatting logic, run by Node's built-in test runner through pytest, and in CI.

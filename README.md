@@ -24,7 +24,7 @@ python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\ac
 pip install -e ".[dev]"
 python -m tracker                                     # fetch data
 python -m http.server 8000 --directory site           # open http://localhost:8000
-pytest && ruff check . && mypy src/                   # quality checks
+pytest && ruff check . && mypy src/                   # quality checks (JS tests need Node 22+)
 ```
 
 ## Deploying your own copy

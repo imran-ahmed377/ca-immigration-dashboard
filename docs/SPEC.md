@@ -103,12 +103,12 @@ python -m tracker [--source ID ...] [--dry-run] [--log-level {DEBUG,INFO,WARNING
 
 **W3: Recently changed pages.** Watched pages that changed in the last 14 days, newest first. Each shows the page name, change time, and a link to the page.
 
-**W4: News list.** Newest first. Each item shows title (linked), source, date, and tags. Filters:
+**W4: News list.** Newest first. Each item shows title (linked), source, date, the source's short summary (when there is one), and tags. Filters:
 - jurisdiction (All / Federal / Ontario),
-- tag (multi-select),
-- free-text search over title + summary.
+- tag (multi-select; an item matches if it has any selected tag),
+- free-text search over title + summary (an item matches if it contains every word; case and accents are ignored).
 
-Filter state lives in the URL query string so filtered views are shareable.
+All filters apply together, and a count shows how many items match. Filter state lives in the URL query string so filtered views are shareable: `jurisdiction=<id>`, `tag=<tag>` once per selected tag, and `q=<text>`. Default values are left out, so the unfiltered page has no query string. Values the page doesn't offer, such as a tag no item has, are ignored.
 
 **W5: Disclaimer and attribution.** A visible footer note: "Not legal advice. Always confirm on the official source." Also lists the data sources with links.
 

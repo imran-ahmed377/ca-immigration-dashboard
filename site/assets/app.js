@@ -1,15 +1,29 @@
 /**
  * Entry point for the page. Starts loading the four data files at once and fills each
  * section as soon as its own file arrives, so a slow or broken file only affects its own
- * section (SPEC W6). The rendering itself is in render.js.
+ * section (SPEC W6). The rendering itself is in render.js, and the news filter logic in
+ * filters.js. This module connects the filter form to both.
  */
 
 import {
+  availableTags,
+  filtersToSearch,
+  isFiltered,
+  jurisdictionChoices,
+  matchesFilters,
+  parseFilters,
+  readFilters,
+  writeFilters,
+} from "./filters.js";
+import {
+  hideNewsControls,
   newsItems,
   renderChanges,
   renderDraws,
   renderLastUpdated,
+  renderNewsCount,
   renderNewsList,
+  renderTagOptions,
   showError,
   showLastUpdatedError,
 } from "./render.js";
@@ -38,8 +52,11 @@ const SECTIONS = [
   },
   {
     file: "news.json",
-    render: (data) => renderNewsList(newsItems(data)),
-    fail: () => showError("news"),
+    render: showNews,
+    fail: () => {
+      showError("news");
+      hideNewsControls();
+    },
   },
 ];
 
@@ -70,6 +87,61 @@ function timeoutSignal() {
   return typeof AbortSignal.timeout === "function"
     ? AbortSignal.timeout(LOAD_TIMEOUT_MS)
     : undefined;
+}
+
+/**
+ * Show the news and set up its filters, starting from the filters in the URL (SPEC W4).
+ * @param {unknown} data The parsed news.json.
+ * @returns {void}
+ * @throws {DataError} If news.json has no items list.
+ */
+function showNews(data) {
+  const items = newsItems(data);
+  if (items.length === 0) {
+    renderNewsList(items, false);
+    hideNewsControls();
+    return;
+  }
+  const tags = availableTags(items);
+  renderTagOptions(tags);
+  const form = filterForm();
+  const allowed = { jurisdictions: jurisdictionChoices(form), tags };
+  writeFilters(form, parseFilters(window.location.search, allowed));
+  // Any change to a radio button, checkbox, or the search box filters again at once.
+  form.addEventListener("input", () => applyFilters(form, items));
+  // Enter in the search box would submit the form, which the CSP forbids (form-action 'none').
+  form.addEventListener("submit", (event) => event.preventDefault());
+  applyFilters(form, items);
+}
+
+/**
+ * Filter the news by the form's values, show the result, and record the filters in the URL.
+ * @param {HTMLFormElement} form The news filter form.
+ * @param {object[]} items Every item from newsItems().
+ * @returns {void}
+ */
+function applyFilters(form, items) {
+  const filters = readFilters(form);
+  const shown = items.filter((item) => matchesFilters(item, filters));
+  renderNewsList(shown, isFiltered(filters));
+  renderNewsCount(shown.length, items.length);
+  // replaceState, not pushState: otherwise every keystroke would add a step to Back.
+  const url = new URL(window.location.href);
+  url.search = filtersToSearch(filters);
+  window.history.replaceState(null, "", url);
+}
+
+/**
+ * Find the news filter form.
+ * @returns {HTMLFormElement}
+ * @throws {Error} If index.html has no such form.
+ */
+function filterForm() {
+  const form = document.getElementById("news-filters");
+  if (!(form instanceof HTMLFormElement)) {
+    throw new Error('index.html has no form with id "news-filters"');
+  }
+  return form;
 }
 
 /**

@@ -50,7 +50,7 @@ How to use this file:
 ## Milestone 4: Website
 - [x] **4.1 Page structure + styles.** Refs: SPEC W1–W6, §6. Semantic HTML, mobile-first CSS, disclaimer footer.
 - [x] **4.2 Rendering.** Refs: SPEC W1–W4, W6. Load the JSON files in parallel and render each section, with loading, empty, and error states. Use `textContent` only.
-- [ ] **4.3 Filters.** Refs: SPEC W4. Jurisdiction, tag, and search, with state synced to the URL query string.
+- [x] **4.3 Filters.** Refs: SPEC W4. Jurisdiction, tag, and search, with state synced to the URL query string.
 - [ ] **4.4 Health banner.** Refs: SPEC W1. Done when: manually editing a local copy of `meta.json` to a stale date shows the banner.
 
 ## Milestone 5: Automation and release

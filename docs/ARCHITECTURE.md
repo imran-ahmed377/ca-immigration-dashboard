@@ -61,7 +61,7 @@ python -m tracker  ──►  tracker.pipeline.run()
 - `index.html`: semantic structure for the W1–W6 sections in SPEC §4.3
 - `assets/app.js`: entry module; loads JSON in parallel and calls one render function per section
 - `assets/render.js`: one render function per section, plus its empty and error states; checks every record before showing it
-- `assets/filters.js`: filter state ↔ URL query string
+- `assets/filters.js`: filter state ↔ URL query string, and matching news items against filters. Pure functions, except three small helpers that read and write the form
 - `assets/format.js`: date and number formatting via `Intl`
 - `assets/styles.css`: mobile-first, CSS custom properties for colours and spacing
 
@@ -124,5 +124,14 @@ Record new decisions here: date, decision, why, alternatives considered.
   - The data is untrusted even though the pipeline validates it. A record with missing or wrongly typed fields is skipped (and counted in the console). A file without its top-level list shows the error state. A URL becomes a link only if it starts with `http://` or `https://`, and otherwise shows as plain text.
   - Dates use the `en-CA` locale. Timestamps show in the visitor's time zone with the zone name. Draw dates have no time, so they are formatted in UTC, which keeps the same calendar day in every time zone.
   - News items also show the source's summary, which SPEC W4 doesn't list, because the search filter matches summaries and a match should be visible. Changed pages don't show their snippet, because it is the page's opening text, not what changed.
-  - `render.js` holds the section renderers, so `app.js` only loads files and `filters.js` (TASKS 4.3) can re-render the news list from the items it already has.
-  - Testing: the project has no JavaScript test runner. `tests/test_scripts.py` checks the modules as text (no HTML sinks, JSDoc, relative imports, ids and classes that exist). Behaviour was checked by loading the page in a browser with normal, broken, and hostile data. Rejected for now: Node's built-in test runner, which would add Node to the toolchain and CI.
+  - `render.js` holds the section renderers, so `app.js` only loads files and wires the filters, and can re-render the news list from the items it already has.
+  - Testing: the project has no JavaScript test runner. `tests/test_scripts.py` checks the modules as text (no HTML sinks, JSDoc, relative imports, ids and classes that exist). Behaviour was checked by loading the page in a browser with normal, broken, and hostile data. Rejected for now: Node's built-in test runner, which would add Node to the toolchain and CI. (Superseded by D14.)
+- **D14 (2026-12-08) JavaScript unit tests with Node's built-in test runner, and how the filters behave.**
+  - The filter logic (URL ↔ state, matching) is the part of the page most likely to break unnoticed, so it gets real unit tests in `tests/js/`. They use only `node:test` and `node:assert`: no npm packages, no `package.json`, and nothing added to the site.
+  - `tests/test_js.py` runs them, so `pytest` stays the single test command. Without Node 22 or later the test is skipped locally. In CI, where `CI` is set and `actions/setup-node` installs Node 24, a missing Node fails instead. The run uses `TZ=America/Vancouver`, west of UTC, where a date handled in the wrong time zone shows the day before.
+  - Node 22 is the minimum because it loads `site/assets/*.js` as ES modules without a `package.json` that says so.
+  - Modules the tests import (`filters.js`, `format.js`) must not touch the page when imported. Anything that needs the DOM takes the element as a parameter.
+  - Tags match if an item has any selected tag, the usual behaviour for a list of checkboxes. Search needs every word, ignoring case and accents, so adding words narrows the list. All filters apply together.
+  - The URL is updated with `history.replaceState`, so typing a search doesn't add a Back-button step for every key. Values the page doesn't offer are dropped from the URL when the page loads.
+  - The tag checkboxes come from the tags in `news.json`, sorted alphabetically, so a tag with no items never appears.
+  - Rejected: a browser-based test page (it needs a person to open it, or a browser in CI that can report results), and JavaScript test frameworks from npm (a dependency tree for a few pure functions).

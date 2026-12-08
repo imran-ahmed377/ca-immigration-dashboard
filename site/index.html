@@ -87,9 +87,10 @@
         </fieldset>
         <div class="filter-group search">
           <label for="news-search">Search titles and summaries</label>
-          <input type="search" id="news-search" name="q" autocomplete="off">
+          <input type="search" id="news-search" name="q" maxlength="200" autocomplete="off">
         </div>
       </form>
+      <p id="news-count" class="result-count" role="status" hidden></p>
       <p id="news-state" class="state" role="status">Loading news…</p>
       <ol id="news-list" class="news-list" hidden></ol>
     </section>

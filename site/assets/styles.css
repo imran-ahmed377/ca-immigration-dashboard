@@ -276,6 +276,12 @@ thead th {
   border-radius: var(--radius);
 }
 
+/* "Showing 12 of 71 news items", under the filters. */
+.result-count {
+  margin: 0 0 var(--space-2);
+  color: var(--color-muted);
+}
+
 .filter-group {
   margin: 0;
   padding: 0;

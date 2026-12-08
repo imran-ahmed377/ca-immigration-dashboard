@@ -8,6 +8,7 @@
  * - a file without the expected top-level shape puts its section in the error state.
  */
 
+import { PARAMS } from "./filters.js";
 import {
   formatCalendarDate,
   formatDate,
@@ -34,6 +35,10 @@ const IDS = Object.freeze({
   lastUpdated: "last-updated",
   drawsRows: "draws-rows",
   changesList: "changes-list",
+  newsFilters: "news-filters",
+  tagFilter: "tag-filter",
+  tagOptions: "tag-options",
+  newsCount: "news-count",
   newsList: "news-list",
 });
 
@@ -52,6 +57,7 @@ const MESSAGES = Object.freeze({
   changesEmpty: `None of the watched pages changed in the last ${CHANGED_WINDOW_DAYS} days.`,
   changesError: "The watched pages couldn't be loaded. Try again later.",
   newsEmpty: "No news has been collected yet.",
+  newsNoMatch: "No news matches these filters. Try fewer tags or different search words.",
   newsError: "The news couldn't be loaded. Try again later.",
 });
 
@@ -143,17 +149,51 @@ export function newsItems(data) {
 }
 
 /**
- * Show news items in the news list, or the empty state if there are none (SPEC W4).
- * @param {object[]} items Items from newsItems().
+ * Show news items in the news list, or a message if there are none (SPEC W4).
+ * @param {object[]} items Items from newsItems(), after filtering.
+ * @param {boolean} filtered Whether filters are set, which changes what "none" means.
  * @returns {void}
  */
-export function renderNewsList(items) {
+export function renderNewsList(items, filtered) {
   if (items.length === 0) {
-    showMessage("news", MESSAGES.newsEmpty, false);
+    showMessage("news", filtered ? MESSAGES.newsNoMatch : MESSAGES.newsEmpty, false);
     return;
   }
   byId(IDS.newsList).replaceChildren(...items.map(newsItem));
   showContent("news");
+}
+
+/**
+ * Say how many news items the filters show. The element is a live region, so screen
+ * readers announce the new count after each change.
+ * @param {number} shown
+ * @param {number} total
+ * @returns {void}
+ */
+export function renderNewsCount(shown, total) {
+  const noun = total === 1 ? "news item" : "news items";
+  const count = byId(IDS.newsCount);
+  count.textContent = `Showing ${formatNumber(shown)} of ${formatNumber(total)} ${noun}`;
+  count.hidden = false;
+}
+
+/**
+ * Offer one checkbox per tag in the tag filter, or hide the filter if there are no tags.
+ * @param {string[]} tags From availableTags().
+ * @returns {void}
+ */
+export function renderTagOptions(tags) {
+  byId(IDS.tagOptions).replaceChildren(...tags.map(tagOption));
+  byId(IDS.tagFilter).hidden = tags.length === 0;
+}
+
+/**
+ * Hide the filters and the count, when there is no news to filter.
+ * @returns {void}
+ */
+export function hideNewsControls() {
+  byId(IDS.newsFilters).hidden = true;
+  byId(IDS.newsCount).hidden = true;
 }
 
 /**
@@ -243,6 +283,21 @@ function tagList(tags) {
   list.setAttribute("aria-label", "Tags");
   list.append(...tags.map((tag) => element("li", "tag", tag)));
   return list;
+}
+
+/**
+ * Build one labelled checkbox for the tag filter. Its name makes it part of the URL state.
+ * @param {string} tag
+ * @returns {HTMLLabelElement}
+ */
+function tagOption(tag) {
+  const box = element("input");
+  box.type = "checkbox";
+  box.name = PARAMS.tag;
+  box.value = tag;
+  const label = element("label", "choice");
+  label.append(box, ` ${tag}`);
+  return label;
 }
 
 /**
@@ -404,6 +459,7 @@ function isNewsItem(news) {
     isRecord(news) &&
     isText(news.title) &&
     isText(news.source_name) &&
+    isText(news.jurisdiction) &&
     parseTimestamp(news.published_at) !== null &&
     (news.summary === undefined || isText(news.summary)) &&
     Array.isArray(news.tags) &&

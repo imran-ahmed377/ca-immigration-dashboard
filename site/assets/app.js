@@ -18,13 +18,13 @@ import {
 import {
   hideNewsControls,
   newsItems,
-  renderChanges,
   renderDraws,
   renderLastUpdated,
   renderNewsCount,
   renderHealth,
   renderNewsList,
   renderTagOptions,
+  renderWatchedPages,
   showError,
   showLastUpdatedError,
 } from "./render.js";
@@ -55,7 +55,7 @@ const SECTIONS = [
   { file: "draws.json", render: renderDraws, fail: () => showError("draws") },
   {
     file: "watches.json",
-    render: (data) => renderChanges(data, Date.now()),
+    render: (data) => renderWatchedPages(data, Date.now()),
     fail: () => showError("changes"),
   },
   {

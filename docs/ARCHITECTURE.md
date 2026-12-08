@@ -63,6 +63,7 @@ python -m tracker  ──►  tracker.pipeline.run()
 - `assets/render.js`: one render function per section, plus its empty and error states; checks every record before showing it
 - `assets/filters.js`: filter state ↔ URL query string, and matching news items against filters. Pure functions, except three small helpers that read and write the form
 - `assets/format.js`: date and number formatting via `Intl`
+- `assets/watches.js`: the order of the watched pages list, and which changes count as recent (pure functions)
 - `assets/health.js`: which sources in `meta.json` are out of date, and the banner's warning text (pure functions)
 - `assets/styles.css`: mobile-first, CSS custom properties for colours and spacing
 
@@ -124,7 +125,7 @@ Record new decisions here: date, decision, why, alternatives considered.
   - Requests use `cache: "no-cache"`. GitHub Pages lets browsers keep files for 10 minutes, and this makes the browser check for a newer version on every visit. An unchanged file costs only a 304 reply.
   - The data is untrusted even though the pipeline validates it. A record with missing or wrongly typed fields is skipped (and counted in the console). A file without its top-level list shows the error state. A URL becomes a link only if it starts with `http://` or `https://`, and otherwise shows as plain text.
   - Dates use the `en-CA` locale. Timestamps show in the visitor's time zone with the zone name. Draw dates have no time, so they are formatted in UTC, which keeps the same calendar day in every time zone.
-  - News items also show the source's summary, which SPEC W4 doesn't list, because the search filter matches summaries and a match should be visible. Changed pages don't show their snippet, because it is the page's opening text, not what changed.
+  - News items also show the source's summary, which SPEC W4 doesn't list, because the search filter matches summaries and a match should be visible. Changed pages don't show their snippet, because it is the page's opening text, not what changed. (Superseded by D16.)
   - `render.js` holds the section renderers, so `app.js` only loads files and wires the filters, and can re-render the news list from the items it already has.
   - Testing: the project has no JavaScript test runner. `tests/test_scripts.py` checks the modules as text (no HTML sinks, JSDoc, relative imports, ids and classes that exist). Behaviour was checked by loading the page in a browser with normal, broken, and hostile data. Rejected for now: Node's built-in test runner, which would add Node to the toolchain and CI. (Superseded by D14.)
 - **D14 (2026-12-08) JavaScript unit tests with Node's built-in test runner, and how the filters behave.**
@@ -142,3 +143,9 @@ Record new decisions here: date, decision, why, alternatives considered.
   - Age is measured from the visitor's clock, not from `generated_at`. When the scheduled workflow stops (GitHub disables schedules in repositories without activity for 60 days), every source ages and the banner says the whole page is out of date.
   - The warning gives a count ("2 of 6 sources") instead of names, because `meta.json` holds source ids, which mean little to visitors. Adding names would change the schema.
   - The check is a pure function in `health.js`, tested in `tests/js/health.test.mjs`, including the exact 48-hour boundary.
+- **D16 (2026-12-08) List every watched page, with its opening text.**
+  - Requested so the OINP pages are visible. Before, a watched page appeared only in the 14 days after a change, so the section was empty most of the time, and always on a new site.
+  - Each page shows its `snippet` in a `<blockquote>`, so it reads as text quoted from the page, not as a description of what changed. The pipeline already stores it (SPEC §5.3), so this needed no pipeline or schema change.
+  - Recent changes are marked with the words "Changed recently" and sorted first. The order and the 14-day rule are pure functions in `watches.js`, tested in `tests/js/watches.test.mjs`.
+  - The section keeps its `changes` element ids, so only its heading and contents changed.
+  - Not done: an Ontario news feed and OINP invitation rounds. They are larger changes and would need new or newly verified sources.

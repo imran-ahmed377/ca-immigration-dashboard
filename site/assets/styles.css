@@ -233,6 +233,7 @@ thead th {
   border-top: 1px solid var(--color-rule);
 }
 
+.change-list h3,
 .news-list h3 {
   margin: 0 0 var(--space-1);
   font-size: 1.125rem;
@@ -246,6 +247,28 @@ thead th {
 
 .item-summary {
   margin: var(--space-2) 0 0;
+}
+
+/* "Changed recently" marker on a watched page. The words carry the meaning. */
+.badge {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  font-weight: 600;
+}
+
+/* A watched page's opening text, quoted from the page. */
+.snippet {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--color-rule);
+}
+
+.snippet p {
+  margin: 0;
 }
 
 /* Tags show as labelled chips. The text carries the meaning, not the colour. */

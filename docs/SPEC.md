@@ -101,7 +101,7 @@ python -m tracker [--source ID ...] [--dry-run] [--log-level {DEBUG,INFO,WARNING
 
 **W2: Express Entry draws.** A table of the 10 most recent draws (round, date, category, invitations, CRS cut-off), with a link to IRCC's official rounds page.
 
-**W3: Recently changed pages.** Watched pages that changed in the last 14 days, newest first. Each shows the page name, change time, and a link to the page.
+**W3: Watched pages.** Every watched page, so key official pages such as the OINP's are always visible. Each shows the page name (linked), its jurisdiction, when it last changed (or that no change has been detected yet), when it was last checked, and its opening text (`snippet`), quoted from the page. A page that changed in the last 14 days is marked "Changed recently" in words, not only by colour. Order: latest change first, then pages that never changed, each by name.
 
 **W4: News list.** Newest first. Each item shows title (linked), source, date, the source's short summary (when there is one), and tags. Filters:
 - jurisdiction (All / Federal / Ontario),

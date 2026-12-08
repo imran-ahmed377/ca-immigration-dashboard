@@ -10,6 +10,7 @@
 
 import { PARAMS } from "./filters.js";
 import { checkHealth, healthMessage } from "./health.js";
+import { orderWatchedPages } from "./watches.js";
 import {
   formatCalendarDate,
   formatDate,
@@ -21,12 +22,6 @@ import {
 
 /** How many draws the table shows (SPEC W2). */
 const DRAWS_SHOWN = 10;
-
-/** How far back a watched page's change still counts as recent (SPEC W3). */
-const CHANGED_WINDOW_DAYS = 14;
-
-/** Milliseconds in one day. */
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 /** Only these schemes may become links, which keeps out javascript: and data: URLs. */
 const WEB_URL_PATTERN = /^https?:\/\//;
@@ -57,12 +52,18 @@ const MESSAGES = Object.freeze({
   lastUpdatedError: "unavailable",
   drawsEmpty: "No Express Entry draws have been recorded yet.",
   drawsError: "The draws couldn't be loaded. Try again later, or see all rounds on canada.ca.",
-  changesEmpty: `None of the watched pages changed in the last ${CHANGED_WINDOW_DAYS} days.`,
+  changesEmpty: "No official pages are being watched yet.",
   changesError: "The watched pages couldn't be loaded. Try again later.",
   newsEmpty: "No news has been collected yet.",
   newsNoMatch: "No news matches these filters. Try fewer tags or different search words.",
   newsError: "The news couldn't be loaded. Try again later.",
 });
+
+/** How each jurisdiction id in the data is shown. An unknown id is shown as it is. */
+const JURISDICTION_LABELS = Object.freeze({ federal: "Federal", ontario: "Ontario" });
+
+/** The text marker for a page that changed recently. The words carry the meaning. */
+const RECENT_LABEL = "Changed recently";
 
 /** A data file that doesn't have the shape the page expects. */
 export class DataError extends Error {
@@ -135,24 +136,19 @@ export function renderDraws(data) {
 }
 
 /**
- * List the watched pages that changed recently, newest first (SPEC W3).
+ * List every watched page, with recent changes first and marked (SPEC W3).
  * @param {unknown} data The parsed watches.json.
  * @param {number} now The current time in milliseconds, as from Date.now().
  * @returns {void}
  * @throws {DataError} If watches.json has no pages list.
  */
-export function renderChanges(data, now) {
+export function renderWatchedPages(data, now) {
   const pages = keepValid(listField(data, "pages", "watches.json"), isPage, "watches.json");
-  const since = now - CHANGED_WINDOW_DAYS * MS_PER_DAY;
-  const recent = pages
-    .map((page) => ({ page, changedAt: parseTimestamp(page.last_changed_at) }))
-    .filter(({ changedAt }) => changedAt !== null && changedAt.getTime() >= since)
-    .sort((a, b) => b.changedAt.getTime() - a.changedAt.getTime());
-  if (recent.length === 0) {
+  if (pages.length === 0) {
     showMessage("changes", MESSAGES.changesEmpty, false);
     return;
   }
-  const items = recent.map(({ page, changedAt }) => changeItem(page, changedAt));
+  const items = orderWatchedPages(pages, now).map(watchedPageItem);
   byId(IDS.changesList).replaceChildren(...items);
   showContent("changes");
 }
@@ -257,17 +253,47 @@ function cell(content, className) {
 }
 
 /**
- * Build one item of the changed pages list: the page's name as a link, and when it changed.
- * @param {object} page A page that passed isPage.
- * @param {Date} changedAt When the page last changed.
+ * Build one item of the watched pages list: the linked name, its status, and the page's
+ * opening text, quoted so it isn't mistaken for a description of the change.
+ * @param {import("./watches.js").PageEntry} entry From orderWatchedPages().
  * @returns {HTMLLIElement}
  */
-function changeItem(page, changedAt) {
-  const meta = element("p", "item-meta", "Changed ");
-  meta.append(timeElement(page.last_changed_at, formatDateTime(changedAt)));
+function watchedPageItem(entry) {
+  const { page, changedAt, recent } = entry;
+  const heading = element("h3");
+  heading.append(linkOrText(page.url, page.name));
   const item = element("li");
-  item.append(linkOrText(page.url, page.name), meta);
+  item.append(heading, watchedPageStatus(page, changedAt, recent));
+  if (page.snippet !== "") {
+    const quote = element("blockquote", "snippet");
+    quote.append(element("p", undefined, page.snippet));
+    item.append(quote);
+  }
   return item;
+}
+
+/**
+ * Build a watched page's status line, such as "Ontario · Last changed … · Checked …".
+ * @param {object} page A page that passed isPage.
+ * @param {Date | null} changedAt When the page last changed, or null if it never has.
+ * @param {boolean} recent Whether the change is recent enough to mark.
+ * @returns {HTMLParagraphElement}
+ */
+function watchedPageStatus(page, changedAt, recent) {
+  const status = element("p", "item-meta");
+  if (recent) {
+    status.append(element("span", "badge", RECENT_LABEL), " ");
+  }
+  status.append(`${JURISDICTION_LABELS[page.jurisdiction] ?? page.jurisdiction} · `);
+  if (changedAt === null) {
+    status.append("No change detected yet");
+  } else {
+    status.append(recent ? "Changed " : "Last changed ");
+    status.append(timeElement(page.last_changed_at, formatDateTime(changedAt)));
+  }
+  const checkedAt = parseTimestamp(page.last_checked_at);
+  status.append(" · Checked ", timeElement(page.last_checked_at, formatDateTime(checkedAt)));
+  return status;
 }
 
 /**
@@ -470,7 +496,7 @@ function isSourceStatus(source) {
 }
 
 /**
- * Check that a watched page has a name and a valid or null change time.
+ * Check that a watched page has every field the list shows. The URL is checked when linked.
  * @param {unknown} page
  * @returns {boolean}
  */
@@ -478,6 +504,9 @@ function isPage(page) {
   return (
     isRecord(page) &&
     isText(page.name) &&
+    isText(page.jurisdiction) &&
+    typeof page.snippet === "string" &&
+    parseTimestamp(page.last_checked_at) !== null &&
     (page.last_changed_at === null || parseTimestamp(page.last_changed_at) !== null)
   );
 }

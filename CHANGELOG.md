@@ -31,3 +31,4 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - News filters by jurisdiction, tag, and search, kept in the URL so a filtered view can be shared, with a count of matching items.
 - JavaScript unit tests for the filter and formatting logic, run by Node's built-in test runner through pytest, and in CI.
 - Warning banner when any source's data is more than 48 hours old, or when the whole page has stopped updating.
+- Every watched page, including the two OINP pages, is now always listed with its jurisdiction, last change, last check, and opening text. Recent changes are marked and listed first.

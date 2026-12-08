@@ -52,6 +52,7 @@ How to use this file:
 - [x] **4.2 Rendering.** Refs: SPEC W1–W4, W6. Load the JSON files in parallel and render each section, with loading, empty, and error states. Use `textContent` only.
 - [x] **4.3 Filters.** Refs: SPEC W4. Jurisdiction, tag, and search, with state synced to the URL query string.
 - [x] **4.4 Health banner.** Refs: SPEC W1. Done when: manually editing a local copy of `meta.json` to a stale date shows the banner.
+- [x] **4.5 Show every watched page.** Refs: SPEC W3. Added 2026-12-08 so the OINP pages are visible before they change.
 
 ## Milestone 5: Automation and release
 - [ ] **5.1 Update workflow.** Refs: SPEC A1, `.claude/rules/github-actions.md`. Done when: a manual `workflow_dispatch` run on GitHub commits data (if changed) and deploys Pages successfully.

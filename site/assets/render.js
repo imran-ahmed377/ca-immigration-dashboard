@@ -9,6 +9,7 @@
  */
 
 import { PARAMS } from "./filters.js";
+import { checkHealth, healthMessage } from "./health.js";
 import {
   formatCalendarDate,
   formatDate,
@@ -33,6 +34,8 @@ const WEB_URL_PATTERN = /^https?:\/\//;
 /** Ids of the elements this module fills. Each must exist in index.html. */
 const IDS = Object.freeze({
   lastUpdated: "last-updated",
+  healthBanner: "health-banner",
+  healthMessage: "health-message",
   drawsRows: "draws-rows",
   changesList: "changes-list",
   newsFilters: "news-filters",
@@ -88,6 +91,22 @@ export function renderLastUpdated(meta) {
   time.dateTime = generatedAt;
   time.title = generatedAt;
   time.textContent = formatDateTime(date);
+}
+
+/**
+ * Show the warning banner if any source's data is out of date (SPEC W1).
+ * @param {unknown} meta The parsed meta.json.
+ * @param {number} now The current time in milliseconds, as from Date.now().
+ * @returns {void}
+ * @throws {DataError} If meta.json has no sources list.
+ */
+export function renderHealth(meta, now) {
+  const sources = keepValid(listField(meta, "sources", "meta.json"), isSourceStatus, "meta.json");
+  const message = healthMessage(checkHealth(sources, now));
+  if (message !== null) {
+    byId(IDS.healthMessage).textContent = message;
+  }
+  byId(IDS.healthBanner).hidden = message === null;
 }
 
 /**
@@ -433,6 +452,20 @@ function isDraw(draw) {
     isText(draw.category) &&
     isCount(draw.invitations) &&
     isCount(draw.crs_cutoff)
+  );
+}
+
+/**
+ * Check that a source's status from meta.json has the fields the health check reads.
+ * @param {unknown} source
+ * @returns {boolean}
+ */
+function isSourceStatus(source) {
+  return (
+    isRecord(source) &&
+    isText(source.id) &&
+    isText(source.status) &&
+    (source.last_success_at === null || parseTimestamp(source.last_success_at) !== null)
   );
 }
 

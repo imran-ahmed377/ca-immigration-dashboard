@@ -164,6 +164,14 @@ def test_each_section_starts_in_its_loading_state(page: BeautifulSoup, section_i
     assert not state.has_attr("hidden")
 
 
+def test_health_banner_starts_hidden(page: BeautifulSoup) -> None:
+    """The stale-data banner is hidden until app.js finds out-of-date data, then alerts (W1)."""
+    banner = _one(page, "#health-banner")
+    assert banner.has_attr("hidden")
+    assert banner.get("role") == "alert"
+    assert banner.find(id="health-message") is not None
+
+
 def test_draws_table_has_the_spec_columns(page: BeautifulSoup) -> None:
     """The draws table has a caption and one column header per field in W2."""
     table = _one(page, "#draws table")

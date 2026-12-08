@@ -48,6 +48,7 @@ def test_there_are_javascript_tests() -> None:
     names = [path.name for path in JS_TESTS]
     assert "filters.test.mjs" in names
     assert "format.test.mjs" in names
+    assert "health.test.mjs" in names
 
 
 def test_javascript_unit_tests_pass() -> None:

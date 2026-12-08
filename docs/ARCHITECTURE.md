@@ -63,6 +63,7 @@ python -m tracker  ──►  tracker.pipeline.run()
 - `assets/render.js`: one render function per section, plus its empty and error states; checks every record before showing it
 - `assets/filters.js`: filter state ↔ URL query string, and matching news items against filters. Pure functions, except three small helpers that read and write the form
 - `assets/format.js`: date and number formatting via `Intl`
+- `assets/health.js`: which sources in `meta.json` are out of date, and the banner's warning text (pure functions)
 - `assets/styles.css`: mobile-first, CSS custom properties for colours and spacing
 
 ## Workflows
@@ -135,3 +136,9 @@ Record new decisions here: date, decision, why, alternatives considered.
   - The URL is updated with `history.replaceState`, so typing a search doesn't add a Back-button step for every key. Values the page doesn't offer are dropped from the URL when the page loads.
   - The tag checkboxes come from the tags in `news.json`, sorted alphabetically, so a tag with no items never appears.
   - Rejected: a browser-based test page (it needs a person to open it, or a browser in CI that can report results), and JavaScript test frameworks from npm (a dependency tree for a few pure functions).
+- **D15 (2026-12-08) How the page decides the data is out of date.**
+  - `meta.json` has no "enabled" field, and a disabled source is recorded as `skipped`. So the banner checks only sources that ran (`ok` or `error`). A source left out of a `--source` run is also `skipped` and is ignored for that run, which is acceptable because the scheduled run always runs every source.
+  - A checked source with `last_success_at: null` has never worked, so it counts as out of date.
+  - Age is measured from the visitor's clock, not from `generated_at`. When the scheduled workflow stops (GitHub disables schedules in repositories without activity for 60 days), every source ages and the banner says the whole page is out of date.
+  - The warning gives a count ("2 of 6 sources") instead of names, because `meta.json` holds source ids, which mean little to visitors. Adding names would change the schema.
+  - The check is a pure function in `health.js`, tested in `tests/js/health.test.mjs`, including the exact 48-hour boundary.

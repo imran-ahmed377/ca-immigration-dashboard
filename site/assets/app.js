@@ -22,6 +22,7 @@ import {
   renderDraws,
   renderLastUpdated,
   renderNewsCount,
+  renderHealth,
   renderNewsList,
   renderTagOptions,
   showError,
@@ -43,7 +44,14 @@ const LOAD_TIMEOUT_MS = 15_000;
 
 /** @type {Section[]} */
 const SECTIONS = [
-  { file: "meta.json", render: renderLastUpdated, fail: showLastUpdatedError },
+  {
+    file: "meta.json",
+    render: (data) => {
+      renderLastUpdated(data);
+      renderHealth(data, Date.now());
+    },
+    fail: showLastUpdatedError,
+  },
   { file: "draws.json", render: renderDraws, fail: () => showError("draws") },
   {
     file: "watches.json",

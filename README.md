@@ -1,8 +1,12 @@
 # 🇨🇦 Canada Immigration Tracker
 
-An automatically updated website that collects official Canadian immigration
-updates in one place: IRCC news, Express Entry draws, and changes to key program
-pages like Ontario's OINP.
+An unofficial website that puts official Canadian immigration updates in one place
+and updates itself every day:
+
+- **Express Entry draws:** the 20 most recent rounds of invitations, with CRS cut-offs.
+- **Watched official pages:** key IRCC and Ontario (OINP) pages, marked when they change.
+- **News:** IRCC and Government of Canada immigration news, filterable by
+  jurisdiction, topic, and keyword.
 
 **Live site:** https://imran-ahmed377.github.io/ca-immigration-dashboard/
 
@@ -10,43 +14,159 @@ pages like Ontario's OINP.
 > which is linked from every item.
 
 ## How it works
-Once a day, a GitHub Actions workflow:
-1. runs a Python pipeline that fetches official feeds and pages,
+Once a day at 10:23 UTC, a GitHub Actions workflow:
+1. runs a Python pipeline that fetches the official feeds and pages listed in
+   `config/sources.yaml`,
 2. saves normalized JSON in `site/data/`,
-3. commits any changes,
-4. redeploys the static site to GitHub Pages.
+3. commits the data if anything changed,
+4. deploys the static site in `site/` to GitHub Pages.
 
-Details: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+The website is plain HTML, CSS, and JavaScript. It has no build step and loads the JSON
+in the browser. If one source fails, the others still update, and the site shows a
+warning when its data is out of date.
 
-## Local development
+More detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+## Requirements
+- Python 3.12 or later
+- git
+- Node.js 22 or later, only to run the JavaScript tests. Without Node, `pytest` skips
+  them; CI always runs them.
+
+## Set up locally
+1. Clone the repo and enter it:
+   ```bash
+   git clone https://github.com/imran-ahmed377/ca-immigration-dashboard.git
+   cd ca-immigration-dashboard
+   ```
+2. Create a virtual environment and install the package with its dev tools:
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate        # Windows: .venv\Scripts\activate
+   pip install -e ".[dev]"
+   ```
+3. Run the checks. All four must pass before you commit:
+   ```bash
+   ruff check . && ruff format --check . && mypy src/ && pytest
+   ```
+   Tests never use the network. They run on saved responses in `tests/fixtures/`.
+4. Preview the site, then open http://localhost:8000:
+   ```bash
+   python -m http.server 8000 --directory site
+   ```
+   The repo already contains data in `site/data/`, so the preview works without
+   fetching anything.
+
+## Run the pipeline
+These commands fetch from the real official websites:
 ```bash
-python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
-python -m tracker                                     # fetch data
-python -m http.server 8000 --directory site           # open http://localhost:8000
-pytest && ruff check . && mypy src/                   # quality checks (JS tests need Node 22+)
+python -m tracker                       # all sources
+python -m tracker --source ee_draws     # one source; repeat --source for several
+python -m tracker --dry-run             # fetch and validate, write nothing
+python -m tracker --log-level DEBUG     # more detail in the log
 ```
 
-## Deploying your own copy
-1. Fork or clone this repo and push it to GitHub.
-2. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
-3. Edit `user_agent` in `config/sources.yaml` to point at your repo.
-4. **Actions → Update immigration tracker → Run workflow** to do the first run.
-5. If the commit step fails with a 403, check **Settings → Actions → General → Workflow permissions**.
+Exit codes:
 
-Scheduled workflows in public repos are disabled after 60 days without repository activity. Re-enable the workflow from the Actions tab if that happens.
+| Code | Meaning |
+|---|---|
+| `0` | At least one source succeeded and every file is valid. |
+| `1` | No source succeeded, or the output failed validation. |
+| `2` | Bad command-line usage or an invalid `config/sources.yaml`. |
 
-## Yearly maintenance
-Every January, Ontario starts a new OINP updates page. Update the `oinp_updates` URL as described in
-[`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md) ("Page watches").
+A local run rewrites the files in `site/data/`. Only the daily workflow should commit
+data, so discard local data changes before you commit:
+```bash
+git restore site/data/
+```
 
-## Data sources
-See [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md). Content belongs to its
-publishers; this site stores only titles, links, dates, and short summaries.
+## Project layout
+```
+src/tracker/          the pipeline (python -m tracker)
+  sources/            one module per source type: feed, ee_draws, page_watch
+config/sources.yaml   the list of sources and the news tagging rules
+schemas/              JSON Schemas for every file in site/data/
+site/                 the website: index.html, assets/, data/
+site/data/            generated by the pipeline; never edit by hand
+tests/                pytest tests, with saved responses in tests/fixtures/
+tests/js/             JavaScript unit tests (node:test), run through pytest
+docs/                 spec, architecture, data sources, and task list
+.github/workflows/    ci.yml (checks) and update.yml (daily update and deploy)
+```
+
+## Add a news feed or a watched page
+Most new sources need only a new entry in `config/sources.yaml`:
+```yaml
+  - id: my_new_page               # unique; used in logs, meta.json, and --source
+    name: Human-readable name     # shown on the site
+    type: page_watch              # feed (Atom/RSS) or page_watch
+    jurisdiction: federal         # federal or ontario
+    url: "https://www.canada.ca/..."
+    selector: "main"              # page_watch only: the part of the page to watch
+    ignore_selectors: []          # page_watch only: parts inside it to ignore
+    enabled: true
+```
+
+Then:
+1. Check that the URL works, and that the site's `robots.txt` and terms of use allow it.
+2. Try it without writing anything: `python -m tracker --source my_new_page --dry-run`.
+3. Record the source, its quirks, and the date you checked it in
+   [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md).
+
+A watched page records a baseline on its first run and is marked as changed only on
+later runs. A new source type, or a jurisdiction other than federal and Ontario,
+needs code changes as well; see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+## Deploy your own copy
+1. Fork this repo, or push a copy of it to a new GitHub repo.
+2. In a fork, open the **Actions** tab and enable workflows. GitHub turns them off in
+   forks by default.
+3. Go to **Settings → Pages → Build and deployment** and set **Source** to
+   **GitHub Actions**.
+4. Point these at your repo instead of this one:
+   - `user_agent` in `config/sources.yaml`, so the official sites can see who is
+     fetching (the URL in it is your contact address),
+   - the source code link in the footer of `site/index.html`,
+   - the live site link at the top of this README.
+5. Go to **Actions → Update immigration tracker → Run workflow** to do the first run.
+   When it finishes, the site is live at `https://<your-user>.github.io/<your-repo>/`.
+
+After that, the workflow runs every day at 10:23 UTC. GitHub sometimes starts
+scheduled runs late.
+
+Changes to the website's code go live on the next workflow run. To publish them
+sooner, use **Run workflow** again.
+
+## Maintenance
+- **Every January:** Ontario starts a new OINP updates page for the year. Update the
+  `oinp_updates` URL as described in [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md)
+  under "Page watches".
+- **If the daily run stops:** GitHub disables scheduled workflows in public repos
+  after 60 days without repository activity. Re-enable the workflow from the Actions
+  tab.
+
+## Troubleshooting
+- **The site says it is out of date.** Open the latest **Update immigration tracker**
+  run in the Actions tab and read its log. `site/data/meta.json` lists every source
+  with its status, its error message, and when it last succeeded.
+- **The Express Entry source fails.** IRCC's draws JSON is undocumented, and the
+  pipeline refuses data whose fields have changed. Save a new response in
+  `tests/fixtures/`, update `src/tracker/sources/ee_draws.py`, and note the change in
+  `docs/DATA_SOURCES.md`.
+- **A watched page changes on every run.** Something on it changes by itself, such
+  as a timestamp or a banner. Add that element to the source's `ignore_selectors`.
+- **The workflow can't push (error 403).** Check **Settings → Actions → General →
+  Workflow permissions**, and any branch protection rules on `main`.
+
+## Data and content
+The site stores only titles, links, dates, and each publisher's own short summary,
+never full articles. All content belongs to its publishers. Every source is listed in
+[`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md).
 
 ## Contributing
-Read [`docs/SPEC.md`](docs/SPEC.md) and [`docs/TASKS.md`](docs/TASKS.md).
-Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
+Read [`docs/SPEC.md`](docs/SPEC.md) and [`docs/TASKS.md`](docs/TASKS.md) first.
+Run the checks before each commit, and follow
+[Conventional Commits](https://www.conventionalcommits.org/).
 
 ## License
 [MIT](LICENSE)

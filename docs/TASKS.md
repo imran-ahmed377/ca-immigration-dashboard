@@ -56,7 +56,7 @@ How to use this file:
 
 ## Milestone 5: Automation and release
 - [x] **5.1 Update workflow.** Refs: SPEC A1, `.claude/rules/github-actions.md`. Done when: a manual `workflow_dispatch` run on GitHub commits data (if changed) and deploys Pages successfully.
-- [ ] **5.2 README.** Done when: someone could set up the project from scratch by following it.
+- [x] **5.2 README.** Done when: someone could set up the project from scratch by following it.
 - [ ] **5.3 Release v1.0.0.** Done when: SPEC §7 checklist is complete, CHANGELOG has a 1.0.0 section, and a git tag `v1.0.0` exists.
 
 ## Backlog (v2): do not start without approval

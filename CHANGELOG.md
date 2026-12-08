@@ -39,3 +39,4 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - The pipeline runs once a day instead of every 4 hours.
 - The draws table shows the 20 most recent rounds instead of 10.
 - New look in the style of a phone app store, clearly distinct from government websites: rounded cards, large titles, a segmented control and chips for the news filters, and icon tiles for watched pages.
+- README covers setup from scratch: requirements, local setup and checks, running the pipeline and its exit codes, the project layout, adding a source, deploying your own copy, maintenance, and troubleshooting.

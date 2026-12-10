@@ -1,6 +1,13 @@
 {
   "draws": [
     {
+      "category": "Canadian Experience Class",
+      "crs_cutoff": 550,
+      "date": "2026-12-09",
+      "invitations": 6000,
+      "round": "458"
+    },
+    {
       "category": "Provincial Nominee Program",
       "crs_cutoff": 688,
       "date": "2026-12-07",
@@ -3207,6 +3214,6 @@
       "round": "1"
     }
   ],
-  "generated_at": "2026-12-07T17:34:26Z",
+  "generated_at": "2026-12-10T00:58:36Z",
   "source_url": "https://www.canada.ca/content/dam/ircc/documents/json/ee_rounds_123_en.json"
 }

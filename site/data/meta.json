@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-15T16:09:43Z",
-  "run_id": "49585426584",
+  "generated_at": "2026-12-15T16:20:45Z",
+  "run_id": "49587913144",
   "sources": [
     {
       "error": null,
       "id": "ircc_news",
       "items_fetched": 50,
-      "last_success_at": "2026-12-15T16:09:43Z",
+      "last_success_at": "2026-12-15T16:20:45Z",
       "new_items": 0,
       "status": "ok"
     },
@@ -14,7 +14,7 @@
       "error": null,
       "id": "gc_immigration_topic",
       "items_fetched": 100,
-      "last_success_at": "2026-12-15T16:09:43Z",
+      "last_success_at": "2026-12-15T16:20:45Z",
       "new_items": 0,
       "status": "ok"
     },
@@ -22,7 +22,7 @@
       "error": null,
       "id": "ee_draws",
       "items_fetched": 460,
-      "last_success_at": "2026-12-15T16:09:43Z",
+      "last_success_at": "2026-12-15T16:20:45Z",
       "new_items": 0,
       "status": "ok"
     },
@@ -30,7 +30,7 @@
       "error": null,
       "id": "ircc_high_wage",
       "items_fetched": 1,
-      "last_success_at": "2026-12-15T16:09:43Z",
+      "last_success_at": "2026-12-15T16:20:45Z",
       "new_items": 0,
       "status": "ok"
     },
@@ -38,7 +38,7 @@
       "error": null,
       "id": "oinp_updates",
       "items_fetched": 1,
-      "last_success_at": "2026-12-15T16:09:43Z",
+      "last_success_at": "2026-12-15T16:20:45Z",
       "new_items": 0,
       "status": "ok"
     },
@@ -46,7 +46,7 @@
       "error": null,
       "id": "oinp_main",
       "items_fetched": 1,
-      "last_success_at": "2026-12-15T16:09:43Z",
+      "last_success_at": "2026-12-15T16:20:45Z",
       "new_items": 0,
       "status": "ok"
     }

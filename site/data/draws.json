@@ -1,6 +1,13 @@
 {
   "draws": [
     {
+      "category": "Skilled Military Recruits, 2026-Version 1",
+      "crs_cutoff": 367,
+      "date": "2026-12-14",
+      "invitations": 2,
+      "round": "459"
+    },
+    {
       "category": "Canadian Experience Class",
       "crs_cutoff": 550,
       "date": "2026-12-09",
@@ -3214,6 +3221,6 @@
       "round": "1"
     }
   ],
-  "generated_at": "2026-12-10T00:58:36Z",
+  "generated_at": "2026-12-15T07:46:26Z",
   "source_url": "https://www.canada.ca/content/dam/ircc/documents/json/ee_rounds_123_en.json"
 }

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T17:21:32Z",
+  "generated_at": "2026-12-15T16:09:43Z",
   "items": [
     {
       "first_seen_at": "2026-12-07T17:34:26Z",
@@ -885,34 +885,6 @@
       "tags": [],
       "title": "Statement on International Migrants Day",
       "url": "https://www.canada.ca/en/immigration-refugees-citizenship/news/2025/12/statement-on-international-migrants-day.html"
-    },
-    {
-      "first_seen_at": "2026-12-07T17:34:26Z",
-      "id": "cdb8ce7a426e1d60",
-      "jurisdiction": "federal",
-      "published_at": "2025-12-15T14:10:00Z",
-      "source_id": "gc_immigration_topic",
-      "source_name": "Government of Canada immigration news",
-      "summary": "Before Bill C-3 came into effect, Canada’s Citizenship Act limited the passing on of citizenship to the first-generation for people born or adopted abroad. This meant that a Canadian citizen could only pass on citizenship to or access a direct grant of citizenship for a child born or adopted…",
-      "tags": [
-        "citizenship"
-      ],
-      "title": "Bill C-3: An Act to amend the Citizenship Act (2025) comes into effect",
-      "url": "https://www.canada.ca/en/immigration-refugees-citizenship/news/2025/12/bill-c-3-an-act-to-amend-the-citizenship-act-2025-comes-into-effect.html"
-    },
-    {
-      "first_seen_at": "2026-12-07T17:34:26Z",
-      "id": "f15105a710611741",
-      "jurisdiction": "federal",
-      "published_at": "2025-12-15T14:10:00Z",
-      "source_id": "gc_immigration_topic",
-      "source_name": "Government of Canada immigration news",
-      "summary": "The Government of Canada is committed to making Canadian citizenship law fair, clear and reflective of how Canadian families live today, both in and outside Canada.",
-      "tags": [
-        "citizenship"
-      ],
-      "title": "New citizenship rules for Canadians born or adopted abroad are now in effect",
-      "url": "https://www.canada.ca/en/immigration-refugees-citizenship/news/2025/12/new-citizenship-rules-for-canadians-born-or-adopted-abroad-are-now-in-effect.html"
     }
   ]
 }

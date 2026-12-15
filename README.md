@@ -3,7 +3,7 @@
 An unofficial website that puts official Canadian immigration updates in one place
 and updates itself every day:
 
-- **Express Entry draws:** the 20 most recent rounds of invitations, with CRS cut-offs.
+- **Express Entry draws:** the 10 most recent rounds of invitations, with CRS cut-offs, and "View more" for 10 more at a time.
 - **Express Entry insights:** this year against last, the CRS cut-off trend for each
   program, and invitations per year and by program, worked out from every round since 2015.
 - **Watched official pages:** key IRCC and Ontario (OINP) pages, marked when they change.

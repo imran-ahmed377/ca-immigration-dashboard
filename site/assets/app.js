@@ -16,7 +16,9 @@ import {
   readFilters,
   writeFilters,
 } from "./filters.js";
+import { NEWS_PAGE } from "./paging.js";
 import {
+  focusNewsItem,
   hideNewsControls,
   newsItems,
   renderDraws,
@@ -27,6 +29,7 @@ import {
   renderNewsList,
   renderTagOptions,
   renderWatchedPages,
+  onViewMoreNews,
   showError,
   showLastUpdatedError,
 } from "./render.js";
@@ -129,7 +132,7 @@ function timeoutSignal() {
 function showNews(data) {
   const items = newsItems(data);
   if (items.length === 0) {
-    renderNewsList(items, false);
+    renderNewsList(items, false, NEWS_PAGE);
     hideNewsControls();
     return;
   }
@@ -138,24 +141,37 @@ function showNews(data) {
   const form = filterForm();
   const allowed = { jurisdictions: jurisdictionChoices(form), tags };
   writeFilters(form, parseFilters(window.location.search, allowed));
+  // "View more" shows every matching item. A new filter starts again from the first 10.
+  let expanded = false;
   // Any change to a radio button, checkbox, or the search box filters again at once.
-  form.addEventListener("input", () => applyFilters(form, items));
+  form.addEventListener("input", () => {
+    expanded = false;
+    applyFilters(form, items, expanded);
+  });
   // Enter in the search box would submit the form, which the CSP forbids (form-action 'none').
   form.addEventListener("submit", (event) => event.preventDefault());
-  applyFilters(form, items);
+  onViewMoreNews(() => {
+    expanded = true;
+    applyFilters(form, items, expanded);
+    // The button is now hidden, so focus moves to the first item it revealed.
+    focusNewsItem(NEWS_PAGE);
+  });
+  applyFilters(form, items, expanded);
 }
 
 /**
  * Filter the news by the form's values, show the result, and record the filters in the URL.
  * @param {HTMLFormElement} form The news filter form.
  * @param {object[]} items Every item from newsItems().
+ * @param {boolean} expanded Whether "View more" was pressed, which shows every match.
  * @returns {void}
  */
-function applyFilters(form, items) {
+function applyFilters(form, items, expanded) {
   const filters = readFilters(form);
-  const shown = items.filter((item) => matchesFilters(item, filters));
-  renderNewsList(shown, isFiltered(filters));
-  renderNewsCount(shown.length, items.length);
+  const matching = items.filter((item) => matchesFilters(item, filters));
+  const limit = expanded ? matching.length : NEWS_PAGE;
+  renderNewsList(matching, isFiltered(filters), limit);
+  renderNewsCount(Math.min(limit, matching.length), matching.length);
   // replaceState, not pushState: otherwise every keystroke would add a step to Back.
   const url = new URL(window.location.href);
   url.search = filtersToSearch(filters);

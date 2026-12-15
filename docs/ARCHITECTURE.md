@@ -65,6 +65,7 @@ python -m tracker  ──►  tracker.pipeline.run()
 - `assets/format.js`: date and number formatting via `Intl`
 - `assets/watches.js`: the order of the watched pages list, and which changes count as recent (pure functions)
 - `assets/health.js`: which sources in `meta.json` are out of date, and the banner's warning text (pure functions)
+- `assets/paging.js`: page sizes for the draws and news lists, the next count after "View more", and the count's text (pure functions)
 - `assets/insights.js`: the figures for the insights section, worked out from the draws: program groups, yearly totals, this year against last, cut-off series (pure functions)
 - `assets/scales.js`: chart scales, round axis ticks, and date ticks that fit the width (pure functions)
 - `assets/charts.js`: the two SVG charts, with their tooltips, keyboard support and resizing
@@ -189,3 +190,9 @@ Record new decisions here: date, decision, why, alternatives considered.
   - Owner's decision, replacing "Canada Immigration Tracker", now that the site has charts. The new name is in the page title and headline, the docs, the update workflow's name ("Update immigration dashboard"), and the User-Agent the pipeline sends (`CanadaImmigrationDashboard/1.0`, with the same contact URL).
   - The Python package keeps its name, `tracker` (`python -m tracker`). It is an internal name that visitors never see, and renaming it would touch every module, test and command for no visible change.
   - Renaming the workflow doesn't affect its runs or schedule: GitHub tracks a workflow by its file, `update.yml`.
+- **D22 (2026-12-15) The draws and news lists start at 10 items, with "View more".**
+  - Owner's request. Draws: each press adds 10 rounds, because there are hundreds. News: one press shows every remaining match, because there are only dozens. Both page sizes live in `paging.js`.
+  - It is a "View more" button, not page numbers or infinite scrolling: the footer stays reachable, and keyboard and screen reader users decide when more loads.
+  - Focus: while the draws button still shows, focus stays on it, so pressing it again adds another 10. When it disappears, focus moves to the table, which takes focus already as a scrollable region, instead of dropping to the top of the page. After news "View more", focus moves to the first newly shown item's link.
+  - The news count is "items shown of items matching", not "matching of all", so it also tells how many "View more" would add. Any filter change starts again from 10, so a new filter never opens a long list by surprise. How many show is not kept in the URL, which holds only the filters.
+  - The draws caption no longer names a number, because the number changes; the count below the table says it.

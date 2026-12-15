@@ -39,7 +39,8 @@ Versioning: [Semantic Versioning](https://semver.org/).
 
 ### Changed
 - The pipeline runs once a day instead of every 4 hours.
-- The draws table shows the 20 most recent rounds instead of 10.
+- The draws table shows the 10 most recent rounds, with a count and a "View more" button that adds 10 more at a time.
+- The news list shows the 10 newest matching items, with a "View more" button for the rest. Its count now says how many show out of those that match.
 - New look in the style of a phone app store, clearly distinct from government websites: rounded cards, large titles, a segmented control and chips for the news filters, and icon tiles for watched pages.
 - The header's icon tile is red, to match the new favicon.
 - Renamed the site to Canada Immigration Dashboard: the page title and headline, the update workflow (now "Update immigration dashboard"), and the User-Agent sent to official sites.

@@ -50,6 +50,7 @@ def test_there_are_javascript_tests() -> None:
     assert "format.test.mjs" in names
     assert "health.test.mjs" in names
     assert "insights.test.mjs" in names
+    assert "paging.test.mjs" in names
     assert "scales.test.mjs" in names
     assert "watches.test.mjs" in names
 

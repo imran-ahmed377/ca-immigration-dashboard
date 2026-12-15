@@ -12,6 +12,7 @@ import { showInsights } from "./dashboard.js";
 import { byId, element } from "./dom.js";
 import { PARAMS } from "./filters.js";
 import { checkHealth, healthMessage } from "./health.js";
+import { DRAWS_PAGE, countText, nextCount } from "./paging.js";
 import { orderWatchedPages } from "./watches.js";
 import {
   formatCalendarDate,
@@ -22,9 +23,6 @@ import {
   parseTimestamp,
 } from "./format.js";
 
-/** How many draws the table shows (SPEC W2). */
-const DRAWS_SHOWN = 20;
-
 /** Only these schemes may become links, which keeps out javascript: and data: URLs. */
 const WEB_URL_PATTERN = /^https?:\/\//;
 
@@ -34,12 +32,15 @@ const IDS = Object.freeze({
   healthBanner: "health-banner",
   healthMessage: "health-message",
   drawsRows: "draws-rows",
+  drawsCount: "draws-count",
+  drawsMore: "draws-more",
   changesList: "changes-list",
   newsFilters: "news-filters",
   tagFilter: "tag-filter",
   tagOptions: "tag-options",
   newsCount: "news-count",
   newsList: "news-list",
+  newsMore: "news-more",
 });
 
 /** For each section, its message element and the element that holds its data. */
@@ -133,7 +134,8 @@ export function showLastUpdatedError() {
 }
 
 /**
- * Fill the draws table with the most recent rounds (SPEC W2).
+ * Fill the draws table with the 10 most recent rounds, and let "View more" add 10 more at
+ * a time (SPEC W2).
  * @param {unknown} data The parsed draws.json.
  * @returns {void}
  * @throws {DataError} If draws.json has no draws list.
@@ -144,9 +146,34 @@ export function renderDraws(data) {
     showMessage("draws", MESSAGES.drawsEmpty, false);
     return;
   }
-  // draws.json is already sorted newest round first (SPEC §5.2).
-  byId(IDS.drawsRows).replaceChildren(...draws.slice(0, DRAWS_SHOWN).map(drawRow));
+  const more = byId(IDS.drawsMore);
+  more.addEventListener("click", () => {
+    showMoreDraws(draws);
+    // Once every round shows, the button disappears, so focus moves to the table instead
+    // of falling back to the top of the page.
+    if (more.hidden) {
+      byId(SECTIONS.draws.content).focus();
+    }
+  });
+  byId(IDS.drawsRows).replaceChildren();
+  showMoreDraws(draws);
   showContent("draws");
+}
+
+/**
+ * Add the next 10 rounds to the draws table, and update its count and "View more" button.
+ * @param {object[]} draws Every valid draw, newest round first as draws.json stores them.
+ * @returns {void}
+ */
+function showMoreDraws(draws) {
+  const rows = byId(IDS.drawsRows);
+  const shown = rows.children.length;
+  const next = nextCount(shown, draws.length, DRAWS_PAGE);
+  rows.append(...draws.slice(shown, next).map(drawRow));
+  const count = byId(IDS.drawsCount);
+  count.textContent = countText(next, draws.length, "round", "rounds");
+  count.hidden = false;
+  byId(IDS.drawsMore).hidden = next >= draws.length;
 }
 
 /**
@@ -206,32 +233,53 @@ export function newsItems(data) {
 }
 
 /**
- * Show news items in the news list, or a message if there are none (SPEC W4).
+ * Show the first news items in the news list, or a message if there are none (SPEC W4).
+ * "View more" appears when some items don't fit within the limit.
  * @param {object[]} items Items from newsItems(), after filtering.
  * @param {boolean} filtered Whether filters are set, which changes what "none" means.
+ * @param {number} limit Show at most this many items.
  * @returns {void}
  */
-export function renderNewsList(items, filtered) {
+export function renderNewsList(items, filtered, limit) {
+  byId(IDS.newsMore).hidden = items.length <= limit;
   if (items.length === 0) {
     showMessage("news", filtered ? MESSAGES.newsNoMatch : MESSAGES.newsEmpty, false);
     return;
   }
-  byId(IDS.newsList).replaceChildren(...items.map(newsItem));
+  byId(IDS.newsList).replaceChildren(...items.slice(0, limit).map(newsItem));
   showContent("news");
 }
 
 /**
- * Say how many news items the filters show. The element is a live region, so screen
- * readers announce the new count after each change.
+ * Say how many news items show out of those that match the filters. The element is a live
+ * region, so screen readers announce the new count after each change. With no matches it
+ * hides, and the list's own message says so.
  * @param {number} shown
- * @param {number} total
+ * @param {number} matching
  * @returns {void}
  */
-export function renderNewsCount(shown, total) {
-  const noun = total === 1 ? "news item" : "news items";
+export function renderNewsCount(shown, matching) {
   const count = byId(IDS.newsCount);
-  count.textContent = `Showing ${formatNumber(shown)} of ${formatNumber(total)} ${noun}`;
-  count.hidden = false;
+  count.textContent = countText(shown, matching, "news item", "news items");
+  count.hidden = matching === 0;
+}
+
+/**
+ * Call a function when "View more" is pressed under the news list.
+ * @param {() => void} listener
+ * @returns {void}
+ */
+export function onViewMoreNews(listener) {
+  byId(IDS.newsMore).addEventListener("click", listener);
+}
+
+/**
+ * Move keyboard focus to a news item's link, such as the first one "View more" revealed.
+ * @param {number} index The item's position in the list, from 0.
+ * @returns {void}
+ */
+export function focusNewsItem(index) {
+  byId(IDS.newsList).children[index]?.querySelector("a")?.focus();
 }
 
 /**
@@ -245,12 +293,13 @@ export function renderTagOptions(tags) {
 }
 
 /**
- * Hide the filters and the count, when there is no news to filter.
+ * Hide the filters, the count and "View more", when there is no news to filter.
  * @returns {void}
  */
 export function hideNewsControls() {
   byId(IDS.newsFilters).hidden = true;
   byId(IDS.newsCount).hidden = true;
+  byId(IDS.newsMore).hidden = true;
 }
 
 /**

@@ -204,13 +204,25 @@ def test_draws_table_has_the_spec_columns(page: BeautifulSoup) -> None:
     _one(page, "tbody#draws-rows")
 
 
-def test_draws_caption_matches_the_number_shown(page: BeautifulSoup) -> None:
-    """The caption names the same number of rounds that render.js shows (W2)."""
-    render_js = (SITE_DIR / "assets" / "render.js").read_text(encoding="utf-8")
-    shown = re.search(r"const DRAWS_SHOWN = (\d+);", render_js)
-    assert shown is not None
+def test_draws_caption_fits_any_number_of_rows(page: BeautifulSoup) -> None:
+    """The caption names no number, because "View more" changes how many rounds show (W2)."""
     caption = _one(page, "#draws caption").get_text(strip=True)
-    assert caption == f"The {shown[1]} most recent rounds of invitations"
+    assert caption == "The most recent rounds of invitations"
+    assert not re.search(r"\d", caption)
+
+
+@pytest.mark.parametrize("section_id", ["draws", "news"])
+def test_lists_have_a_view_more_button(page: BeautifulSoup, section_id: str) -> None:
+    """Each long list has a "View more" button, hidden until its data shows (W2, W4)."""
+    button = _one(page, f"#{section_id}-more")
+    assert button.name == "button"
+    assert button.get("type") == "button", "a button in no form should still say its type"
+    assert button.has_attr("hidden")
+    assert button.find_parent("section") is _one(page, f"section#{section_id}")
+    assert button.get_text(" ", strip=True).startswith("View more")
+    count = _one(page, f"#{section_id}-count")
+    assert count.get("role") == "status"
+    assert count.has_attr("hidden")
 
 
 def test_draws_table_scrolls_inside_a_focusable_region(page: BeautifulSoup) -> None:
@@ -295,8 +307,10 @@ def test_filter_controls_match_the_url_parameters(page: BeautifulSoup) -> None:
 
 
 def _has_accessible_name(page: BeautifulSoup, control: Tag) -> bool:
-    """Return whether a form control has a label or an ARIA name."""
+    """Return whether a form control has a label, an ARIA name, or (a button) its own text."""
     if control.has_attr("aria-label") or control.has_attr("aria-labelledby"):
+        return True
+    if control.name == "button" and control.get_text(strip=True):
         return True
     if control.find_parent("label") is not None:
         return True

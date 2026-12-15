@@ -65,6 +65,66 @@
       </div>
     </section>
 
+    <section id="insights" class="section" aria-labelledby="insights-heading">
+      <h2 id="insights-heading">Express Entry insights</h2>
+      <p class="section-intro">Trends across every round of invitations since 2015, worked out from the same data as the table above.</p>
+      <p id="insights-state" class="state" role="status">Loading insights…</p>
+      <div id="insights-content" hidden>
+        <ul id="stat-tiles" class="stat-tiles" aria-label="Express Entry at a glance"></ul>
+
+        <div class="insight">
+          <h3 id="trend-heading">CRS cut-offs over time</h3>
+          <form id="trend-controls" class="chart-controls" aria-label="Choose the program and period to chart">
+            <fieldset class="filter-group">
+              <legend>Program</legend>
+              <div class="segmented">
+                <label class="segment"><input type="radio" name="program" value="cec" checked> CEC<span class="visually-hidden"> (Canadian Experience Class)</span></label>
+                <label class="segment"><input type="radio" name="program" value="pnp"> PNP<span class="visually-hidden"> (Provincial Nominee Program)</span></label>
+                <label class="segment"><input type="radio" name="program" value="french"> French<span class="visually-hidden">-language proficiency</span></label>
+                <label class="segment"><input type="radio" name="program" value="general"> General</label>
+              </div>
+            </fieldset>
+            <fieldset class="filter-group">
+              <legend>Period</legend>
+              <div class="segmented">
+                <label class="segment"><input type="radio" name="period" value="2y" checked> Last 2 years</label>
+                <label class="segment"><input type="radio" name="period" value="all"> All years</label>
+              </div>
+            </fieldset>
+          </form>
+          <figure class="card chart">
+            <div id="trend-chart" class="chart-plot"></div>
+            <figcaption id="trend-summary" class="chart-summary"></figcaption>
+            <details class="table-view">
+              <summary>Show as table</summary>
+              <div id="trend-table" class="table-scroll" role="region" tabindex="0" aria-label="CRS cut-offs as a table"></div>
+            </details>
+          </figure>
+        </div>
+
+        <div class="insight">
+          <h3>Invitations per year</h3>
+          <figure class="card chart">
+            <ul id="yearly-legend" class="legend" aria-label="Programs"></ul>
+            <div id="yearly-chart" class="chart-plot"></div>
+            <figcaption id="yearly-summary" class="chart-summary"></figcaption>
+            <details class="table-view">
+              <summary>Show as table</summary>
+              <div id="yearly-table" class="table-scroll" role="region" tabindex="0" aria-label="Invitations per year as a table"></div>
+            </details>
+          </figure>
+        </div>
+
+        <div class="insight">
+          <h3 id="recent-heading">The last 12 months by program</h3>
+          <p class="section-intro">Invitations per program, largest first, with the number of rounds.</p>
+          <div class="card">
+            <ol id="recent-list" class="bar-list" aria-labelledby="recent-heading"></ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="changes" class="section" aria-labelledby="changes-heading">
       <h2 id="changes-heading">Watched official pages</h2>
       <p class="section-intro">Key official pages we check for changes every day. A page that changed in the last 14 days is marked “Changed recently” and listed first.</p>

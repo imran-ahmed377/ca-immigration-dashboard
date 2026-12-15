@@ -53,6 +53,7 @@ How to use this file:
 - [x] **4.3 Filters.** Refs: SPEC W4. Jurisdiction, tag, and search, with state synced to the URL query string.
 - [x] **4.4 Health banner.** Refs: SPEC W1. Done when: manually editing a local copy of `meta.json` to a stale date shows the banner.
 - [x] **4.5 Show every watched page.** Refs: SPEC W3. Added 2026-12-08 so the OINP pages are visible before they change.
+- [x] **4.6 Express Entry insights.** Refs: SPEC W7. Added 2026-12-15 at the owner's request. Done when: the figures, the trend chart with its controls, the yearly chart and the 12-month list render from `draws.json` at 1280 px and 360 px, each chart has a summary and a table view, and the figures are tested in `tests/js/`.
 
 ## Milestone 5: Automation and release
 - [x] **5.1 Update workflow.** Refs: SPEC A1, `.claude/rules/github-actions.md`. Done when: a manual `workflow_dispatch` run on GitHub commits data (if changed) and deploys Pages successfully.
@@ -60,7 +61,6 @@ How to use this file:
 - [ ] **5.3 Release v1.0.0.** Done when: SPEC §7 checklist is complete, CHANGELOG has a 1.0.0 section, and a git tag `v1.0.0` exists.
 
 ## Backlog (v2): do not start without approval
-- CRS cut-off trend chart (inline SVG, no chart library)
 - Atom feed of this site, so users can subscribe
 - Alerts for new draws (email or Telegram via Actions secrets)
 - Plain-language AI summaries of IRCC releases (Anthropic API key in secrets, clearly labelled as AI-generated, always linked to source)

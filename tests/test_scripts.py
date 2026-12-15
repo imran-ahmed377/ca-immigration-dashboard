@@ -26,6 +26,9 @@ UNSAFE_SINKS = re.compile(
     r"\.innerHTML\b|\.outerHTML\b|insertAdjacentHTML|document\.write|\beval\s*\("
     r"|\bnew\s+Function\b|setAttribute\(\s*[\"']on|\.srcdoc\b|createContextualFragment"
 )
+# The CSP (style-src 'self') silently blocks style attributes. Scripts set styles through
+# CSSOM properties such as `node.style.width`, which it allows.
+STYLE_ATTRIBUTE = re.compile(r"setAttribute\(\s*[\"']style[\"']|\.style\.cssText\b")
 DECLARATION = re.compile(
     r"^(?:export\s+)?(?:async\s+)?(?P<kind>function|class)\s+(?P<name>\w+)\s*(?P<params>\([^)]*\))?",
     re.MULTILINE,
@@ -36,9 +39,13 @@ ID_OBJECT = re.compile(
     r"const (?:IDS|SECTIONS) = Object\.freeze\(\{(?P<body>.*?)\n\}\);", re.DOTALL
 )
 STRING_LITERAL = re.compile(r"\"([^\"]*)\"")
-# element("tag", "class", ...) and cell(content, "class") are render.js's helpers.
+# element("tag", "class", ...), svgElement(...) and cell(content, "class") are the helpers
+# in dom.js and render.js. A template string's fixed start counts too, such as the
+# "legend-swatch" in `legend-swatch group-${id}`.
 CLASS_USES = re.compile(
-    r"\belement\(\s*\"\w+\"\s*,\s*\"([\w -]+)\"|\bcell\((?:[^,()]|\([^()]*\))+,\s*\"([\w-]+)\"\)"
+    r"\b(?:element|svgElement)\(\s*\"\w+\"\s*,\s*\"([\w -]+)\""
+    r"|\b(?:element|svgElement)\(\s*\"\w+\"\s*,\s*`([\w -]*)\$\{"
+    r"|\bcell\((?:[^,()]|\([^()]*\))+,\s*\"([\w-]+)\"\)"
     r"|\blinkOrText\([^()]*,\s*\"([\w-]+)\"\)"
     r"|classList\.\w+\(\s*\"([\w-]+)\"|className = \"([\w-]+)\""
 )
@@ -84,6 +91,12 @@ def test_module_starts_with_a_header_comment(script: Path) -> None:
 def test_module_never_parses_text_as_html(script: Path) -> None:
     """No module uses innerHTML or any other way to run untrusted text as markup or code."""
     assert UNSAFE_SINKS.findall(_source(script)) == []
+
+
+@pytest.mark.parametrize("script", SCRIPTS, ids=SCRIPT_IDS)
+def test_module_never_sets_a_style_attribute(script: Path) -> None:
+    """No module writes a style attribute, which the CSP would silently ignore."""
+    assert STYLE_ATTRIBUTE.findall(_source(script)) == []
 
 
 @pytest.mark.parametrize("script", SCRIPTS, ids=SCRIPT_IDS)
@@ -139,6 +152,8 @@ def test_css_classes_used_by_scripts_exist_in_the_stylesheet() -> None:
         for groups in CLASS_USES.findall(_source(script))
         for value in groups
         for name in value.split()
+        # A name ending in "-" is completed by the template, such as "group-${id}".
+        if not name.endswith("-")
     }
     assert used, "no classes found; has the element() helper been renamed?"
     missing = sorted(name for name in used if not re.search(rf"\.{name}\b", css))

@@ -1,5 +1,5 @@
 /**
- * Fills each section of the page from the data files (SPEC W1–W4, W6).
+ * Fills each section of the page from the data files (SPEC W1–W4, W6, W7).
  *
  * Everything in site/data/ comes from outside sources, so it is treated as untrusted:
  * - text is only ever set with textContent, so markup in it shows as plain text;
@@ -8,6 +8,8 @@
  * - a file without the expected top-level shape puts its section in the error state.
  */
 
+import { showInsights } from "./dashboard.js";
+import { byId, element } from "./dom.js";
 import { PARAMS } from "./filters.js";
 import { checkHealth, healthMessage } from "./health.js";
 import { orderWatchedPages } from "./watches.js";
@@ -45,6 +47,7 @@ const SECTIONS = Object.freeze({
   draws: { state: "draws-state", content: "draws-table-wrap" },
   changes: { state: "changes-state", content: "changes-list" },
   news: { state: "news-state", content: "news-list" },
+  insights: { state: "insights-state", content: "insights-content" },
 });
 
 /** What each section says when it has nothing to show or its file failed (SPEC W6). */
@@ -57,6 +60,8 @@ const MESSAGES = Object.freeze({
   newsEmpty: "No news has been collected yet.",
   newsNoMatch: "No news matches these filters. Try fewer tags or different search words.",
   newsError: "The news couldn't be loaded. Try again later.",
+  insightsEmpty: "There are no Express Entry draws to chart yet.",
+  insightsError: "The insights couldn't be loaded. Try again later.",
 });
 
 /**
@@ -134,7 +139,7 @@ export function showLastUpdatedError() {
  * @throws {DataError} If draws.json has no draws list.
  */
 export function renderDraws(data) {
-  const draws = keepValid(listField(data, "draws", "draws.json"), isDraw, "draws.json");
+  const draws = drawItems(data);
   if (draws.length === 0) {
     showMessage("draws", MESSAGES.drawsEmpty, false);
     return;
@@ -142,6 +147,34 @@ export function renderDraws(data) {
   // draws.json is already sorted newest round first (SPEC §5.2).
   byId(IDS.drawsRows).replaceChildren(...draws.slice(0, DRAWS_SHOWN).map(drawRow));
   showContent("draws");
+}
+
+/**
+ * Return the usable draws from draws.json, newest round first as stored (SPEC §5.2).
+ * @param {unknown} data The parsed draws.json.
+ * @returns {object[]} The draws that have every field the table and charts need.
+ * @throws {DataError} If draws.json has no draws list.
+ */
+export function drawItems(data) {
+  return keepValid(listField(data, "draws", "draws.json"), isDraw, "draws.json");
+}
+
+/**
+ * Fill the insights section from the draws: figures, trends and charts (SPEC W7).
+ * @param {unknown} data The parsed draws.json.
+ * @param {number} now The current time in milliseconds, as from Date.now().
+ * @returns {void}
+ * @throws {DataError} If draws.json has no draws list.
+ */
+export function renderInsights(data, now) {
+  const draws = drawItems(data);
+  if (draws.length === 0) {
+    showMessage("insights", MESSAGES.insightsEmpty, false);
+    return;
+  }
+  // Shown first, so the charts can measure the width they have.
+  showContent("insights");
+  showInsights(draws, now);
 }
 
 /**
@@ -222,7 +255,7 @@ export function hideNewsControls() {
 
 /**
  * Put a section in its error state after its data file failed (SPEC W6).
- * @param {"draws" | "changes" | "news"} section
+ * @param {"draws" | "changes" | "news" | "insights"} section
  * @returns {void}
  */
 export function showError(section) {
@@ -374,24 +407,6 @@ function tagOption(tag) {
 }
 
 /**
- * Create an element with an optional class and text.
- * @param {string} tagName
- * @param {string} [className]
- * @param {string} [text] Set with textContent, so any markup in it shows as plain text.
- * @returns {HTMLElement}
- */
-function element(tagName, className, text) {
-  const node = document.createElement(tagName);
-  if (className !== undefined) {
-    node.className = className;
-  }
-  if (text !== undefined) {
-    node.textContent = text;
-  }
-  return node;
-}
-
-/**
  * Link to a URL from the data, or show plain text if the URL isn't a web address.
  * @param {unknown} url
  * @param {string} text
@@ -425,7 +440,7 @@ function timeElement(value, text, title) {
 
 /**
  * Show a section's message in place of its data.
- * @param {"draws" | "changes" | "news"} section
+ * @param {"draws" | "changes" | "news" | "insights"} section
  * @param {string} message
  * @param {boolean} isError Whether to style the message as an error.
  * @returns {void}
@@ -440,26 +455,12 @@ function showMessage(section, message, isError) {
 
 /**
  * Show a section's data and hide its message.
- * @param {"draws" | "changes" | "news"} section
+ * @param {"draws" | "changes" | "news" | "insights"} section
  * @returns {void}
  */
 function showContent(section) {
   byId(SECTIONS[section].state).hidden = true;
   byId(SECTIONS[section].content).hidden = false;
-}
-
-/**
- * Find an element the page must have.
- * @param {string} id
- * @returns {HTMLElement}
- * @throws {Error} If index.html has no element with this id.
- */
-function byId(id) {
-  const found = document.getElementById(id);
-  if (found === null) {
-    throw new Error(`index.html has no element with id "${id}"`);
-  }
-  return found;
 }
 
 /**

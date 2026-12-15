@@ -24,6 +24,12 @@ paths:
 - Keep logic that doesn't need the page in pure functions, and test it in `tests/js/` with `node:test` (no npm packages). A module the tests import must not touch the DOM when it loads.
 - Use relative paths for assets and data, because GitHub Pages serves the site from a subfolder.
 
+## Charts
+- Draw charts as SVG with the helpers in `assets/dom.js`. No chart library.
+- Set sizes and positions through CSSOM properties such as `node.style.width`, never a `style` attribute, which the CSP blocks.
+- Take series colours from the `--color-series-*` tokens, in their order. Before adding a colour or changing the order, check the palette for colour blindness again (docs/ARCHITECTURE.md, D19).
+- Give every chart a one-sentence summary and a table view, so colour and tooltips are never the only way to read a value.
+
 ## Accessibility
 - Use semantic HTML, with a visible label or accessible name on every control.
 - Make everything usable by keyboard, with a visible focus style.

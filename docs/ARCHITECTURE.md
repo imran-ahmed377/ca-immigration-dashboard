@@ -65,6 +65,11 @@ python -m tracker  ──►  tracker.pipeline.run()
 - `assets/format.js`: date and number formatting via `Intl`
 - `assets/watches.js`: the order of the watched pages list, and which changes count as recent (pure functions)
 - `assets/health.js`: which sources in `meta.json` are out of date, and the banner's warning text (pure functions)
+- `assets/insights.js`: the figures for the insights section, worked out from the draws: program groups, yearly totals, this year against last, cut-off series (pure functions)
+- `assets/scales.js`: chart scales, round axis ticks, and date ticks that fit the width (pure functions)
+- `assets/charts.js`: the two SVG charts, with their tooltips, keyboard support and resizing
+- `assets/dashboard.js`: fills the insights section, using insights.js and charts.js
+- `assets/dom.js`: helpers that create elements and look them up, shared by the modules above
 - `assets/styles.css`: mobile-first, CSS custom properties for colours and spacing
 
 ## Workflows
@@ -165,3 +170,13 @@ Record new decisions here: date, decision, why, alternatives considered.
   - Each watched page has an icon tile ("CA", "ON"). Its colour comes from a `data-jurisdiction` attribute, not a class, because the value comes from the data. It is hidden from screen readers, because the status line names the jurisdiction.
   - The draws table stays a real table inside a card. Each CRS cut-off sits in a pill, and the "See all" link next to the heading has hidden text naming where it goes.
   - Not done: a dark mode. It would need a second palette and its own contrast checks.
+- **D19 (2026-12-15) Express Entry insights, drawn as SVG without a chart library.**
+  - Owner's request: a dashboard that makes the site more insightful, from data it already has. It uses only `draws.json`: 460 rounds since 2015 make a strong history. The news feeds return only their latest 50 to 100 items, so news per month or per tag would show gaps that aren't real.
+  - The figures are worked out in the browser, so the pipeline, the data files and the schemas are unchanged.
+  - The charts are built with the DOM as SVG, which keeps the "no third-party JavaScript" rule and the CSP. Text is set with `textContent`. Colours come from classes such as `group-cec`, and tooltips and bar widths are set through CSSOM properties, which the CSP allows (it blocks only style attributes). A test bans `setAttribute("style")`.
+  - IRCC's program names are free text and change between versions. `classify()` in `insights.js` maps them by keyword to a display name and one of five groups, and anything unknown becomes an "Other targeted round", so a new category never breaks the page. The tests cover every name in the data on 2026-12-15.
+  - The five group colours are the first five slots of a validated chart palette, in its order (blue, orange, aqua, yellow, magenta). That order passed a colour-blindness check of neighbouring colours; swapping magenta and yellow failed it. Yellow goes to "Other targeted rounds", which never gets a trend line of its own, because its rounds mix occupations with very different cut-offs. Four of the colours are below 3:1 on white, so every chart also has a text summary, labels, and a table view. A test ties each group to its colour slot.
+  - Charts follow common chart-design rules: one value axis, thin marks, a 2px gap between stacked parts, rounded tops on columns, hairline gridlines, and few labels (only the latest value). The tooltip shows every group for a year and is never the only way to read a value. A chart can be focused, and the arrow keys, Home and End move between years or rounds.
+  - The trend's program and period controls sit above its chart, outside the card, as a segmented control like the news filters. They are not kept in the URL: the news filters own the query string and rewrite it, and the trend's choices change only a view.
+  - `draws.json` fills two sections, so `app.js` now loads each file once and renders each section from it separately. If one fails, the other still shows.
+  - Not done: other provinces' draws, and charts of the news.

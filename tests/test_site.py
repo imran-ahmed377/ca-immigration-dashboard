@@ -17,7 +17,9 @@ INDEX_HTML = SITE_DIR / "index.html"
 STYLES_CSS = SITE_DIR / "assets" / "styles.css"
 
 DISCLAIMER = "Not legal advice. Always confirm on the official source."
-SECTION_IDS = ("draws", "changes", "news")
+SECTION_IDS = ("draws", "insights", "changes", "news")
+INSIGHTS_JS = SITE_DIR / "assets" / "insights.js"
+DASHBOARD_JS = SITE_DIR / "assets" / "dashboard.js"
 DRAW_COLUMNS = ["Round", "Date", "Category", "Invitations", "CRS cut-off"]
 JURISDICTION_VALUES = ["all", "federal", "ontario"]
 FORM_CONTROLS = ("input", "select", "textarea", "button")
@@ -218,6 +220,42 @@ def test_draws_section_links_to_the_official_rounds_page(page: BeautifulSoup) ->
     """The draws section links to IRCC's own list of rounds (W2)."""
     links = [str(a["href"]) for a in page.select("#draws a[href]")]
     assert any(urlparse(link).hostname == "www.canada.ca" for link in links)
+
+
+def _group_ids() -> list[str]:
+    """Return the program group ids in insights.js, in their colour order."""
+    source = INSIGHTS_JS.read_text(encoding="utf-8")
+    groups = re.search(r"GROUPS = Object\.freeze\(\[(?P<body>.*?)\]\);", source, re.DOTALL)
+    assert groups is not None
+    return re.findall(r'\{ id: "(\w+)"', groups["body"])
+
+
+def test_every_program_group_has_a_colour(css: str) -> None:
+    """Each group in insights.js has a colour rule, taken in order from the series tokens."""
+    groups = _group_ids()
+    assert len(groups) == len(set(groups)) > 1
+    for slot, group in enumerate(groups, start=1):
+        rule = re.search(rf"\.group-{group}\s*\{{\s*color:\s*var\(--([\w-]+)\);", css)
+        assert rule is not None, f"no .group-{group} rule"
+        assert rule[1] == f"color-series-{slot}", f"{group} should use series colour {slot}"
+
+
+def test_trend_controls_match_the_dashboard(page: BeautifulSoup) -> None:
+    """The trend's choices are groups that dashboard.js can chart, and periods it knows (W7)."""
+    programs = page.select("#trend-controls input[type=radio][name=program]")
+    values = [str(radio["value"]) for radio in programs]
+    assert values
+    assert set(values) <= set(_group_ids())
+    # Targeted rounds mix occupations with very different cut-offs, so one line would mislead.
+    assert "targeted" not in values
+    periods = page.select("#trend-controls input[type=radio][name=period]")
+    dashboard = DASHBOARD_JS.read_text(encoding="utf-8")
+    known = re.search(r"const PERIODS = Object\.freeze\(\{ (?P<body>[^}]*) \}\);", dashboard)
+    assert known is not None
+    keys = re.findall(r'"?([\w]+)"?:', known["body"])
+    assert [str(radio["value"]) for radio in periods] == keys
+    for group in (programs, periods):
+        assert sum(radio.has_attr("checked") for radio in group) == 1
 
 
 def test_news_filters_match_the_spec(page: BeautifulSoup) -> None:

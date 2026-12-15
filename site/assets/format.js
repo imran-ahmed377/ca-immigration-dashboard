@@ -31,8 +31,27 @@ const CALENDAR_DATE = new Intl.DateTimeFormat(LOCALE, {
   timeZone: "UTC",
 });
 
+/** Month and year kept in UTC, for chart axes, e.g. "Jan 2025". */
+const MONTH_YEAR = new Intl.DateTimeFormat(LOCALE, {
+  year: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+
+/** Year alone, kept in UTC, for chart axes, e.g. "2025". */
+const YEAR = new Intl.DateTimeFormat(LOCALE, { year: "numeric", timeZone: "UTC" });
+
 /** Whole numbers with thousands separators, e.g. "6,000". */
 const NUMBER = new Intl.NumberFormat(LOCALE);
+
+/** Short numbers for chart axes, e.g. "50K". */
+const COMPACT = new Intl.NumberFormat(LOCALE, { notation: "compact", maximumFractionDigits: 1 });
+
+/** Numbers with at most one decimal, e.g. "5" or "4.5". */
+const DECIMAL = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
+
+/** Whole percentages, e.g. "60%". */
+const PERCENT = new Intl.NumberFormat(LOCALE, { style: "percent", maximumFractionDigits: 0 });
 
 /** A timestamp exactly as the pipeline writes it, e.g. 2026-12-07T17:34:26Z. */
 const TIMESTAMP_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
@@ -101,10 +120,55 @@ export function formatCalendarDate(date) {
 }
 
 /**
+ * Format a time as a month and year in UTC, such as "Jan 2025".
+ * @param {Date} date
+ * @returns {string}
+ */
+export function formatMonthYear(date) {
+  return MONTH_YEAR.format(date);
+}
+
+/**
+ * Format a time as a year in UTC, such as "2025".
+ * @param {Date} date
+ * @returns {string}
+ */
+export function formatYear(date) {
+  return YEAR.format(date);
+}
+
+/**
  * Format a whole number with thousands separators.
  * @param {number} value
  * @returns {string}
  */
 export function formatNumber(value) {
   return NUMBER.format(value);
+}
+
+/**
+ * Format a number briefly for a chart axis, such as "50K".
+ * @param {number} value
+ * @returns {string}
+ */
+export function formatCompact(value) {
+  return COMPACT.format(value);
+}
+
+/**
+ * Format a number with at most one decimal, such as "4.5".
+ * @param {number} value
+ * @returns {string}
+ */
+export function formatDecimal(value) {
+  return DECIMAL.format(value);
+}
+
+/**
+ * Format a ratio as a whole percentage, such as 0.6 as "60%".
+ * @param {number} ratio
+ * @returns {string}
+ */
+export function formatPercent(ratio) {
+  return PERCENT.format(ratio);
 }

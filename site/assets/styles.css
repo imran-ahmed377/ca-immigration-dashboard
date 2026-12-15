@@ -40,6 +40,20 @@
   --color-other-start: #6a6a70;
   --color-other-end: #3a3a3c;
   --color-scroll-shadow: rgb(0 0 0 / 0.14);
+  /*
+    Chart colours, one per program group, in the order insights.js lists the groups. This
+    order passed the colour-blindness check (docs/ARCHITECTURE.md, D19); keep it. Orange,
+    aqua, yellow and magenta are under 3:1 on white, so every chart also has labels and a
+    table view.
+  */
+  --color-series-1: #257de0;
+  --color-series-2: #f47230;
+  --color-series-3: #00b894;
+  --color-series-4: #f2a600;
+  --color-series-5: #ee7fac;
+  --color-chart-grid: #ebebef;
+  --color-chart-axis: #c2c2c7;
+  --shadow-tooltip: 0 2px 6px rgb(0 0 0 / 0.12), 0 8px 24px rgb(0 0 0 / 0.12);
 
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 6px 20px rgb(0 0 0 / 0.06);
   --shadow-raised: 0 1px 3px rgb(0 0 0 / 0.14), 0 1px 1px rgb(0 0 0 / 0.04);
@@ -78,6 +92,13 @@
   --scroll-shadow: 0.875rem;
   --snippet-lines: 4;
   --summary-lines: 5;
+  --stat-value-size: clamp(1.5rem, 6vw, 2rem);
+  --title-insight: 1.125rem;
+  --swatch-size: 0.75rem;
+  --meter-height: 0.5rem;
+  --tooltip-min-width: 10rem;
+  --tooltip-max-width: 16rem;
+  --dimmed-opacity: 0.35;
   --icon-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6.5' cy='6.5' r='5' fill='none' stroke='%236a6a70' stroke-width='2'/%3E%3Cpath d='m10.5 10.5 4 4' stroke='%236a6a70' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
@@ -630,6 +651,297 @@ tbody th {
   font-size: var(--text-small);
 }
 
+/* Express Entry insights: headline figures, then one block per chart. */
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stat-label,
+.stat-detail {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+
+.stat-label {
+  font-weight: 600;
+}
+
+/* Large standalone numbers keep proportional digits, which read better at this size. */
+.stat-value {
+  margin: var(--space-1) 0;
+  font-size: var(--stat-value-size);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-tight);
+  overflow-wrap: normal;
+}
+
+.insight {
+  margin-top: var(--space-5);
+}
+
+.insight h3 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--title-insight);
+  font-weight: 700;
+}
+
+/* The trend's program and period choices sit above its chart, outside the card. */
+.chart-controls {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.chart {
+  margin: 0;
+}
+
+/* The tooltip is placed inside this box, beside the mark it describes. */
+.chart-plot {
+  position: relative;
+}
+
+.chart-svg {
+  display: block;
+  border-radius: var(--radius-control);
+}
+
+.chart-tick {
+  fill: var(--color-muted);
+  font-size: var(--text-eyebrow);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-value {
+  fill: var(--color-text);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+
+.chart-grid {
+  stroke: var(--color-chart-grid);
+  stroke-width: 1;
+}
+
+.chart-baseline,
+.chart-crosshair {
+  stroke: var(--color-chart-axis);
+  stroke-width: 1;
+}
+
+/* Marks take their colour from a group class below, through currentColor. */
+.chart-bar {
+  fill: currentColor;
+}
+
+.column {
+  transition: opacity 0.15s;
+}
+
+.column.is-dimmed {
+  opacity: var(--dimmed-opacity);
+}
+
+.chart-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A ring in the card's colour keeps each dot clear of the line under it. */
+.chart-dot {
+  fill: currentColor;
+  stroke: var(--color-surface);
+  stroke-width: 2;
+}
+
+.group-general {
+  color: var(--color-series-1);
+}
+
+.group-cec {
+  color: var(--color-series-2);
+}
+
+.group-pnp {
+  color: var(--color-series-3);
+}
+
+.group-targeted {
+  color: var(--color-series-4);
+}
+
+.group-french {
+  color: var(--color-series-5);
+}
+
+.chart-message {
+  margin: 0;
+  padding: var(--space-6) var(--space-4);
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.chart-summary {
+  margin-top: var(--space-3);
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+
+/* Legend: a colour swatch beside each name. The names stay in the text colour. */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-small);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.legend-swatch {
+  flex: none;
+  width: var(--swatch-size);
+  height: var(--swatch-size);
+  border-radius: 3px;
+  background: currentColor;
+}
+
+/* Tooltip: the value first and bold, then what it is. Keys are short lines, not boxes. */
+.chart-tooltip {
+  position: absolute;
+  z-index: 1;
+  min-width: var(--tooltip-min-width);
+  max-width: var(--tooltip-max-width);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-tooltip);
+  font-size: var(--text-small);
+  pointer-events: none;
+}
+
+.tooltip-title,
+.tooltip-note {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.tooltip-title {
+  margin-bottom: var(--space-1);
+  font-weight: 600;
+}
+
+.tooltip-note {
+  margin-top: var(--space-1);
+}
+
+.tooltip-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-muted);
+}
+
+/* Key, value and name in aligned columns. Only the name may wrap, never a number. */
+.tooltip-rows li {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: baseline;
+  gap: var(--space-2);
+  overflow-wrap: normal;
+}
+
+.tooltip-rows strong {
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tooltip-key {
+  align-self: center;
+  width: var(--swatch-size);
+  height: 2px;
+  background: currentColor;
+}
+
+/* "Show as table": every chart's values, for screen readers and anyone who prefers numbers. */
+.table-view summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  color: var(--color-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.table-view .table-scroll {
+  border: 1px solid var(--color-separator);
+  border-radius: var(--radius-control);
+}
+
+/* The last 12 months: each program's name and total, with a bar for comparison below. */
+.bar-list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+.bar-name {
+  font-weight: 600;
+}
+
+.bar-note {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.bar-value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-track {
+  grid-column: 1 / -1;
+  display: block;
+  height: var(--meter-height);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-fill);
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+}
+
 /* Footer */
 .site-footer {
   margin-top: var(--space-6);
@@ -684,6 +996,14 @@ tbody th {
 
   .news-grid {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .stat-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .chart-controls {
+    grid-template-columns: 2fr 1fr;
   }
 
   th,

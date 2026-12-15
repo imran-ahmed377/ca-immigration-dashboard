@@ -34,6 +34,7 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - Every watched page, including the two OINP pages, is now always listed with its jurisdiction, last change, last check, and opening text. Recent changes are marked and listed first.
 - Update workflow that runs the pipeline once a day (and on demand), commits changed data, and deploys the site to GitHub Pages.
 - Tests that check both workflows against the GitHub Actions rules.
+- Express Entry insights: invitations and rounds so far this year against last year, days since the last round, the average gap between draws, a CRS cut-off trend per program, invitations per year by program since 2015, and the last 12 months by program. Every chart has a summary and a table view.
 
 ### Changed
 - The pipeline runs once a day instead of every 4 hours.

@@ -1,7 +1,8 @@
 /**
  * Entry point for the page. Starts loading the four data files at once and fills each
  * section as soon as its own file arrives, so a slow or broken file only affects its own
- * section (SPEC W6). The rendering itself is in render.js, and the news filter logic in
+ * sections (SPEC W6). draws.json fills two sections, the table and the insights, and each
+ * fails on its own. The rendering itself is in render.js, and the news filter logic in
  * filters.js. This module connects the filter form to both.
  */
 
@@ -19,6 +20,7 @@ import {
   hideNewsControls,
   newsItems,
   renderDraws,
+  renderInsights,
   renderLastUpdated,
   renderNewsCount,
   renderHealth,
@@ -36,35 +38,56 @@ const DATA_DIR = "data/";
 const LOAD_TIMEOUT_MS = 15_000;
 
 /**
- * @typedef {object} Section
- * @property {string} file The data file's name inside DATA_DIR.
- * @property {(data: unknown) => void} render Fills the section. Throws if the data is unusable.
- * @property {() => void} fail Shows the section's error state.
+ * @typedef {object} View
+ * @property {(data: unknown) => void} render Fills one part of the page. Throws if the data
+ *   is unusable.
+ * @property {() => void} fail Shows that part's error state.
  */
 
-/** @type {Section[]} */
-const SECTIONS = [
+/**
+ * @typedef {object} DataFile
+ * @property {string} file The data file's name inside DATA_DIR.
+ * @property {View[]} views The parts of the page filled from this file.
+ */
+
+/** @type {DataFile[]} */
+const FILES = [
   {
     file: "meta.json",
-    render: (data) => {
-      renderLastUpdated(data);
-      renderHealth(data, Date.now());
-    },
-    fail: showLastUpdatedError,
+    views: [
+      {
+        render: (data) => {
+          renderLastUpdated(data);
+          renderHealth(data, Date.now());
+        },
+        fail: showLastUpdatedError,
+      },
+    ],
   },
-  { file: "draws.json", render: renderDraws, fail: () => showError("draws") },
+  {
+    file: "draws.json",
+    views: [
+      { render: renderDraws, fail: () => showError("draws") },
+      { render: (data) => renderInsights(data, Date.now()), fail: () => showError("insights") },
+    ],
+  },
   {
     file: "watches.json",
-    render: (data) => renderWatchedPages(data, Date.now()),
-    fail: () => showError("changes"),
+    views: [
+      { render: (data) => renderWatchedPages(data, Date.now()), fail: () => showError("changes") },
+    ],
   },
   {
     file: "news.json",
-    render: showNews,
-    fail: () => {
-      showError("news");
-      hideNewsControls();
-    },
+    views: [
+      {
+        render: showNews,
+        fail: () => {
+          showError("news");
+          hideNewsControls();
+        },
+      },
+    ],
   },
 ];
 
@@ -153,20 +176,31 @@ function filterForm() {
 }
 
 /**
- * Load one section's file and render it, or show the section's error state.
- * @param {Section} section
- * @returns {Promise<void>} Always resolves, because each section handles its own failure.
+ * Load one data file and fill each part of the page that uses it. If the file fails, every
+ * one of those parts shows its error state; if one part fails, the others still show.
+ * @param {DataFile} entry
+ * @returns {Promise<void>} Always resolves, because each part handles its own failure.
  */
-async function loadSection(section) {
+async function loadFile(entry) {
+  let data;
   try {
-    section.render(await loadJson(section.file));
+    data = await loadJson(entry.file);
   } catch (error) {
-    console.error(`Couldn't show ${section.file}:`, error);
-    section.fail();
+    console.error(`Couldn't load ${entry.file}:`, error);
+    entry.views.forEach((view) => view.fail());
+    return;
+  }
+  for (const view of entry.views) {
+    try {
+      view.render(data);
+    } catch (error) {
+      console.error(`Couldn't show ${entry.file}:`, error);
+      view.fail();
+    }
   }
 }
 
 // Start every request at once. Each section renders when its own file is ready.
-for (const section of SECTIONS) {
-  loadSection(section);
+for (const entry of FILES) {
+  loadFile(entry);
 }

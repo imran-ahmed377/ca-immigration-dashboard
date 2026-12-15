@@ -114,6 +114,14 @@ All filters apply together, and a count shows how many items match. Filter state
 
 **W6: States.** Every section has loading, empty, and error states. A failed JSON load shows a friendly message, not a blank page.
 
+**W7: Express Entry insights.** Worked out in the browser from `draws.json`, below the draws table:
+- four figures: invitations and rounds so far this year, each compared with the same dates last year; days since the last round; and the average days between draw days over the last 12 months;
+- the CRS cut-offs of one program over time, as a line. The visitor picks the program (CEC, PNP, French-language proficiency, or General) and the period (the last 2 years, or all years). A choice with no rounds says so, with the date of the program's latest round;
+- invitations per year since 2015, as columns split into five program groups: General (all programs), Canadian Experience Class, Provincial Nominee Program, Other targeted rounds, and French-language proficiency;
+- the last 12 months by program, largest number of invitations first, with each program's number of rounds.
+
+Program names are grouped by keyword, with IRCC's version labels removed, and an unknown name counts as an "Other targeted round". Every chart has a one-sentence summary and a "Show as table" view with all its values, so neither colour nor a tooltip is the only way to read it. The chart choices are not kept in the URL.
+
 ### 4.4 Automation
 
 **A1: Update workflow** (`.github/workflows/update.yml`).

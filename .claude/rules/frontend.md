@@ -38,4 +38,5 @@ paths:
 
 ## Look
 - Keep the site visibly unofficial and unlike government websites: no Canada.ca colours, wordmarks, or layouts. The header says "Unofficial".
+- The site's icon is white "CA" on a red tile, in the header and as the favicon. Both take their red from `--color-app-icon-start` and `--color-app-icon-end` (docs/ARCHITECTURE.md, D20).
 - Follow the app-store style in `styles.css` (cards, pills, large titles). Build styled controls from real form elements, as the segmented control and tag chips do.

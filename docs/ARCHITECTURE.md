@@ -180,3 +180,8 @@ Record new decisions here: date, decision, why, alternatives considered.
   - The trend's program and period controls sit above its chart, outside the card, as a segmented control like the news filters. They are not kept in the URL: the news filters own the query string and rewrite it, and the trend's choices change only a view.
   - `draws.json` fills two sections, so `app.js` now loads each file once and renders each section from it separately. If one fails, the other still shows.
   - Not done: other provinces' draws, and charts of the news.
+- **D20 (2026-12-15) A red and white "CA" icon, as the favicon and in the header.**
+  - Owner's choice: white "CA" on a red rounded square. The header's icon tile changed from blue-purple to the same red, so the tab icon and the page match. The site's accent colour stays blue.
+  - The red is a bright gradient (`#dc2f3a` to `#a50f2b`), unlike canada.ca's muted brick red, and there is no flag or maple leaf, so the site still doesn't look official. White "CA" on both ends of the gradient passes 4.5:1, which `tests/test_site.py` checks.
+  - `assets/favicon.svg` draws the letters as strokes, not text, so the icon looks the same without any font. A test checks that its gradient uses the header icon's colour tokens, and that it is well-formed XML (browsers skip an icon that isn't).
+  - Two PNG copies cover the rest: `favicon-32.png` (transparent corners) for browsers without SVG icons, and `apple-touch-icon.png` (180 px, square to the edges, because iOS rounds home-screen icons itself and fills transparent corners with black). They were drawn from the SVG's shapes by a one-off script using only Python's standard library, and checked by eye against the SVG. If the SVG changes, redraw them to match.

@@ -12,7 +12,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="description" content="Official Canadian immigration updates in one place: IRCC news, Express Entry draws, and changes to key program pages.">
   <title>Canada Immigration Tracker</title>
-  <link rel="icon" href="data:,">
+  <!-- The PNG is for browsers without SVG icons; its sizes attribute lets the others prefer the SVG. -->
+  <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="assets/styles.css">
   <script type="module" src="assets/app.js"></script>
 </head>

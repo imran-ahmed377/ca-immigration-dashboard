@@ -34,10 +34,12 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - Every watched page, including the two OINP pages, is now always listed with its jurisdiction, last change, last check, and opening text. Recent changes are marked and listed first.
 - Update workflow that runs the pipeline once a day (and on demand), commits changed data, and deploys the site to GitHub Pages.
 - Tests that check both workflows against the GitHub Actions rules.
+- Favicon and home-screen icon: white "CA" on a red tile.
 - Express Entry insights: invitations and rounds so far this year against last year, days since the last round, the average gap between draws, a CRS cut-off trend per program, invitations per year by program since 2015, and the last 12 months by program. Every chart has a summary and a table view.
 
 ### Changed
 - The pipeline runs once a day instead of every 4 hours.
 - The draws table shows the 20 most recent rounds instead of 10.
 - New look in the style of a phone app store, clearly distinct from government websites: rounded cards, large titles, a segmented control and chips for the news filters, and icon tiles for watched pages.
+- The header's icon tile is red, to match the new favicon.
 - README covers setup from scratch: requirements, local setup and checks, running the pipeline and its exit codes, the project layout, adding a source, deploying your own copy, maintenance, and troubleshooting.

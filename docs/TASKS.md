@@ -54,6 +54,7 @@ How to use this file:
 - [x] **4.4 Health banner.** Refs: SPEC W1. Done when: manually editing a local copy of `meta.json` to a stale date shows the banner.
 - [x] **4.5 Show every watched page.** Refs: SPEC W3. Added 2026-12-08 so the OINP pages are visible before they change.
 - [x] **4.6 Express Entry insights.** Refs: SPEC W7. Added 2026-12-15 at the owner's request. Done when: the figures, the trend chart with its controls, the yearly chart and the 12-month list render from `draws.json` at 1280 px and 360 px, each chart has a summary and a table view, and the figures are tested in `tests/js/`.
+- [x] **4.7 Favicon.** Added 2026-12-15 at the owner's request: white "CA" on a red tile, which the header icon now matches. Done when: the page links an SVG icon, a 32 px PNG and a 180 px home-screen icon, all local and tested.
 
 ## Milestone 5: Automation and release
 - [x] **5.1 Update workflow.** Refs: SPEC A1, `.claude/rules/github-actions.md`. Done when: a manual `workflow_dispatch` run on GitHub commits data (if changed) and deploys Pages successfully.

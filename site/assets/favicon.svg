@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!--
+    The site's icon: white "CA" on a red rounded square, matching the header's icon tile.
+    The letters are drawn as strokes, not text, so the icon looks the same without any font.
+    The gradient matches the header icon's colour tokens in styles.css (tests/test_site.py
+    checks this). favicon-32.png and apple-touch-icon.png are drawn from the same shapes;
+    see docs/ARCHITECTURE.md, D20. XML comments can't contain two hyphens in a row.
+  -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#dc2f3a"/>
+      <stop offset="1" stop-color="#a50f2b"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#tile)"/>
+  <g fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M27.75 23.96A10.5 10.5 0 1 0 27.75 40.04"/>
+    <path d="M36.5 42.5L45 21.5L53.5 42.5M39.5 35H50.5"/>
+  </g>
+</svg>

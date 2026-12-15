@@ -6,8 +6,10 @@ browser. Rendering with real data is tested once `assets/app.js` exists.
 """
 
 import re
+import struct
 from pathlib import Path
 from urllib.parse import urlparse
+from xml.etree import ElementTree
 
 import pytest
 from bs4 import BeautifulSoup, Tag
@@ -19,6 +21,10 @@ STYLES_CSS = SITE_DIR / "assets" / "styles.css"
 DISCLAIMER = "Not legal advice. Always confirm on the official source."
 SECTION_IDS = ("draws", "insights", "changes", "news")
 INSIGHTS_JS = SITE_DIR / "assets" / "insights.js"
+FAVICON_SVG = SITE_DIR / "assets" / "favicon.svg"
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+# Where a PNG stores its width and height: right after the signature and the IHDR header.
+PNG_SIZE_BYTES = slice(16, 24)
 DASHBOARD_JS = SITE_DIR / "assets" / "dashboard.js"
 DRAW_COLUMNS = ["Round", "Date", "Category", "Invitations", "CRS cut-off"]
 JURISDICTION_VALUES = ["all", "federal", "ontario"]
@@ -349,6 +355,41 @@ def test_page_loads_only_its_own_files(page: BeautifulSoup) -> None:
         assert not urlparse(href).scheme
         assert not href.startswith("/"), "absolute paths break under the GitHub Pages subfolder"
         assert (SITE_DIR / href).is_file()
+
+
+def test_icons_are_local_files_of_their_stated_size(page: BeautifulSoup) -> None:
+    """The favicons and home-screen icon are the site's own files, so the CSP allows them."""
+    icons = page.select("link[rel~=icon], link[rel~=apple-touch-icon]")
+    types = {str(icon.get("type", "")) for icon in icons}
+    assert {"image/svg+xml", "image/png"} <= types
+    assert page.select("link[rel~=apple-touch-icon]")
+    for icon in icons:
+        href = str(icon["href"])
+        assert not urlparse(href).scheme
+        assert not href.startswith("/"), "absolute paths break under the GitHub Pages subfolder"
+        path = SITE_DIR / href
+        assert path.is_file(), href
+        if path.suffix == ".png":
+            data = path.read_bytes()
+            assert data.startswith(PNG_SIGNATURE), href
+            width, height = struct.unpack(">II", data[PNG_SIZE_BYTES])
+            assert width == height, href
+            stated = icon.get("sizes")
+            assert stated is None or stated == f"{width}x{height}", href
+
+
+def test_favicon_is_well_formed_svg() -> None:
+    """Browsers skip an icon that isn't valid XML, such as one with "--" in a comment."""
+    root = ElementTree.fromstring(FAVICON_SVG.read_bytes())
+    assert root.tag == "{http://www.w3.org/2000/svg}svg"
+    assert root.get("viewBox") == "0 0 64 64"
+
+
+def test_favicon_matches_the_header_icon(css: str) -> None:
+    """The favicon's gradient uses the header icon's colours, so the two always match."""
+    stops = re.findall(r'stop-color="(#[0-9a-fA-F]{6})"', FAVICON_SVG.read_text(encoding="utf-8"))
+    tokens = _root_tokens(css)
+    assert stops == [tokens["color-app-icon-start"], tokens["color-app-icon-end"]]
 
 
 def test_content_security_policy_allows_only_this_site(page: BeautifulSoup) -> None:

@@ -1,4 +1,4 @@
-# Canada Immigration Tracker
+# Canada Immigration Dashboard
 
 A static website on GitHub Pages that automatically collects Canadian immigration
 news, Express Entry draw results, and changes to key official pages. A scheduled

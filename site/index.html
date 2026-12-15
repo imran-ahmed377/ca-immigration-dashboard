@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Canada Immigration Tracker: the site's only page (SPEC §4.3).
+  Canada Immigration Dashboard: the site's only page (SPEC §4.3).
   This file holds the structure. assets/app.js fills each section from the JSON in data/.
   Every section starts in its loading state, so the page makes sense before the data arrives.
 -->
@@ -11,7 +11,7 @@
   <!-- Only this site's own files may load. Feed text is untrusted, so this backs up the textContent rule. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="description" content="Official Canadian immigration updates in one place: IRCC news, Express Entry draws, and changes to key program pages.">
-  <title>Canada Immigration Tracker</title>
+  <title>Canada Immigration Dashboard</title>
   <!-- The PNG is for browsers without SVG icons; its sizes attribute lets the others prefer the SVG. -->
   <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -27,7 +27,7 @@
       <div class="app-icon" aria-hidden="true">CA</div>
       <div>
         <p class="eyebrow">Unofficial · Updated daily</p>
-        <h1>Canada Immigration Tracker</h1>
+        <h1>Canada Immigration Dashboard</h1>
         <p class="tagline">Official Canadian immigration updates in one place, checked every day.</p>
         <p class="last-updated">Last updated: <time id="last-updated" class="nowrap">loading…</time></p>
       </div>

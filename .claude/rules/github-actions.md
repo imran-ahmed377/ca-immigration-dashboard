@@ -19,7 +19,7 @@ paths:
 - Never run the real pipeline, because CI must not depend on external sites.
 
 ## `update.yml` (SPEC A1)
-- Name it `Update immigration tracker`, which is the name the README uses.
+- Name it `Update immigration dashboard`, which is the name the README uses.
 - Run once a day and on `workflow_dispatch`. Schedule it away from the top of the hour, when GitHub delays are most common.
 - Cron runs in UTC and can be late, so never depend on exact timing.
 - Use a `concurrency` group with `cancel-in-progress: false`, so two runs never push at once.

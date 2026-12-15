@@ -129,7 +129,7 @@ def test_document_basics(page: BeautifulSoup) -> None:
     assert html.get("lang") == "en"
     assert _one(page, "meta[charset]").get("charset") == "utf-8"
     assert "width=device-width" in str(_one(page, "meta[name=viewport]").get("content"))
-    assert _one(page, "title").get_text(strip=True) == "Canada Immigration Tracker"
+    assert _one(page, "title").get_text(strip=True) == "Canada Immigration Dashboard"
 
 
 def test_page_has_landmarks_and_one_h1(page: BeautifulSoup) -> None:

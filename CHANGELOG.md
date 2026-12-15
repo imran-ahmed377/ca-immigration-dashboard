@@ -42,4 +42,5 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - The draws table shows the 20 most recent rounds instead of 10.
 - New look in the style of a phone app store, clearly distinct from government websites: rounded cards, large titles, a segmented control and chips for the news filters, and icon tiles for watched pages.
 - The header's icon tile is red, to match the new favicon.
+- Renamed the site to Canada Immigration Dashboard: the page title and headline, the update workflow (now "Update immigration dashboard"), and the User-Agent sent to official sites.
 - README covers setup from scratch: requirements, local setup and checks, running the pipeline and its exit codes, the project layout, adding a source, deploying your own copy, maintenance, and troubleshooting.

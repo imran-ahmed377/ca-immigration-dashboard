@@ -15,7 +15,7 @@ import yaml
 WORKFLOWS_DIR = Path(__file__).parents[1] / ".github" / "workflows"
 WORKFLOW_FILES = sorted(WORKFLOWS_DIR.glob("*.yml"))
 WORKFLOW_IDS = [path.name for path in WORKFLOW_FILES]
-UPDATE_NAME = "Update immigration tracker"
+UPDATE_NAME = "Update immigration dashboard"
 PYTHON_VERSION = "3.12"
 CI_COMMANDS = ["ruff check .", "ruff format --check .", "mypy src/", "pytest"]
 # An official action pinned to a major version, such as actions/checkout@v7.

@@ -1,4 +1,4 @@
-# 🇨🇦 Canada Immigration Tracker
+# 🇨🇦 Canada Immigration Dashboard
 
 An unofficial website that puts official Canadian immigration updates in one place
 and updates itself every day:
@@ -130,7 +130,7 @@ needs code changes as well; see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
      fetching (the URL in it is your contact address),
    - the source code link in the footer of `site/index.html`,
    - the live site link at the top of this README.
-5. Go to **Actions → Update immigration tracker → Run workflow** to do the first run.
+5. Go to **Actions → Update immigration dashboard → Run workflow** to do the first run.
    When it finishes, the site is live at `https://<your-user>.github.io/<your-repo>/`.
 
 After that, the workflow runs every day at 10:23 UTC. GitHub sometimes starts
@@ -148,7 +148,7 @@ sooner, use **Run workflow** again.
   tab.
 
 ## Troubleshooting
-- **The site says it is out of date.** Open the latest **Update immigration tracker**
+- **The site says it is out of date.** Open the latest **Update immigration dashboard**
   run in the Actions tab and read its log. `site/data/meta.json` lists every source
   with its status, its error message, and when it last succeeded.
 - **The Express Entry source fails.** IRCC's draws JSON is undocumented, and the

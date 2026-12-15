@@ -1,4 +1,4 @@
-# Product Specification: Canada Immigration Tracker
+# Product Specification: Canada Immigration Dashboard
 
 Status: v1 draft · Owner: <IMRAN AHMED> · Last updated: 2026-10-19
 

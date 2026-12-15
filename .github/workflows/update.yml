@@ -1,8 +1,8 @@
-# Update immigration tracker (SPEC A1). Runs once a day and whenever it is started by hand
+# Update immigration dashboard (SPEC A1). Runs once a day and whenever it is started by hand
 # from the Actions tab. It runs the pipeline, commits site/data/ if anything changed, and
 # deploys site/ to GitHub Pages. A push made with GITHUB_TOKEN doesn't trigger other
 # workflows, so the deploy happens here rather than in a separate workflow.
-name: Update immigration tracker
+name: Update immigration dashboard
 
 on:
   schedule:
@@ -17,7 +17,7 @@ permissions:
 
 # Never run two updates at once, because both would push to the same branch.
 concurrency:
-  group: update-immigration-tracker
+  group: update-immigration-dashboard
   cancel-in-progress: false
 
 jobs:

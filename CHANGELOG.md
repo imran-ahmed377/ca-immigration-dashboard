@@ -5,6 +5,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning: [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-16
 ### Added
 - Project documentation: CLAUDE.md, SPEC, ARCHITECTURE, DATA_SOURCES, TASKS, coding rules.
 - Python package scaffold (`src/tracker/`) with ruff, mypy, and pytest configuration and a smoke test.
@@ -49,3 +51,6 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - Renamed the site to Canada Immigration Dashboard: the page title and headline, the update workflow (now "Update immigration dashboard"), and the User-Agent sent to official sites.
 - The v1 release criteria no longer include a Lighthouse or PageSpeed score.
 - README covers setup from scratch: requirements, local setup and checks, running the pipeline and its exit codes, the project layout, adding a source, deploying your own copy, maintenance, and troubleshooting.
+
+[Unreleased]: https://github.com/imran-ahmed377/ca-immigration-dashboard/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/imran-ahmed377/ca-immigration-dashboard/releases/tag/v1.0.0

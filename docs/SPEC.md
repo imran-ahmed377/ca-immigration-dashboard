@@ -1,6 +1,6 @@
 # Product Specification: Canada Immigration Dashboard
 
-Status: v1 draft · Owner: <IMRAN AHMED> · Last updated: 2026-10-19
+Status: v1, released as 1.0.0 · Owner: <IMRAN AHMED> · Last updated: 2026-12-16
 
 ## 1. Overview
 Canadian immigration rules, draws, and provincial programs change often, and the
@@ -250,10 +250,10 @@ All timestamps are ISO 8601 UTC with a `Z` suffix. Dates without a time use `YYY
   - test coverage of `src/tracker/` at 80% or higher.
 
 ## 7. v1 release acceptance criteria
-- [ ] All Milestone 0–5 tasks in `docs/TASKS.md` are checked.
-- [ ] A scheduled run on GitHub succeeded at least twice in a row and deployed the site.
-- [ ] Disabling the network for one source (simulated in tests) still produces a valid site.
-- [ ] README explains setup, local development, and deployment from scratch.
+- [x] All Milestone 0–5 tasks in `docs/TASKS.md` are checked.
+- [x] A scheduled run on GitHub succeeded at least twice in a row and deployed the site.
+- [x] Disabling the network for one source (simulated in tests) still produces a valid site.
+- [x] README explains setup, local development, and deployment from scratch.
 
 Lighthouse and PageSpeed scores are not requirements (decision D24 in `docs/ARCHITECTURE.md`). The accessibility requirements in §6 still apply.
 

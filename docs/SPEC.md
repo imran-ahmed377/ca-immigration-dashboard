@@ -253,8 +253,9 @@ All timestamps are ISO 8601 UTC with a `Z` suffix. Dates without a time use `YYY
 - [ ] All Milestone 0–5 tasks in `docs/TASKS.md` are checked.
 - [ ] A scheduled run on GitHub succeeded at least twice in a row and deployed the site.
 - [ ] Disabling the network for one source (simulated in tests) still produces a valid site.
-- [ ] Lighthouse accessibility score of 90 or higher on the deployed page.
 - [ ] README explains setup, local development, and deployment from scratch.
+
+Lighthouse and PageSpeed scores are not requirements (decision D24 in `docs/ARCHITECTURE.md`). The accessibility requirements in §6 still apply.
 
 ## 8. Future work
 See the "Backlog (v2)" section of `docs/TASKS.md`. Don't start backlog items without approval.

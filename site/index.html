@@ -18,6 +18,19 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="assets/styles.css">
   <script type="module" src="assets/app.js"></script>
+  <!-- Fetch every module app.js imports at once, not one level of imports at a time, so the
+       data requests start sooner. tests/test_site.py keeps this list in step with the imports. -->
+  <link rel="modulepreload" href="assets/charts.js">
+  <link rel="modulepreload" href="assets/dashboard.js">
+  <link rel="modulepreload" href="assets/dom.js">
+  <link rel="modulepreload" href="assets/filters.js">
+  <link rel="modulepreload" href="assets/format.js">
+  <link rel="modulepreload" href="assets/health.js">
+  <link rel="modulepreload" href="assets/insights.js">
+  <link rel="modulepreload" href="assets/paging.js">
+  <link rel="modulepreload" href="assets/render.js">
+  <link rel="modulepreload" href="assets/scales.js">
+  <link rel="modulepreload" href="assets/watches.js">
 </head>
 <body>
   <a class="skip-link" href="#content">Skip to content</a>
@@ -45,25 +58,27 @@
   </noscript>
 
   <main id="content" class="container">
-    <section id="draws" class="section" aria-labelledby="draws-heading">
+    <section id="draws" class="section section-draws" aria-labelledby="draws-heading">
       <div class="section-header">
         <h2 id="draws-heading">Express Entry draws</h2>
         <a class="see-all" href="https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds.html">See all<span class="visually-hidden"> rounds of invitations on canada.ca</span></a>
       </div>
-      <p id="draws-state" class="state" role="status">Loading draws…</p>
+      <p id="draws-state" class="state state-loading" role="status">Loading draws…</p>
       <div id="draws-table-wrap" class="card table-scroll" role="region" aria-labelledby="draws-caption" tabindex="0" hidden>
-        <table>
+        <!-- The roles and the name repeat what the elements give, because some browsers stop
+             reporting a table to screen readers once it is restyled, as the phone layout does. -->
+        <table class="draws-table" role="table" aria-labelledby="draws-caption">
           <caption id="draws-caption">The most recent rounds of invitations</caption>
-          <thead>
-            <tr>
-              <th scope="col">Round</th>
-              <th scope="col">Date</th>
-              <th scope="col">Category</th>
-              <th scope="col" class="numeric">Invitations</th>
-              <th scope="col" class="numeric">CRS cut-off</th>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">Round</th>
+              <th scope="col" role="columnheader">Date</th>
+              <th scope="col" role="columnheader">Category</th>
+              <th scope="col" role="columnheader" class="numeric">Invitations</th>
+              <th scope="col" role="columnheader" class="numeric">CRS cut-off</th>
             </tr>
           </thead>
-          <tbody id="draws-rows"></tbody>
+          <tbody id="draws-rows" role="rowgroup"></tbody>
         </table>
       </div>
       <div class="list-footer">
@@ -75,7 +90,7 @@
     <section id="insights" class="section" aria-labelledby="insights-heading">
       <h2 id="insights-heading">Express Entry insights</h2>
       <p class="section-intro">Trends across every round of invitations since 2015, worked out from the same data as the table above.</p>
-      <p id="insights-state" class="state" role="status">Loading insights…</p>
+      <p id="insights-state" class="state state-loading" role="status">Loading insights…</p>
       <div id="insights-content" hidden>
         <ul id="stat-tiles" class="stat-tiles" aria-label="Express Entry at a glance"></ul>
 
@@ -135,7 +150,7 @@
     <section id="changes" class="section" aria-labelledby="changes-heading">
       <h2 id="changes-heading">Watched official pages</h2>
       <p class="section-intro">Key official pages we check for changes every day. A page that changed in the last 14 days is marked “Changed recently” and listed first.</p>
-      <p id="changes-state" class="state" role="status">Loading watched pages…</p>
+      <p id="changes-state" class="state state-loading" role="status">Loading watched pages…</p>
       <ul id="changes-list" class="card-list" hidden></ul>
     </section>
 
@@ -160,7 +175,7 @@
         </div>
       </form>
       <p id="news-count" class="result-count" role="status" hidden></p>
-      <p id="news-state" class="state" role="status">Loading news…</p>
+      <p id="news-state" class="state state-loading" role="status">Loading news…</p>
       <ol id="news-list" class="card-list news-grid" hidden></ol>
       <div class="list-footer">
         <button type="button" id="news-more" class="more-button" hidden>View more<span class="visually-hidden"> news</span></button>

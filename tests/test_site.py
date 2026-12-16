@@ -26,6 +26,10 @@ PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 # Where a PNG stores its width and height: right after the signature and the IHDR header.
 PNG_SIZE_BYTES = slice(16, 24)
 DASHBOARD_JS = SITE_DIR / "assets" / "dashboard.js"
+RENDER_JS = SITE_DIR / "assets" / "render.js"
+ENTRY_MODULE = "app.js"
+# A static import of a sibling module, such as `from "./render.js"`.
+SIBLING_IMPORT = re.compile(r'from\s+"\./([\w-]+\.js)"')
 DRAW_COLUMNS = ["Round", "Date", "Category", "Invitations", "CRS cut-off"]
 JURISDICTION_VALUES = ["all", "federal", "ontario"]
 FORM_CONTROLS = ("input", "select", "textarea", "button")
@@ -93,6 +97,26 @@ def _root_tokens(css: str) -> dict[str, str]:
     root = re.search(r":root\s*\{(?P<body>[^}]*)\}", css)
     assert root is not None, "styles.css has no :root rule"
     return dict(re.findall(r"--([\w-]+)\s*:\s*([^;]+?)\s*;", root["body"]))
+
+
+def _css_rule(css: str, selector: str) -> str:
+    """Return the declarations of the first rule whose whole selector is `selector`."""
+    rule = re.search(rf"(?m)^\s*{re.escape(selector)}\s*\{{(?P<body>[^}}]*)\}}", css)
+    assert rule is not None, f"styles.css has no rule for {selector!r}"
+    return rule["body"]
+
+
+def _imported_modules(entry: str) -> set[str]:
+    """Return every module that `entry` imports, directly or through other modules."""
+    found: set[str] = set()
+    todo = [entry]
+    while todo:
+        source = (SITE_DIR / "assets" / todo.pop()).read_text(encoding="utf-8")
+        for name in SIBLING_IMPORT.findall(source):
+            if name not in found and name != entry:
+                found.add(name)
+                todo.append(name)
+    return found
 
 
 def _luminance(hex_colour: str) -> float:
@@ -182,7 +206,30 @@ def test_each_section_starts_in_its_loading_state(page: BeautifulSoup, section_i
     assert state.find_parent("section") is section
     assert state.get("role") == "status"
     assert state.get_text(strip=True).startswith("Loading")
+    assert "state-loading" in state.get_attribute_list("class")
     assert not state.has_attr("hidden")
+
+
+def test_draws_loading_message_holds_the_table_space(page: BeautifulSoup, css: str) -> None:
+    """While the draws load, their message keeps the table's space, so nothing below jumps."""
+    assert "section-draws" in _one(page, "section#draws").get_attribute_list("class")
+    assert "min-height: var(--draws-reserve)" in _css_rule(css, ".section-draws .state-loading")
+    render_js = RENDER_JS.read_text(encoding="utf-8")
+    assert 'const LOADING_CLASS = "state-loading";' in render_js
+    assert "state.classList.remove(LOADING_CLASS)" in render_js, "messages must give the space back"
+
+
+def test_draws_table_keeps_its_roles(page: BeautifulSoup) -> None:
+    """The draws table states its roles and name, which its phone layout could otherwise hide."""
+    table = _one(page, "#draws table")
+    assert table.get("role") == "table"
+    assert table.get("aria-labelledby") == "draws-caption"
+    assert [group.get("role") for group in table.select("thead, tbody")] == ["rowgroup"] * 2
+    assert _one(page, "#draws thead tr").get("role") == "row"
+    assert {th.get("role") for th in table.select("thead th")} == {"columnheader"}
+    render_js = RENDER_JS.read_text(encoding="utf-8")
+    for role in ("row", "rowheader", "cell"):
+        assert f'setAttribute("role", "{role}")' in render_js
 
 
 def test_health_banner_starts_hidden(page: BeautifulSoup) -> None:
@@ -369,6 +416,22 @@ def test_page_loads_only_its_own_files(page: BeautifulSoup) -> None:
         assert not urlparse(href).scheme
         assert not href.startswith("/"), "absolute paths break under the GitHub Pages subfolder"
         assert (SITE_DIR / href).is_file()
+
+
+def test_every_imported_module_is_preloaded(page: BeautifulSoup) -> None:
+    """index.html preloads exactly the modules app.js imports, so they download at once."""
+    entry = _one(page, "script[type=module]")
+    assert entry.get("src") == f"assets/{ENTRY_MODULE}"
+    preloaded = [str(link["href"]) for link in page.select("link[rel=modulepreload]")]
+    assert len(preloaded) == len(set(preloaded))
+    assert {href.removeprefix("assets/") for href in preloaded} == _imported_modules(ENTRY_MODULE)
+
+
+def test_footer_links_are_tall_enough_to_tap(css: str) -> None:
+    """The stacked source links get padding, so they are at least 24 px apart (WCAG 2.5.8)."""
+    rule = _css_rule(css, ".source-list a")
+    assert "display: inline-block" in rule, "padding only adds height to an inline-block link"
+    assert "padding: var(--space-1) 0" in rule
 
 
 def test_icons_are_local_files_of_their_stated_size(page: BeautifulSoup) -> None:

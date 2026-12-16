@@ -23,6 +23,8 @@ paths:
 - Format dates and numbers with `Intl`, through `assets/format.js`.
 - Keep logic that doesn't need the page in pure functions, and test it in `tests/js/` with `node:test` (no npm packages). A module the tests import must not touch the DOM when it loads.
 - Use relative paths for assets and data, because GitHub Pages serves the site from a subfolder.
+- Don't let the page jump while it loads: content near the top that arrives later holds its space while loading, as the draws do (docs/ARCHITECTURE.md, D23).
+- When you add or remove a module, update the `modulepreload` links in `index.html`. A test checks them.
 
 ## Charts
 - Draw charts as SVG with the helpers in `assets/dom.js`. No chart library.

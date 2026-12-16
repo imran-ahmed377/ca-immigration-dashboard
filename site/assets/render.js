@@ -80,6 +80,9 @@ const ICON_LETTERS = 2;
 /** The text marker for a page that changed recently. The words carry the meaning. */
 const RECENT_LABEL = "Changed recently";
 
+/** Marks a section's loading message. The draws one holds the table's space until then. */
+const LOADING_CLASS = "state-loading";
+
 /** A data file that doesn't have the shape the page expects. */
 export class DataError extends Error {
   /**
@@ -313,34 +316,56 @@ export function showError(section) {
 
 /**
  * Build one table row for a draw. The round number labels the row for screen readers.
+ * On phones the row is laid out as a small card, where short labels such as "Round" stand
+ * in for the hidden column headings.
  * @param {object} draw A draw that passed isDraw.
  * @returns {HTMLTableRowElement}
  */
 function drawRow(draw) {
-  const round = element("th", undefined, draw.round);
+  const round = element("th", "draw-round");
   round.scope = "row";
+  round.setAttribute("role", "rowheader");
+  round.append(phoneLabel("Round "), draw.round);
   const date = timeElement(draw.date, formatCalendarDate(parseCalendarDate(draw.date)));
+  const invited = draw.invitations === 1 ? " invitation" : " invitations";
+  const score = element("span", "score", formatNumber(draw.crs_cutoff));
   const row = element("tr");
+  // The roles repeat what the elements already mean, because some browsers stop reporting
+  // a table to screen readers once its rows are restyled, as they are on phones.
+  row.setAttribute("role", "row");
   row.append(
     round,
-    cell(date, "nowrap"),
-    cell(draw.category),
-    cell(formatNumber(draw.invitations), "numeric"),
-    cell(element("span", "score", formatNumber(draw.crs_cutoff)), "numeric"),
+    cell([phoneLabel("· "), date], "nowrap draw-date"),
+    cell([draw.category], "draw-category"),
+    cell([formatNumber(draw.invitations), phoneLabel(invited)], "numeric draw-invitations"),
+    cell([phoneLabel("CRS"), score], "numeric draw-score"),
   );
   return row;
 }
 
 /**
- * Build one table cell.
- * @param {string | Node} content Text, added as a text node, or an element.
- * @param {string} [className]
+ * Build one cell of a draw's row.
+ * @param {(string | Node)[]} content Text, added as text nodes, and elements.
+ * @param {string} className
  * @returns {HTMLTableCellElement}
  */
 function cell(content, className) {
   const td = element("td", className);
-  td.append(content);
+  td.setAttribute("role", "cell");
+  td.append(...content);
   return td;
+}
+
+/**
+ * Build a label that only the phone layout of the draws shows, where the column headings
+ * are hidden. Screen readers skip it, because they announce the headings instead.
+ * @param {string} text
+ * @returns {HTMLSpanElement}
+ */
+function phoneLabel(text) {
+  const label = element("span", "cell-label", text);
+  label.setAttribute("aria-hidden", "true");
+  return label;
 }
 
 /**
@@ -498,6 +523,8 @@ function showMessage(section, message, isError) {
   const state = byId(SECTIONS[section].state);
   state.textContent = message;
   state.classList.toggle("state-error", isError);
+  // A short message needs no space held for data that isn't coming.
+  state.classList.remove(LOADING_CLASS);
   state.hidden = false;
   byId(SECTIONS[section].content).hidden = true;
 }

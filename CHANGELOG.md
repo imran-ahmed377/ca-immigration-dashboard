@@ -41,6 +41,9 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - The pipeline runs once a day instead of every 4 hours.
 - The draws table shows the 10 most recent rounds, with a count and a "View more" button that adds 10 more at a time.
 - The news list shows the 10 newest matching items, with a "View more" button for the rest. Its count now says how many show out of those that match.
+- On phones each Express Entry draw shows as a small card row, so the CRS cut-off is visible without scrolling sideways.
+- The page no longer jumps while it loads: the draws keep their space until the table arrives, and all scripts download at once so the data starts loading sooner.
+- The footer's data source links are taller, so they are easier to tap and pass the 24 px touch-target check.
 - New look in the style of a phone app store, clearly distinct from government websites: rounded cards, large titles, a segmented control and chips for the news filters, and icon tiles for watched pages.
 - The header's icon tile is red, to match the new favicon.
 - Renamed the site to Canada Immigration Dashboard: the page title and headline, the update workflow (now "Update immigration dashboard"), and the User-Agent sent to official sites.

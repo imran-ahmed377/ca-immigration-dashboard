@@ -88,6 +88,7 @@
   --focus-width: 3px;
   --content-width: 64rem;
   --table-min-width: 36rem;
+  --draws-reserve: 68rem;
   --scroll-cover: 2.5rem;
   --scroll-shadow: 0.875rem;
   --snippet-lines: 4;
@@ -275,6 +276,21 @@ a {
   color: var(--color-muted);
 }
 
+/*
+  While the draws load, their message sits in an empty card about the height of the 10 rows
+  and the count below them, so the sections underneath don't jump down when the rows arrive
+  (layout shift). --draws-reserve is measured from the real table at each layout
+  (ARCHITECTURE D23).
+*/
+.section-draws .state-loading {
+  min-height: var(--draws-reserve);
+  margin: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
 /* app.js adds .state-error when a JSON file fails to load. */
 .state-error {
   color: var(--color-error-text);
@@ -358,8 +374,9 @@ a {
 }
 
 /*
-  Draws table: a card that scrolls sideways on narrow screens while keeping a readable
-  width (WCAG 1.4.10 allows this for data tables). A soft shadow shows on any side with
+  Draws table: a card that scrolls sideways if it is ever wider than the screen while
+  keeping a readable width (WCAG 1.4.10 allows this for data tables). Phones get a stacked
+  layout instead (below), so this is only a fallback. A soft shadow shows on any side with
   more to see. The shadows sit in the box's background, and two covers that move with
   the content hide each shadow once that end is reached.
 */
@@ -438,6 +455,11 @@ tbody th {
 /* Keeps short values such as dates on one line, so rows don't grow taller on phones. */
 .nowrap {
   white-space: nowrap;
+}
+
+/* Labels inside draws cells that only the phone layout shows, where the headings are hidden. */
+.cell-label {
+  display: none;
 }
 
 /* The CRS cut-off, in a pill like an app-store "Get" button. */
@@ -996,12 +1018,126 @@ tbody th {
   padding-left: var(--space-5);
 }
 
+/* Taller than the text, so the stacked links are at least 24 px apart (WCAG 2.5.8). */
+.source-list a {
+  display: inline-block;
+  padding: var(--space-1) 0;
+}
+
 .credits {
   color: var(--color-muted);
 }
 
+/*
+  Phones and small tablets: each draw becomes a small card row, so all five values fit
+  without scrolling sideways. Round and date go on top in small capitals, the category
+  below them, then the invitations, with the CRS cut-off pill on the right. The column
+  headings stay for screen readers only. These rules apply below the wide layout's
+  breakpoint, so the desktop table needs nothing undone.
+*/
+@media (max-width: 47.99rem) {
+  .last-updated time {
+    display: block;
+  }
+
+  .draws-table,
+  .draws-table tbody {
+    display: block;
+    min-width: 0;
+  }
+
+  .draws-table caption {
+    display: block;
+  }
+
+  .draws-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .draws-table tbody tr {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      "round date score"
+      "category category score"
+      "invitations invitations score";
+    column-gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .draws-table tbody tr + tr {
+    border-top: 1px solid var(--color-separator);
+  }
+
+  .draws-table th,
+  .draws-table td,
+  .draws-table tbody tr + tr > * {
+    padding: 0;
+    border-top: 0;
+    text-align: left;
+  }
+
+  .draws-table .draw-round,
+  .draws-table .draw-date {
+    color: var(--color-muted);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+  }
+
+  .draws-table .draw-round {
+    grid-area: round;
+  }
+
+  .draws-table .draw-date {
+    grid-area: date;
+  }
+
+  .draws-table .draw-category {
+    grid-area: category;
+    margin-top: var(--space-1);
+    font-weight: 600;
+  }
+
+  .draws-table .draw-invitations {
+    grid-area: invitations;
+    color: var(--color-muted);
+    font-size: var(--text-small);
+  }
+
+  .draws-table .draw-score {
+    grid-area: score;
+    align-self: center;
+    margin-left: var(--space-2);
+    text-align: center;
+  }
+
+  .draws-table .cell-label {
+    display: inline;
+  }
+
+  .draws-table .draw-score .cell-label {
+    display: block;
+    margin-bottom: var(--space-1);
+    color: var(--color-muted);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    letter-spacing: var(--tracking-eyebrow);
+  }
+}
+
 /* Wider screens: a bigger header, filters side by side, and news in two columns. */
 @media (min-width: 48rem) {
+  :root {
+    --draws-reserve: 42.5rem;
+  }
+
   .container {
     padding: 0 var(--space-5);
   }

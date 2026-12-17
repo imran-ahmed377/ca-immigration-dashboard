@@ -74,10 +74,12 @@ python -m tracker  ──►  tracker.pipeline.run()
 - `assets/watches.js`: the order of the watched pages list, and which changes count as recent (pure functions)
 - `assets/health.js`: which sources in `meta.json` are out of date, and the banner's warning text (pure functions)
 - `assets/paging.js`: page sizes for the draws and news lists, the next count after "View more", and the count's text (pure functions)
-- `assets/insights.js`: the figures for the insights section, worked out from the draws: program groups, yearly totals, this year against last, cut-off series (pure functions)
+- `assets/insights.js`: the figures for the Express Entry insights, worked out from the draws: program groups, yearly totals, this year against last, cut-off series (pure functions)
+- `assets/periods.js`: the periods both insights sections compare: this year so far against the same dates last year, the last 12 months, days since the last draw, and the average gap between draw days (pure functions)
 - `assets/scales.js`: chart scales, round axis ticks, and date ticks that fit the width (pure functions)
-- `assets/charts.js`: the two SVG charts, with their tooltips, keyboard support and resizing
-- `assets/dashboard.js`: fills the insights section, using insights.js and charts.js
+- `assets/charts.js`: the SVG column and line charts, with their tooltips, keyboard support and resizing
+- `assets/insight-parts.js`: the pieces both insights sections are built from: headline figures, legend entries, bar rows and the tables that are each chart's twin
+- `assets/dashboard.js`: fills the Express Entry insights section, using insights.js, periods.js and charts.js
 - `assets/dom.js`: helpers that create elements (including links from the data and `<time>` elements) and look them up, shared by the modules above
 - `assets/styles.css`: mobile-first, CSS custom properties for colours and spacing
 

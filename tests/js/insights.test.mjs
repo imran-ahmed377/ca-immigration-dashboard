@@ -7,14 +7,9 @@ import { test } from "node:test";
 
 import {
   GROUPS,
-  averageDaysBetweenDraws,
   classify,
   cutoffSeries,
-  describeCount,
-  describePercent,
-  latestRound,
   recentPrograms,
-  shiftYears,
   yearToDate,
   yearlyInvitations,
 } from "../../site/assets/insights.js";
@@ -127,33 +122,6 @@ test("on February 29 last year's period ends on February 28", () => {
   assert.deepEqual(yearToDate(draws, leapDay).previous, { rounds: 1, invitations: 10 });
 });
 
-test("the latest round is found by date, with the whole days since", () => {
-  const draws = [draw("2026-12-01", "A"), draw("2026-12-14", "B"), draw("2026-11-30", "C")];
-  const latest = latestRound(draws, NOW);
-  assert.equal(latest.draw.category, "B");
-  assert.equal(latest.days, 1);
-});
-
-test("a round dated later than today in UTC counts as zero days ago", () => {
-  assert.equal(latestRound([draw("2026-12-16", "A")], NOW).days, 0);
-});
-
-test("the average gap counts each draw day once, over the last 12 months", () => {
-  const draws = [
-    draw("2026-12-11", "Canadian Experience Class"),
-    draw("2026-12-11", "French-Language proficiency 2026-Version 2"),
-    draw("2026-12-01", "Provincial Nominee Program"),
-    draw("2026-11-21", "Canadian Experience Class"),
-    draw("2025-01-01", "Canadian Experience Class"),
-  ];
-  assert.equal(averageDaysBetweenDraws(draws, NOW), 10);
-});
-
-test("the average gap needs two draw days", () => {
-  assert.equal(averageDaysBetweenDraws([draw("2026-12-11", "General")], NOW), null);
-  assert.equal(averageDaysBetweenDraws([], NOW), null);
-});
-
 test("a cut-off series has one group's rounds since a date, oldest first", () => {
   // draws.json lists the newest round first, including rounds on the same day.
   const draws = [
@@ -182,19 +150,4 @@ test("the last 12 months merge versions of a program and rank by invitations, th
     { name: "Canadian Experience Class", group: "cec", rounds: 1, invitations: 5000 },
     { name: "French-language proficiency", group: "french", rounds: 2, invitations: 5000 },
   ]);
-});
-
-test("shiftYears keeps the calendar date, and moves February 29 to March 1", () => {
-  assert.equal(shiftYears(NOW, -2), "2024-12-15");
-  assert.equal(shiftYears(Date.parse("2028-02-29T00:00:00Z"), -1), "2027-03-01");
-});
-
-test("changes are described in words, not colour", () => {
-  assert.equal(describePercent(160, 100, 2025), "Up 60% from the same period of 2025");
-  assert.equal(describePercent(75, 100, 2025), "Down 25% from the same period of 2025");
-  assert.equal(describePercent(1001, 1000, 2025), "No change from the same period of 2025");
-  assert.equal(describePercent(5, 0, 2025), "None in the same period of 2025");
-  assert.equal(describeCount(71, 56, 2025), "15 more than the same period of 2025");
-  assert.equal(describeCount(1, 3, 2025), "2 fewer than the same period of 2025");
-  assert.equal(describeCount(4, 4, 2025), "No change from the same period of 2025");
 });

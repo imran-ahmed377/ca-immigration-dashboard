@@ -3,32 +3,31 @@
  * figures, the CRS cut-off trend with its program and period controls, invitations per
  * year, and the last 12 months by program.
  *
- * insights.js works out the figures and charts.js draws the charts. Every chart has a
- * visible one-sentence summary and a "Show as table" twin with every value, so neither
- * colour nor the tooltip is ever the only way to read the data.
+ * insights.js and periods.js work out the figures, charts.js draws the charts, and
+ * insight-parts.js builds the tiles, bars and tables. Every chart has a visible
+ * one-sentence summary and a "Show as table" twin with every value, so neither colour nor
+ * the tooltip is ever the only way to read the data.
  */
 
 import { drawColumnChart, drawLineChart, showChartMessage } from "./charts.js";
 import { byId, element } from "./dom.js";
-import {
-  formatCalendarDate,
-  formatDecimal,
-  formatNumber,
-  parseCalendarDate,
-} from "./format.js";
+import { formatDecimal, formatNumber } from "./format.js";
+import { barRow, dataTable, dateText, legendItem, tile } from "./insight-parts.js";
 import {
   GROUPS,
-  averageDaysBetweenDraws,
   classify,
   cutoffSeries,
-  describeCount,
-  describePercent,
-  latestRound,
   recentPrograms,
-  shiftYears,
   yearToDate,
   yearlyInvitations,
 } from "./insights.js";
+import {
+  averageDaysBetweenDraws,
+  describeCount,
+  describePercent,
+  latestDraw,
+  shiftYears,
+} from "./periods.js";
 
 /** Ids of the elements this module fills. Each must exist in index.html. */
 const IDS = Object.freeze({
@@ -50,15 +49,11 @@ const PERIODS = Object.freeze({ "2y": 2, all: null });
 /** What the trend chart plots. */
 const VALUE_NAME = "CRS cut-off";
 
-/** Text that is a formatted whole number, such as "3,000", in a table cell. */
-const NUMBER_TEXT = /^\d[\d,]*$/;
-
 /** The draw fields shown in the trend's table, with their headings. */
 const TREND_COLUMNS = ["Date", "Round", "Program", "Invitations", "CRS cut-off"];
 
 /**
  * @typedef {import("./insights.js").Draw} Draw
- * @typedef {import("./insights.js").Group} Group
  * @typedef {import("./insights.js").ProgramTotal} ProgramTotal
  */
 
@@ -95,8 +90,8 @@ export function showInsights(draws, now) {
  */
 function renderTiles(draws, now) {
   const { year, current, previous } = yearToDate(draws, now);
-  const latest = latestRound(draws, now);
-  const latestDate = formatCalendarDate(parseCalendarDate(latest.draw.date));
+  const latest = latestDraw(draws, now);
+  const latestDate = dateText(latest.draw.date);
   const tiles = [
     tile(`Invitations in ${year}`, formatNumber(current.invitations),
       describePercent(current.invitations, previous.invitations, year - 1)),
@@ -110,23 +105,6 @@ function renderTiles(draws, now) {
     tiles.push(tile("Average days between draws", formatDecimal(gap), "Over the last 12 months"));
   }
   byId(IDS.tiles).replaceChildren(...tiles);
-}
-
-/**
- * Build one headline figure: a label, a large value, and a line of detail.
- * @param {string} label
- * @param {string} value
- * @param {string} detail
- * @returns {HTMLLIElement}
- */
-function tile(label, value, detail) {
-  const item = element("li", "card");
-  item.append(
-    element("p", "stat-label", label),
-    element("p", "stat-value", value),
-    element("p", "stat-detail", detail),
-  );
-  return item;
 }
 
 /**
@@ -277,19 +255,6 @@ function renderYearly(draws, now) {
 }
 
 /**
- * Build one legend entry: a colour swatch beside the group's name, in text colour.
- * @param {Group} group
- * @returns {HTMLLIElement}
- */
-function legendItem(group) {
-  const item = element("li");
-  const swatch = element("span", `legend-swatch group-${group.id}`);
-  swatch.setAttribute("aria-hidden", "true");
-  item.append(swatch, group.label);
-  return item;
-}
-
-/**
  * List the last 12 months by program, largest number of invitations first, each with a bar.
  * @param {Draw[]} draws
  * @param {number} now
@@ -303,76 +268,18 @@ function renderRecent(draws, now) {
     return;
   }
   const most = programs[0].invitations;
-  list.replaceChildren(...programs.map((program) => recentRow(program, most)));
+  list.replaceChildren(...programs.map((program) => barRow(recentBar(program), most)));
 }
 
 /**
- * Build one row of the 12-month list: the program and its rounds, its invitations, and a bar.
+ * Describe one program's row in the 12-month list.
  * @param {ProgramTotal} program
- * @param {number} most The largest number of invitations in the list, which fills a bar.
- * @returns {HTMLLIElement}
+ * @returns {import("./insight-parts.js").Bar}
  */
-function recentRow(program, most) {
+function recentBar(program) {
   const rounds = program.rounds === 1 ? "1 round" : `${formatNumber(program.rounds)} rounds`;
-  const name = element("span", "bar-name", program.name);
-  name.append(element("span", "bar-note", ` · ${rounds}`));
-  const value = element("span", "bar-value", formatNumber(program.invitations));
-  value.append(element("span", "visually-hidden", " invitations"));
-  const fill = element("span", `bar-fill group-${program.group}`);
-  // CSSOM sizing: the CSP blocks style attributes in markup, but not this.
-  fill.style.width = `${most === 0 ? 0 : (program.invitations / most) * 100}%`;
-  const track = element("span", "bar-track");
-  track.setAttribute("aria-hidden", "true");
-  track.append(fill);
-  const row = element("li", "bar-row");
-  row.append(name, value, track);
-  return row;
-}
-
-/**
- * Build a data table, the accessible twin of a chart.
- * @param {string} caption
- * @param {string[]} headings The first column's cells become row headers.
- * @param {string[][]} rows Text for each cell, in heading order.
- * @returns {HTMLTableElement}
- */
-function dataTable(caption, headings, rows) {
-  // A column of numbers is right-aligned, heading included, so its digits line up.
-  const numeric = headings.map(
-    (_, i) => i > 0 && rows.every((row) => NUMBER_TEXT.test(row[i])),
-  );
-  const headRow = element("tr");
-  headings.forEach((heading, i) => {
-    const th = element("th", numeric[i] ? "numeric" : undefined, heading);
-    th.setAttribute("scope", "col");
-    headRow.append(th);
-  });
-  const head = element("thead");
-  head.append(headRow);
-  const body = element("tbody");
-  body.append(...rows.map((cells) => tableRow(cells, numeric)));
-  const table = element("table");
-  table.append(element("caption", undefined, caption), head, body);
-  return table;
-}
-
-/**
- * Build one table row. The first cell labels the row.
- * @param {string[]} cells
- * @param {boolean[]} numeric Which columns hold numbers.
- * @returns {HTMLTableRowElement}
- */
-function tableRow(cells, numeric) {
-  const row = element("tr");
-  cells.forEach((text, i) => {
-    const className = numeric[i] ? "numeric" : undefined;
-    const cell = element(i === 0 ? "th" : "td", className, text);
-    if (i === 0) {
-      cell.setAttribute("scope", "row");
-    }
-    row.append(cell);
-  });
-  return row;
+  const { name, invitations, group } = program;
+  return { name, note: rounds, invitations, group };
 }
 
 /**
@@ -382,13 +289,4 @@ function tableRow(cells, numeric) {
  */
 function groupLabel(group) {
   return GROUPS.find((g) => g.id === group)?.label ?? group;
-}
-
-/**
- * Format a "YYYY-MM-DD" date for reading, such as "Dec 15, 2024".
- * @param {string} date
- * @returns {string}
- */
-function dateText(date) {
-  return formatCalendarDate(parseCalendarDate(date));
 }

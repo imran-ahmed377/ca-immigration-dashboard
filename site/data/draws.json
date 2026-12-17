@@ -1,6 +1,13 @@
 {
   "draws": [
     {
+      "category": "Researchers with Canadian Work Experience, 2026-Version 2",
+      "crs_cutoff": 518,
+      "date": "2026-12-17",
+      "invitations": 500,
+      "round": "461"
+    },
+    {
       "category": "French-Language proficiency 2026-Version 2",
       "crs_cutoff": 424,
       "date": "2026-12-16",
@@ -3228,6 +3235,6 @@
       "round": "1"
     }
   ],
-  "generated_at": "2026-12-16T17:26:44Z",
+  "generated_at": "2026-12-17T16:42:08Z",
   "source_url": "https://www.canada.ca/content/dam/ircc/documents/json/ee_rounds_123_en.json"
 }

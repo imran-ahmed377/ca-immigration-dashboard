@@ -1,4 +1,4 @@
-"""Static checks on the website's pages and stylesheet (SPEC §4.3 W1–W8 and §6).
+"""Static checks on the website's pages and stylesheet (SPEC §4.3 W1–W9 and §6).
 
 These tests read `site/index.html`, `site/oinp.html` and `site/assets/styles.css` as files.
 They check the structure, labels, security headers and colour contrast that can be verified
@@ -29,6 +29,7 @@ SECTIONS = [
     ("index.html", "changes"),
     ("index.html", "news"),
     ("oinp.html", "oinp-draws"),
+    ("oinp.html", "oinp-insights"),
 ]
 INSIGHTS_JS = SITE_DIR / "assets" / "insights.js"
 FAVICON_SVG = SITE_DIR / "assets" / "favicon.svg"
@@ -39,6 +40,9 @@ DASHBOARD_JS = SITE_DIR / "assets" / "dashboard.js"
 RENDER_JS = SITE_DIR / "assets" / "render.js"
 STATUS_JS = SITE_DIR / "assets" / "status.js"
 OINP_RENDER_JS = SITE_DIR / "assets" / "oinp-render.js"
+OINP_DATA_JS = SITE_DIR / "assets" / "oinp-data.js"
+OINP_INSIGHTS_JS = SITE_DIR / "assets" / "oinp-insights.js"
+OINP_DASHBOARD_JS = SITE_DIR / "assets" / "oinp-dashboard.js"
 # A static import of a sibling module, such as `from "./render.js"`.
 SIBLING_IMPORT = re.compile(r'from\s+"\./([\w-]+\.js)"')
 DRAW_COLUMNS = ["Round", "Date", "Category", "Invitations", "CRS cut-off"]
@@ -395,22 +399,61 @@ def test_oinp_section_links_to_ontarios_updates(oinp: BeautifulSoup) -> None:
     assert 'sourceLink: "oinp-source-link"' in OINP_RENDER_JS.read_text(encoding="utf-8")
 
 
+def _series_ids(script: Path, name: str) -> list[str]:
+    """Return the ids in a script's list of chart series, such as GROUPS, in colour order."""
+    source = script.read_text(encoding="utf-8")
+    series = re.search(rf"{name} = Object\.freeze\(\[(?P<body>.*?)\n?\]\);", source, re.DOTALL)
+    assert series is not None
+    return re.findall(r'id: "(\w+)"', series["body"])
+
+
 def _group_ids() -> list[str]:
     """Return the program group ids in insights.js, in their colour order."""
-    source = INSIGHTS_JS.read_text(encoding="utf-8")
-    groups = re.search(r"GROUPS = Object\.freeze\(\[(?P<body>.*?)\]\);", source, re.DOTALL)
-    assert groups is not None
-    return re.findall(r'\{ id: "(\w+)"', groups["body"])
+    return _series_ids(INSIGHTS_JS, "GROUPS")
 
 
-def test_every_program_group_has_a_colour(css: str) -> None:
-    """Each group in insights.js has a colour rule, taken in order from the series tokens."""
-    groups = _group_ids()
-    assert len(groups) == len(set(groups)) > 1
-    for slot, group in enumerate(groups, start=1):
+@pytest.mark.parametrize(
+    ("script", "name"), [(INSIGHTS_JS, "GROUPS"), (OINP_INSIGHTS_JS, "DRAW_TYPES")]
+)
+def test_every_chart_series_has_a_colour(css: str, script: Path, name: str) -> None:
+    """Each program group and OINP draw type has a colour rule, in order from the series tokens."""
+    series = _series_ids(script, name)
+    assert len(series) == len(set(series)) > 1
+    for slot, group in enumerate(series, start=1):
         rule = re.search(rf"\.group-{group}\s*\{{\s*color:\s*var\(--([\w-]+)\);", css)
         assert rule is not None, f"no .group-{group} rule"
         assert rule[1] == f"color-series-{slot}", f"{group} should use series colour {slot}"
+
+
+def test_every_chart_has_a_summary_and_a_table_view(any_page: BeautifulSoup) -> None:
+    """Each chart has a one-sentence summary and a focusable "Show as table" view (W7, W9)."""
+    charts = any_page.select("figure.chart")
+    assert charts
+    for chart in charts:
+        _one(chart, ".chart-plot")
+        assert _one(chart, "figcaption").get("class") == ["chart-summary"]
+        assert _one(chart, "details.table-view summary").get_text(strip=True) == "Show as table"
+        table = _one(chart, "details.table-view .table-scroll")
+        assert table.get("role") == "region"
+        assert table.get("tabindex") == "0"
+        assert table.has_attr("aria-label")
+
+
+def test_oinp_stream_choices_match_the_dashboard(oinp: BeautifulSoup) -> None:
+    """The trend offers every stream oinp-data.js names, in order, with the default chosen (W9)."""
+    radios = oinp.select("#oinp-trend-controls input[type=radio][name=stream]")
+    streams = re.search(
+        r"STREAMS = Object\.freeze\(\{(?P<body>.*?)\}\);",
+        OINP_DATA_JS.read_text(encoding="utf-8"),
+        re.DOTALL,
+    )
+    assert streams is not None
+    assert [str(radio["value"]) for radio in radios] == re.findall(r'"([\w-]+)":', streams["body"])
+    default = re.search(
+        r'DEFAULT_STREAM = "([\w-]+)";', OINP_DASHBOARD_JS.read_text(encoding="utf-8")
+    )
+    assert default is not None
+    assert [str(radio["value"]) for radio in radios if radio.has_attr("checked")] == [default[1]]
 
 
 def test_trend_controls_match_the_dashboard(page: BeautifulSoup) -> None:

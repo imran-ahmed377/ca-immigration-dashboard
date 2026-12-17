@@ -8,6 +8,8 @@ and updates itself every day:
   program, and invitations per year and by program, worked out from every round since 2015.
 - **OINP draws:** a second page with every Ontario Immigrant Nominee Program draw since
   2025, with its invitations and the lowest score in each stream.
+- **OINP insights:** this year against last, the lowest score of each stream over time,
+  and invitations per month and over the last 12 months by draw type.
 - **Watched official pages:** key IRCC and Ontario (OINP) pages, marked when they change.
 - **News:** IRCC and Government of Canada immigration news, filterable by
   jurisdiction, topic, and keyword.

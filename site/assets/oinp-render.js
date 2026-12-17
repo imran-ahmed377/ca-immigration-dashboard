@@ -1,7 +1,7 @@
 /**
- * Fills the OINP page (oinp.html) from oinp_draws.json (SPEC W8): the draws table, 10 draws
- * at a time, and the section's link to Ontario's updates page. The header and banner are
- * filled by status.js.
+ * Fills the OINP page (oinp.html) from oinp_draws.json: the draws table, 10 draws at a time,
+ * and the section's link to Ontario's updates page (SPEC W8), then the insights (W9), which
+ * oinp-dashboard.js draws. The header and banner are filled by status.js.
  *
  * Everything in site/data/ comes from outside sources, so text is only set with
  * textContent, a URL becomes a link only if it is a web address, and a draw with a missing
@@ -11,6 +11,7 @@
 import { isWebUrl, keepValid, listField } from "./data.js";
 import { byId, element, linkOrText, timeElement } from "./dom.js";
 import { formatCalendarDate, formatNumber, parseCalendarDate } from "./format.js";
+import { showOinpInsights } from "./oinp-dashboard.js";
 import { cutoffLines, isOinpDraw, pageUrl } from "./oinp-data.js";
 import { DRAWS_PAGE, countText, nextCount } from "./paging.js";
 import { showContent, showMessage } from "./status.js";
@@ -23,13 +24,18 @@ const IDS = Object.freeze({
   sourceLink: "oinp-source-link",
 });
 
-/** The draws section's message element and the element that holds its table. */
-const SECTION = Object.freeze({ state: "oinp-draws-state", content: "oinp-table-wrap" });
+/** Each section's message element and the element that holds its content. */
+const SECTIONS = Object.freeze({
+  draws: { state: "oinp-draws-state", content: "oinp-table-wrap" },
+  insights: { state: "oinp-insights-state", content: "oinp-insights-content" },
+});
 
-/** What the section says when it has nothing to show or its file failed (SPEC W6). */
+/** What each section says when it has nothing to show or its file failed (SPEC W6). */
 const MESSAGES = Object.freeze({
   empty: "No OINP draws have been recorded yet.",
   error: "The OINP draws couldn't be loaded. Try again later, or see the updates on ontario.ca.",
+  insightsEmpty: "There are no OINP draws to chart yet.",
+  insightsError: "The OINP insights couldn't be loaded. Try again later.",
 });
 
 /** Shown where an announcement gives no number of invitations or no score. */
@@ -55,7 +61,7 @@ export function oinpDraws(data) {
 export function renderOinpDraws(data) {
   const draws = oinpDraws(data);
   if (draws.length === 0) {
-    showMessage(SECTION, MESSAGES.empty, false);
+    showMessage(SECTIONS.draws, MESSAGES.empty, false);
     return;
   }
   if (isWebUrl(draws[0].url)) {
@@ -67,12 +73,12 @@ export function renderOinpDraws(data) {
     // Once every draw shows, the button disappears, so focus moves to the table instead of
     // falling back to the top of the page.
     if (more.hidden) {
-      byId(SECTION.content).focus();
+      byId(SECTIONS.draws.content).focus();
     }
   });
   byId(IDS.rows).replaceChildren();
   showMoreDraws(draws);
-  showContent(SECTION);
+  showContent(SECTIONS.draws);
 }
 
 /**
@@ -80,7 +86,33 @@ export function renderOinpDraws(data) {
  * @returns {void}
  */
 export function showOinpDrawsError() {
-  showMessage(SECTION, MESSAGES.error, true);
+  showMessage(SECTIONS.draws, MESSAGES.error, true);
+}
+
+/**
+ * Fill the insights section from the draws: figures, trends and charts (SPEC W9).
+ * @param {unknown} data The parsed oinp_draws.json.
+ * @param {number} now The current time in milliseconds, as from Date.now().
+ * @returns {void}
+ * @throws {import("./data.js").DataError} If the file has no draws list.
+ */
+export function renderOinpInsights(data, now) {
+  const draws = oinpDraws(data);
+  if (draws.length === 0) {
+    showMessage(SECTIONS.insights, MESSAGES.insightsEmpty, false);
+    return;
+  }
+  // The charts measure their container, so it must be visible before they are drawn.
+  showContent(SECTIONS.insights);
+  showOinpInsights(/** @type {import("./oinp-insights.js").OinpDraw[]} */ (draws), now);
+}
+
+/**
+ * Put the insights section in its error state after its data failed (SPEC W6).
+ * @returns {void}
+ */
+export function showOinpInsightsError() {
+  showMessage(SECTIONS.insights, MESSAGES.insightsError, true);
 }
 
 /**

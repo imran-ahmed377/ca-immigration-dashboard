@@ -848,6 +848,13 @@ tbody th {
   overflow-wrap: normal;
 }
 
+/* Says which draws the figures above leave out, such as those with no published number. */
+.stat-note {
+  margin: var(--space-3) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+
 .insight {
   margin-top: var(--space-5);
 }
@@ -863,6 +870,20 @@ tbody th {
   display: grid;
   gap: var(--space-3);
   margin-bottom: var(--space-3);
+}
+
+/*
+  A segmented control with more choices than fit in one row, such as the OINP streams: the
+  segments wrap into a grid, and a long name wraps inside its segment.
+*/
+.segmented-wrap {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.segmented-wrap .segment {
+  padding: var(--space-1) var(--space-2);
+  text-align: center;
 }
 
 .chart {
@@ -948,6 +969,23 @@ tbody th {
 
 .group-french {
   color: var(--color-series-5);
+}
+
+/* The OINP draw types take the same series colours, in the same order (oinp-insights.js). */
+.group-employer {
+  color: var(--color-series-1);
+}
+
+.group-graduate {
+  color: var(--color-series-2);
+}
+
+.group-workforce {
+  color: var(--color-series-3);
+}
+
+.group-other {
+  color: var(--color-series-4);
 }
 
 .chart-message {
@@ -1328,6 +1366,15 @@ tbody th {
 
   .chart-controls {
     grid-template-columns: 2fr 1fr;
+  }
+
+  /* The OINP trend has one control, the stream, so it takes the whole width. */
+  .stream-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .segmented-wrap {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   th,

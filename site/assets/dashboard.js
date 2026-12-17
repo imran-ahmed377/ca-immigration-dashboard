@@ -12,7 +12,7 @@
 import { drawColumnChart, drawLineChart, showChartMessage } from "./charts.js";
 import { byId, element } from "./dom.js";
 import { formatDecimal, formatNumber } from "./format.js";
-import { barRow, dataTable, dateText, legendItem, tile } from "./insight-parts.js";
+import { barRow, countOf, dataTable, dateText, legendItem, tile } from "./insight-parts.js";
 import {
   GROUPS,
   classify,
@@ -277,9 +277,8 @@ function renderRecent(draws, now) {
  * @returns {import("./insight-parts.js").Bar}
  */
 function recentBar(program) {
-  const rounds = program.rounds === 1 ? "1 round" : `${formatNumber(program.rounds)} rounds`;
   const { name, invitations, group } = program;
-  return { name, note: rounds, invitations, group };
+  return { name, note: countOf(program.rounds, "round", "rounds"), invitations, group };
 }
 
 /**

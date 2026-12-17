@@ -1,6 +1,6 @@
 /**
- * Draws the dashboard's two SVG charts (SPEC W7): stacked columns of invitations per year,
- * and a line of CRS cut-offs over time. There is no chart library: shapes are built with
+ * Draws the insights' SVG charts (SPEC W7, W9): stacked columns of invitations per year or
+ * month, and a line of scores over time. There is no chart library: shapes are built with
  * the DOM, text is set with textContent, and colours come from CSS classes such as
  * "group-cec", so the CSP needs no inline styles.
  *
@@ -8,8 +8,8 @@
  * - fits its container's width, and redraws when that width changes;
  * - shows a tooltip for the column or round under the pointer, or for the one chosen with
  *   the arrow keys while the chart has keyboard focus;
- * - has an accessible name. Its values are also in a table beside it (dashboard.js), so
- *   the tooltip never holds the only copy of a value.
+ * - has an accessible name. Its values are also in a table beside it (dashboard.js,
+ *   oinp-dashboard.js), so the tooltip never holds the only copy of a value.
  */
 
 import { element, svgElement } from "./dom.js";
@@ -38,8 +38,12 @@ const SEGMENT_GAP = 2;
 /** The rounding at the top of each column, in pixels. */
 const CORNER_RADIUS = 4;
 
-/** Room one axis label needs, gap included, in pixels. */
+/** Room one axis label needs, gap included, in pixels: a year, or a month such as "Sep 2026". */
 const YEAR_LABEL_WIDTH = 40;
+export const MONTH_LABEL_WIDTH = 72;
+
+/** The part of a label's room that keeps it apart from the next label, in pixels. */
+const LABEL_GAP = 8;
 const DATE_LABEL_WIDTH = 76;
 
 /**
@@ -83,6 +87,12 @@ const observers = new WeakMap();
  */
 
 /**
+ * @typedef {object} Frame A chart's whole width and the plot inside it.
+ * @property {number} width In pixels.
+ * @property {Plot} plot
+ */
+
+/**
  * @typedef {object} TooltipRow
  * @property {string} group The group id, which colours the row's key.
  * @property {string} value Shown first and bold: the reader came for the number.
@@ -112,16 +122,18 @@ const observers = new WeakMap();
  * @property {string} title The tooltip's title, such as "2026, so far".
  * @property {{group: string, name: string, value: number}[]} parts Bottom to top.
  * @property {number} total
+ * @property {string} [note] The tooltip's last line; by default, the total.
  */
 
 /**
  * @typedef {object} ColumnChartSpec
  * @property {string} label The chart's accessible name.
  * @property {Column[]} columns Oldest first.
+ * @property {number} [labelWidth] Room one axis label needs, in pixels; a year's by default.
  */
 
 /**
- * Draw stacked columns, one per year, and keep them fitted to the container.
+ * Draw stacked columns, one per year or month, and keep them fitted to the container.
  * @param {HTMLElement} container An empty, positioned element.
  * @param {ColumnChartSpec} chart
  * @returns {void}
@@ -210,8 +222,9 @@ function columnChart(width, chart) {
   const svg = chartSvg(width, chart.label);
   svg.append(valueAxis(plot, ticks, y, formatCompact));
   const bars = columns.map((column, i) => stackedColumn(column, centre(i), columnWidth, y));
-  svg.append(...bars, yearLabels(columns, centre, slot, plot));
-  // Only the latest year's total is labelled; the axis, tooltip and table give the rest.
+  const labelWidth = chart.labelWidth ?? YEAR_LABEL_WIDTH;
+  svg.append(...bars, columnLabels(columns, centre, slot, labelWidth, { width, plot }));
+  // Only the latest column's total is labelled; the axis, tooltip and table give the rest.
   const last = columns.length - 1;
   const lastTotal = columns[last].total;
   const lastLabel = formatCompact(lastTotal);
@@ -269,25 +282,37 @@ function columnTooltip(column, x, y) {
     value: formatNumber(part.value),
     label: part.name,
   }));
-  const note = `Total: ${formatNumber(column.total)} invitations`;
+  const note = column.note ?? `Total: ${formatNumber(column.total)} invitations`;
   return { x, y, title: column.title, rows, note };
 }
 
 /**
- * Build the year labels under the columns, skipping some when they would overlap. The
- * latest year is always labelled.
+ * Build the labels under the columns, skipping some when they would overlap. The latest
+ * column is always labelled. A label that would run past the chart's edge is moved in to
+ * end at the edge.
  * @param {Column[]} columns
  * @param {(index: number) => number} centre Each column's centre, in pixels.
  * @param {number} slot Each column's share of the width, in pixels.
- * @param {Plot} plot
+ * @param {number} labelWidth Room one label needs, gap included, in pixels.
+ * @param {Frame} frame
  * @returns {SVGElement}
  */
-function yearLabels(columns, centre, slot, plot) {
-  const step = labelStep(slot, YEAR_LABEL_WIDTH);
+function columnLabels(columns, centre, slot, labelWidth, frame) {
+  const step = labelStep(slot, labelWidth);
+  const half = (labelWidth - LABEL_GAP) / 2;
   const group = svgElement("g", "", { "aria-hidden": "true" });
   columns.forEach((column, i) => {
-    if ((columns.length - 1 - i) % step === 0) {
-      group.append(axisText(centre(i), axisTextY(plot), "middle", column.label));
+    if ((columns.length - 1 - i) % step !== 0) {
+      return;
+    }
+    const x = centre(i);
+    const y = axisTextY(frame.plot);
+    if (x + half > frame.width) {
+      group.append(axisText(frame.width, y, "end", column.label));
+    } else if (x - half < 0) {
+      group.append(axisText(0, y, "start", column.label));
+    } else {
+      group.append(axisText(x, y, "middle", column.label));
     }
   });
   return group;

@@ -67,7 +67,7 @@ How to use this file:
 Added 2026-12-17 at the owner's request: a separate OINP page like the Express Entry one, built from Ontario's yearly program updates pages, 2025 onward. Research notes are in `docs/DATA_SOURCES.md`.
 - [x] **6.1 OINP draws source.** Refs: SPEC F5, §5.5. Done when: a new `oinp_draws` source type reads every draw announced on the 2025 and 2026 updates pages (date, title, link, invitations, streams, score cut-offs); tests cover every wording on those pages using saved excerpts; a current-year page that doesn't exist yet counts as no draws; and the pipeline writes `site/data/oinp_draws.json`, which has a schema.
 - [x] **6.2 OINP page.** Refs: SPEC W8. Done when: `oinp.html` lists the OINP draws in a table (10 at a time with "View more", and the phone layout), both pages have an "Express Entry | OINP" switch, and the page has loading, empty and error states.
-- [ ] **6.3 OINP insights.** Refs: SPEC W9. Done when: the figures, the cut-off over time per stream, invitations per month by draw type, and the last 12 months render at 1280 px and 360 px; each chart has a summary and a table view; and the figures are tested in `tests/js/`.
+- [x] **6.3 OINP insights.** Refs: SPEC W9. Done when: the figures, the cut-off over time per stream, invitations per month by draw type, and the last 12 months render at 1280 px and 360 px; each chart has a summary and a table view; and the figures are tested in `tests/js/`.
 
 ## Backlog (v2): do not start without approval
 - Atom feed of this site, so users can subscribe

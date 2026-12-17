@@ -38,8 +38,6 @@ IMPORT_SOURCE = re.compile(r"^\s*(?:import|export)\b[^;]*?\bfrom\s+\"([^\"]+)\""
 ID_OBJECT = re.compile(
     r"const (?:IDS|SECTIONS) = Object\.freeze\(\{(?P<body>.*?)\n\}\);", re.DOTALL
 )
-# A single section's ids written on one line, as in oinp-render.js.
-SECTION_OBJECT = re.compile(r"const SECTION = Object\.freeze\(\{(?P<body>[^}]*)\}\);")
 STRING_LITERAL = re.compile(r"\"([^\"]*)\"")
 # element("tag", "class", ...), svgElement(...) and cell(content, "class") are the helpers
 # in dom.js and render.js. A template string's fixed start counts too, such as the
@@ -154,9 +152,6 @@ def test_element_ids_used_by_scripts_exist_in_the_page(name: str, entry: str) ->
         source = _source(script)
         used.update(re.findall(r"getElementById\(\s*\"([\w-]+)\"", source))
         for block in ID_OBJECT.finditer(source):
-            used.update(STRING_LITERAL.findall(block["body"]))
-        # A section's ids, such as { state: "oinp-draws-state", content: "oinp-table-wrap" }.
-        for block in SECTION_OBJECT.finditer(source):
             used.update(STRING_LITERAL.findall(block["body"]))
     assert used, "no ids found; has the IDS object been renamed?"
     assert used <= page_ids, f"missing from {name}: {sorted(used - page_ids)}"

@@ -60,15 +60,17 @@ python -m tracker  ──►  tracker.pipeline.run()
 
 ## Frontend (`site/`)
 - `index.html`: the Express Entry page, with the W1–W7 sections in SPEC §4.3
-- `oinp.html`: the OINP page (W8), with the same header, switch, banner and footer
+- `oinp.html`: the OINP page (W8–W9), with the same header, switch, banner and footer
 - `assets/app.js`: entry module; lists the page's data files and the render function for each section, and connects the news filters
 - `assets/loader.js`: loads a page's data files in parallel, with a timeout, and fills each part of the page as its own file arrives; one failing file or part leaves the others alone
 - `assets/status.js`: "Last updated" and the out-of-date banner from `meta.json`, and the loading, empty and error states of every section
 - `assets/render.js`: one render function per section, plus its empty and error messages; checks every record before showing it
 - `assets/data.js`: checks for untrusted records shared by every page: lists, text, counts, safe link URLs (pure functions)
 - `assets/oinp-app.js`: entry module of the OINP page; lists its data files and what each fills
-- `assets/oinp-render.js`: the OINP draws table, 10 at a time, and its states
+- `assets/oinp-render.js`: the OINP draws table, 10 at a time, and the states of both OINP sections
 - `assets/oinp-data.js`: stream names, which OINP draws are complete, and the lines of a draw's cut-off column (pure functions)
+- `assets/oinp-insights.js`: the figures for the OINP insights: draw types, this year against last, a stream's lowest score per draw day, invitations per month, the last 12 months (pure functions)
+- `assets/oinp-dashboard.js`: fills the OINP insights section, using oinp-insights.js, periods.js and charts.js
 - `assets/filters.js`: filter state ↔ URL query string, and matching news items against filters. Pure functions, except three small helpers that read and write the form
 - `assets/format.js`: date and number formatting via `Intl`
 - `assets/watches.js`: the order of the watched pages list, and which changes count as recent (pure functions)
@@ -228,3 +230,10 @@ Record new decisions here: date, decision, why, alternatives considered.
   - The site has no build step (D2), so the header and footer are written out in both pages. `tests/test_site.py` checks that the footers match, and runs the checks that apply to any page on both. The shared code moved into `data.js`, `status.js` and `loader.js`, so the OINP page doesn't load the Express Entry modules.
   - One row per draw, with its title as the row header: a draw has no number of its own, and its title says who was invited. The last column lists every stream of the draw with its lowest score. A stream whose score the announcement leaves out still shows, as "Not published", so a missing score isn't mistaken for a missing stream.
   - The loading card holds 120rem on phones and 72rem from 48rem up, measured as in D23 at 412 and 1350 px wide with the draws of 2025 and 2026. Ten OINP draws are taller than the screen at both sizes, so any later difference moves only content that is off screen.
+- **D27 (2026-12-17) OINP insights count invitations by draw type, and chart each stream's lowest score per draw day.**
+  - Owner's request, with W7 as the model. Invitations per month rather than per year, because 2025 and 2026 alone would make two columns, one of them a part year.
+  - Ontario gives one number of invitations per draw, even for a draw that covers three streams, so a per-stream count would have to guess. Invitations are counted by draw type instead: the family of the draw's first stream. Every draw of 2025 and 2026 keeps to one family. An unknown stream counts as "Other streams", so a new stream never breaks the page. A draw with no number (two in June 2025) counts as a draw and adds nothing, and each total says how many draws it leaves out rather than guessing.
+  - Score cut-offs are per stream, so the trend is per stream. Ontario often holds several draws on one day for different jobs or regions, with cut-offs as far apart as 53 and 61. One line through every cut-off would zigzag on each such day, so each draw day is one point, its lowest cut-off: the lowest score that got an invitation in the stream that day. The tooltip gives the day's highest and number of draws, and the table lists every cut-off. A line needs two points, so a stream with one draw day so far gets a sentence instead.
+  - The draw types take the first three series colours, in order, as the program groups do (D19), and "Other streams" the fourth. A stream's line takes its type's colour.
+  - Shared with the Express Entry insights: `periods.js` (this year against last, the last 12 months, gaps between draw days) and `insight-parts.js` (tiles, legends, bars, tables), so the OINP page doesn't load the Express Entry modules. Two changes there apply to both pages: in a chart's table view, a column whose cells are all short (dates, groups such as "TEER 0–3") stays on one line, so a column of long draw titles can't squeeze it; and a count such as "3 draws" never breaks between the number and the noun.
+  - Rejected: draw types from keywords in the titles (healthcare, regional, francophone and so on). The titles are free text, and the type of most draws would rest on guesses.

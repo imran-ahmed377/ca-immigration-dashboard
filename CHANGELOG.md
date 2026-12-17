@@ -8,6 +8,10 @@ Versioning: [Semantic Versioning](https://semver.org/).
 ### Added
 - OINP draws source, which reads every draw on Ontario's yearly program updates pages from 2025 on (date, streams, invitations and score cut-offs) into `site/data/oinp_draws.json`.
 - OINP page (`oinp.html`) with the most recent OINP draws, 10 at a time, and a switch between it and the Express Entry page.
+- OINP insights: this year's invitations and draws against last year, the lowest score of each stream over time, invitations per month by draw type, and the last 12 months by draw type.
+
+### Changed
+- In the insights' table views, short columns such as dates stay on one line, and a count such as "3 rounds" no longer breaks between the number and the word.
 
 ## [1.0.0] - 2026-12-16
 ### Added

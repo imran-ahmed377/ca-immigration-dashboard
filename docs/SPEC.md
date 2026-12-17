@@ -107,7 +107,7 @@ python -m tracker [--source ID ...] [--dry-run] [--log-level {DEBUG,INFO,WARNING
 - `2`: bad CLI usage or invalid config.
 
 ### 4.3 Website (`site/index.html` and `site/oinp.html`)
-The Express Entry page (`index.html`, W1–W7) is the home page. The OINP page (`oinp.html`, W8) has the same header, banner and footer, so W1, W5 and W6 apply to both.
+The Express Entry page (`index.html`, W1–W7) is the home page. The OINP page (`oinp.html`, W8–W9) has the same header, banner and footer, so W1, W5 and W6 apply to both.
 
 **W1: Status header.** Shows "Last updated" in the visitor's local time, with the ISO timestamp in a `title` attribute. Shows a warning banner if any enabled source's `last_success_at` is older than 48 hours. In `meta.json` a disabled source has status `skipped`, so the page checks only sources with status `ok` or `error`. A source that never succeeded (`last_success_at` is `null`) counts as out of date. Age is measured from the visitor's current time, so the banner also appears when the whole pipeline has stopped running.
 
@@ -140,6 +140,14 @@ Program names are grouped by keyword, with IRCC's version labels removed, and an
 - Below it, a count ("Showing 10 of 46 draws") and a "View more" button that adds the next 10 draws each time, as in W2.
 - A "See all" link goes to the yearly updates page of the newest draw, or to the main OINP page until the draws load.
 - On phones every value stays visible without scrolling sideways: each draw shows as a card (date and invitations, then the title, then the streams and scores).
+
+**W9: OINP insights.** Worked out in the browser from `oinp_draws.json`, below the OINP draws table, like W7:
+- four figures: invitations and draws so far this year, each compared with the same dates last year; days since the last draw, with its date and type; and the average days between draw days over the last 12 months. When the totals leave out draws whose announcement gave no number of invitations, a note under the figures says how many;
+- the lowest score of one stream on each draw day, as a line. The visitor picks the stream (the six in §5.5); Foreign Worker is shown first. Each point is the lowest cut-off of that stream on that day, and its tooltip gives the number of draws and the day's highest cut-off. The table lists every cut-off of the stream, newest first: date, draw title, group (when any has one), and score. A stream with one draw day so far shows a sentence instead of a line, and one with none says so;
+- invitations per month, as columns split by draw type, from the month of the first draw to this month. Months without draws show as zero. The summary gives the total, how many months had draws, the busiest month, and how many draws the totals leave out;
+- the last 12 months by draw type, largest number of invitations first, with each type's number of draws.
+
+Ontario gives one number of invitations per draw, even when a draw covers several streams, so invitations are counted by draw type, never by stream. A draw's type is the family of its first stream: Employer Job Offer (Foreign Worker, International Student, In-Demand Skills), Masters and PhD Graduate, or Ontario Workforce Priority. An unknown stream counts as "Other streams". A draw with no number counts as a draw but adds nothing to a total. As in W7, every chart has a one-sentence summary and a "Show as table" view, and the stream choice is not kept in the URL.
 
 ### 4.4 Automation
 

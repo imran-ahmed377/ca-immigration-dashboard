@@ -1,11 +1,17 @@
 /**
  * Entry point for the OINP page (oinp.html). Starts loading its data files at once through
  * loader.js, and fills each part as soon as its own file arrives, so a slow or broken file
- * only affects its own part (SPEC W6, W8).
+ * only affects its own part (SPEC W6, W8). oinp_draws.json fills two sections, the table and
+ * the insights (W9), and each fails on its own.
  */
 
 import { loadAll } from "./loader.js";
-import { renderOinpDraws, showOinpDrawsError } from "./oinp-render.js";
+import {
+  renderOinpDraws,
+  renderOinpInsights,
+  showOinpDrawsError,
+  showOinpInsightsError,
+} from "./oinp-render.js";
 import { META_FILE } from "./status.js";
 
 /** @type {import("./loader.js").DataFile[]} */
@@ -13,7 +19,10 @@ const FILES = [
   META_FILE,
   {
     file: "oinp_draws.json",
-    views: [{ render: renderOinpDraws, fail: showOinpDrawsError }],
+    views: [
+      { render: renderOinpDraws, fail: showOinpDrawsError },
+      { render: (data) => renderOinpInsights(data, Date.now()), fail: showOinpInsightsError },
+    ],
   },
 ];
 

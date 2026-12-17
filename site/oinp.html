@@ -21,14 +21,20 @@
   <script type="module" src="assets/oinp-app.js"></script>
   <!-- Fetch every module oinp-app.js imports at once, not one level of imports at a time, so
        the data requests start sooner. tests/test_site.py keeps this list in step with the imports. -->
+  <link rel="modulepreload" href="assets/charts.js">
   <link rel="modulepreload" href="assets/data.js">
   <link rel="modulepreload" href="assets/dom.js">
   <link rel="modulepreload" href="assets/format.js">
   <link rel="modulepreload" href="assets/health.js">
+  <link rel="modulepreload" href="assets/insight-parts.js">
   <link rel="modulepreload" href="assets/loader.js">
+  <link rel="modulepreload" href="assets/oinp-dashboard.js">
   <link rel="modulepreload" href="assets/oinp-data.js">
+  <link rel="modulepreload" href="assets/oinp-insights.js">
   <link rel="modulepreload" href="assets/oinp-render.js">
   <link rel="modulepreload" href="assets/paging.js">
+  <link rel="modulepreload" href="assets/periods.js">
+  <link rel="modulepreload" href="assets/scales.js">
   <link rel="modulepreload" href="assets/status.js">
 </head>
 <body>
@@ -91,6 +97,64 @@
       <div class="list-footer">
         <p id="oinp-draws-count" class="result-count" role="status" hidden></p>
         <button type="button" id="oinp-draws-more" class="more-button" hidden>View more<span class="visually-hidden"> OINP draws</span></button>
+      </div>
+    </section>
+
+    <section id="oinp-insights" class="section" aria-labelledby="oinp-insights-heading">
+      <h2 id="oinp-insights-heading">OINP insights</h2>
+      <p class="section-intro">Trends across every OINP draw since January 2025, worked out from the same data as the table above.</p>
+      <p id="oinp-insights-state" class="state state-loading" role="status">Loading insights…</p>
+      <div id="oinp-insights-content" hidden>
+        <ul id="oinp-stat-tiles" class="stat-tiles" aria-label="OINP at a glance"></ul>
+        <p id="oinp-tiles-note" class="stat-note" hidden></p>
+
+        <div class="insight">
+          <h3>Lowest scores over time</h3>
+          <p class="section-intro">The lowest score invited in one stream on each draw day. Draws on the same day often aim at different jobs or regions, so the table lists every cut-off.</p>
+          <form id="oinp-trend-controls" class="chart-controls stream-controls" aria-label="Choose the stream to chart">
+            <fieldset class="filter-group">
+              <legend>Stream</legend>
+              <div class="segmented segmented-wrap">
+                <label class="segment"><input type="radio" name="stream" value="foreign-worker" checked> Foreign Worker</label>
+                <label class="segment"><input type="radio" name="stream" value="international-student"> International Student</label>
+                <label class="segment"><input type="radio" name="stream" value="in-demand-skills"> In-Demand Skills</label>
+                <label class="segment"><input type="radio" name="stream" value="masters-graduate"> Masters Graduate</label>
+                <label class="segment"><input type="radio" name="stream" value="phd-graduate"> PhD Graduate</label>
+                <label class="segment"><input type="radio" name="stream" value="workforce-priority"> Workforce Priority</label>
+              </div>
+            </fieldset>
+          </form>
+          <figure class="card chart">
+            <div id="oinp-trend-chart" class="chart-plot"></div>
+            <figcaption id="oinp-trend-summary" class="chart-summary"></figcaption>
+            <details class="table-view">
+              <summary>Show as table</summary>
+              <div id="oinp-trend-table" class="table-scroll" role="region" tabindex="0" aria-label="Lowest scores as a table"></div>
+            </details>
+          </figure>
+        </div>
+
+        <div class="insight">
+          <h3>Invitations per month</h3>
+          <p class="section-intro">Ontario gives one number per draw, even when a draw covers several streams, so each draw counts under its type: Employer Job Offer (Foreign Worker, International Student and In-Demand Skills), Masters and PhD Graduate, or Ontario Workforce Priority.</p>
+          <figure class="card chart">
+            <ul id="oinp-monthly-legend" class="legend" aria-label="Draw types"></ul>
+            <div id="oinp-monthly-chart" class="chart-plot"></div>
+            <figcaption id="oinp-monthly-summary" class="chart-summary"></figcaption>
+            <details class="table-view">
+              <summary>Show as table</summary>
+              <div id="oinp-monthly-table" class="table-scroll" role="region" tabindex="0" aria-label="Invitations per month as a table"></div>
+            </details>
+          </figure>
+        </div>
+
+        <div class="insight">
+          <h3 id="oinp-recent-heading">The last 12 months by draw type</h3>
+          <p class="section-intro">Invitations per draw type, largest first, with the number of draws.</p>
+          <div class="card">
+            <ol id="oinp-recent-list" class="bar-list" aria-labelledby="oinp-recent-heading"></ol>
+          </div>
+        </div>
       </div>
     </section>
   </main>

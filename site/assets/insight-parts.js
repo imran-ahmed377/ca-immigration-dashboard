@@ -11,6 +11,12 @@ import { formatCalendarDate, formatNumber, parseCalendarDate } from "./format.js
 const NUMBER_TEXT = /^\d[\d,]*$/;
 
 /**
+ * A column whose cells are all at most this many characters, such as dates and groups like
+ * "TEER 0–3", stays on one line, so a column of long titles beside it can't squeeze it.
+ */
+const SHORT_TEXT = 16;
+
+/**
  * @typedef {object} Bar One row of a "last 12 months" list.
  * @property {string} name What the row counts, such as a program.
  * @property {string} note Shown muted after the name, such as "3 rounds".
@@ -23,6 +29,18 @@ const NUMBER_TEXT = /^\d[\d,]*$/;
  * @property {string} id The id whose colour class ("group-<id>") paints it.
  * @property {string} label
  */
+
+/**
+ * Count things in words, such as "1 draw" or "3 draws". A no-break space keeps the number
+ * and its noun on one line.
+ * @param {number} count
+ * @param {string} singular
+ * @param {string} plural
+ * @returns {string}
+ */
+export function countOf(count, singular, plural) {
+  return `${formatNumber(count)}\u00a0${count === 1 ? singular : plural}`;
+}
 
 /**
  * Build one headline figure: a label, a large value, and a line of detail.
@@ -63,7 +81,8 @@ export function legendItem(series) {
  */
 export function barRow(bar, most) {
   const name = element("span", "bar-name", bar.name);
-  name.append(element("span", "bar-note", ` · ${bar.note}`));
+  // A no-break space after the dot keeps it with the note when the line wraps.
+  name.append(element("span", "bar-note", ` ·\u00a0${bar.note}`));
   const value = element("span", "bar-value", formatNumber(bar.invitations));
   value.append(element("span", "visually-hidden", " invitations"));
   const fill = element("span", `bar-fill group-${bar.group}`);
@@ -85,36 +104,46 @@ export function barRow(bar, most) {
  * @returns {HTMLTableElement}
  */
 export function dataTable(caption, headings, rows) {
-  // A column of numbers is right-aligned, heading included, so its digits line up.
-  const numeric = headings.map(
-    (_, i) => i > 0 && rows.every((row) => NUMBER_TEXT.test(row[i])),
-  );
+  const classes = headings.map((_, i) => columnClass(rows.map((row) => row[i]), i));
   const headRow = element("tr");
   headings.forEach((heading, i) => {
-    const th = element("th", numeric[i] ? "numeric" : undefined, heading);
+    const th = element("th", classes[i], heading);
     th.setAttribute("scope", "col");
     headRow.append(th);
   });
   const head = element("thead");
   head.append(headRow);
   const body = element("tbody");
-  body.append(...rows.map((cells) => tableRow(cells, numeric)));
+  body.append(...rows.map((cells) => tableRow(cells, classes)));
   const table = element("table");
   table.append(element("caption", undefined, caption), head, body);
   return table;
 }
 
 /**
+ * Choose the class of a table column from its cells.
+ * @param {string[]} cells The column's text, top to bottom.
+ * @param {number} index The column's place; the first labels the rows.
+ * @returns {string | undefined}
+ */
+function columnClass(cells, index) {
+  // A column of numbers is right-aligned, heading included, so its digits line up.
+  const numeric = index > 0 && cells.every((text) => NUMBER_TEXT.test(text));
+  const short = cells.every((text) => text.length <= SHORT_TEXT);
+  const names = [numeric ? "numeric" : "", short ? "nowrap" : ""].filter((name) => name !== "");
+  return names.length === 0 ? undefined : names.join(" ");
+}
+
+/**
  * Build one table row. The first cell labels the row.
  * @param {string[]} cells
- * @param {boolean[]} numeric Which columns hold numbers.
+ * @param {(string | undefined)[]} classes Each column's class, from columnClass().
  * @returns {HTMLTableRowElement}
  */
-function tableRow(cells, numeric) {
+function tableRow(cells, classes) {
   const row = element("tr");
   cells.forEach((text, i) => {
-    const className = numeric[i] ? "numeric" : undefined;
-    const cell = element(i === 0 ? "th" : "td", className, text);
+    const cell = element(i === 0 ? "th" : "td", classes[i], text);
     if (i === 0) {
       cell.setAttribute("scope", "row");
     }

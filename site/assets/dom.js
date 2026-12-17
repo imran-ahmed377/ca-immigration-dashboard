@@ -1,8 +1,10 @@
 /**
- * Small helpers for building the page's elements, shared by render.js, charts.js and
- * dashboard.js. Text is only ever set with textContent, so markup in data shows as plain
- * text (CLAUDE.md hard rules).
+ * Small helpers for building the pages' elements, shared by the modules that fill them.
+ * Text is only ever set with textContent, so markup in data shows as plain text (CLAUDE.md
+ * hard rules).
  */
+
+import { isWebUrl } from "./data.js";
 
 /** The namespace SVG elements must be created in. */
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -48,12 +50,44 @@ export function svgElement(tagName, className, attributes = {}) {
  * Find an element the page must have.
  * @param {string} id
  * @returns {HTMLElement}
- * @throws {Error} If index.html has no element with this id.
+ * @throws {Error} If the page has no element with this id.
  */
 export function byId(id) {
   const found = document.getElementById(id);
   if (found === null) {
-    throw new Error(`index.html has no element with id "${id}"`);
+    throw new Error(`The page has no element with id "${id}"`);
   }
   return found;
+}
+
+/**
+ * Link to a URL from the data, or show plain text if the URL isn't a web address.
+ * @param {unknown} url
+ * @param {string} text
+ * @param {string} [className] A class for the link. Plain text never gets it.
+ * @returns {HTMLElement}
+ */
+export function linkOrText(url, text, className) {
+  if (!isWebUrl(url)) {
+    return element("span", undefined, text);
+  }
+  const link = element("a", className, text);
+  link.href = url;
+  return link;
+}
+
+/**
+ * Create a <time> element whose machine-readable value is the original string.
+ * @param {string} value A date or timestamp from the data.
+ * @param {string} text What the visitor sees.
+ * @param {string} [title] Shown on hover.
+ * @returns {HTMLTimeElement}
+ */
+export function timeElement(value, text, title) {
+  const time = element("time", undefined, text);
+  time.dateTime = value;
+  if (title !== undefined) {
+    time.title = title;
+  }
+  return time;
 }

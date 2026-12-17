@@ -1,9 +1,10 @@
 /**
- * Entry point for the page. Starts loading the four data files at once and fills each
- * section as soon as its own file arrives, so a slow or broken file only affects its own
- * sections (SPEC W6). draws.json fills two sections, the table and the insights, and each
- * fails on its own. The rendering itself is in render.js, and the news filter logic in
- * filters.js. This module connects the filter form to both.
+ * Entry point for the Express Entry page (index.html). Starts loading its four data files
+ * at once through loader.js, and fills each section as soon as its own file arrives, so a
+ * slow or broken file only affects its own sections (SPEC W6). draws.json fills two
+ * sections, the table and the insights, and each fails on its own. The rendering itself is
+ * in render.js, and the news filter logic in filters.js. This module connects the filter
+ * form to both.
  */
 
 import {
@@ -16,6 +17,7 @@ import {
   readFilters,
   writeFilters,
 } from "./filters.js";
+import { loadAll } from "./loader.js";
 import { NEWS_PAGE } from "./paging.js";
 import {
   focusNewsItem,
@@ -23,50 +25,18 @@ import {
   newsItems,
   renderDraws,
   renderInsights,
-  renderLastUpdated,
   renderNewsCount,
-  renderHealth,
   renderNewsList,
   renderTagOptions,
   renderWatchedPages,
   onViewMoreNews,
   showError,
-  showLastUpdatedError,
 } from "./render.js";
+import { META_FILE } from "./status.js";
 
-/** Folder of the data files, relative to the page, so it works under the Pages subfolder. */
-const DATA_DIR = "data/";
-
-/** Stop waiting for a data file after this long, so no section says "Loading…" forever. */
-const LOAD_TIMEOUT_MS = 15_000;
-
-/**
- * @typedef {object} View
- * @property {(data: unknown) => void} render Fills one part of the page. Throws if the data
- *   is unusable.
- * @property {() => void} fail Shows that part's error state.
- */
-
-/**
- * @typedef {object} DataFile
- * @property {string} file The data file's name inside DATA_DIR.
- * @property {View[]} views The parts of the page filled from this file.
- */
-
-/** @type {DataFile[]} */
+/** @type {import("./loader.js").DataFile[]} */
 const FILES = [
-  {
-    file: "meta.json",
-    views: [
-      {
-        render: (data) => {
-          renderLastUpdated(data);
-          renderHealth(data, Date.now());
-        },
-        fail: showLastUpdatedError,
-      },
-    ],
-  },
+  META_FILE,
   {
     file: "draws.json",
     views: [
@@ -93,35 +63,6 @@ const FILES = [
     ],
   },
 ];
-
-/**
- * Fetch and parse one data file.
- * @param {string} file The file's name inside DATA_DIR.
- * @returns {Promise<unknown>} The parsed JSON.
- * @throws {Error} If the request fails, times out, or the body isn't JSON.
- */
-async function loadJson(file) {
-  const response = await fetch(DATA_DIR + file, {
-    // Check with the server on every visit, so a returning visitor never sees stale data.
-    cache: "no-cache",
-    signal: timeoutSignal(),
-  });
-  if (!response.ok) {
-    throw new Error(`${file}: HTTP ${response.status}`);
-  }
-  return response.json();
-}
-
-/**
- * Build a signal that cancels a request after LOAD_TIMEOUT_MS.
- * @returns {AbortSignal | undefined} Undefined in older browsers without AbortSignal.timeout,
- *   which then simply wait for the network.
- */
-function timeoutSignal() {
-  return typeof AbortSignal.timeout === "function"
-    ? AbortSignal.timeout(LOAD_TIMEOUT_MS)
-    : undefined;
-}
 
 /**
  * Show the news and set up its filters, starting from the filters in the URL (SPEC W4).
@@ -191,32 +132,5 @@ function filterForm() {
   return form;
 }
 
-/**
- * Load one data file and fill each part of the page that uses it. If the file fails, every
- * one of those parts shows its error state; if one part fails, the others still show.
- * @param {DataFile} entry
- * @returns {Promise<void>} Always resolves, because each part handles its own failure.
- */
-async function loadFile(entry) {
-  let data;
-  try {
-    data = await loadJson(entry.file);
-  } catch (error) {
-    console.error(`Couldn't load ${entry.file}:`, error);
-    entry.views.forEach((view) => view.fail());
-    return;
-  }
-  for (const view of entry.views) {
-    try {
-      view.render(data);
-    } catch (error) {
-      console.error(`Couldn't show ${entry.file}:`, error);
-      view.fail();
-    }
-  }
-}
-
 // Start every request at once. Each section renders when its own file is ready.
-for (const entry of FILES) {
-  loadFile(entry);
-}
+loadAll(FILES);

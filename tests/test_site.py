@@ -27,6 +27,7 @@ PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 PNG_SIZE_BYTES = slice(16, 24)
 DASHBOARD_JS = SITE_DIR / "assets" / "dashboard.js"
 RENDER_JS = SITE_DIR / "assets" / "render.js"
+STATUS_JS = SITE_DIR / "assets" / "status.js"
 ENTRY_MODULE = "app.js"
 # A static import of a sibling module, such as `from "./render.js"`.
 SIBLING_IMPORT = re.compile(r'from\s+"\./([\w-]+\.js)"')
@@ -214,9 +215,9 @@ def test_draws_loading_message_holds_the_table_space(page: BeautifulSoup, css: s
     """While the draws load, their message keeps the table's space, so nothing below jumps."""
     assert "section-draws" in _one(page, "section#draws").get_attribute_list("class")
     assert "min-height: var(--draws-reserve)" in _css_rule(css, ".section-draws .state-loading")
-    render_js = RENDER_JS.read_text(encoding="utf-8")
-    assert 'const LOADING_CLASS = "state-loading";' in render_js
-    assert "state.classList.remove(LOADING_CLASS)" in render_js, "messages must give the space back"
+    status_js = STATUS_JS.read_text(encoding="utf-8")
+    assert 'const LOADING_CLASS = "state-loading";' in status_js
+    assert "state.classList.remove(LOADING_CLASS)" in status_js, "messages must give the space back"
 
 
 def test_draws_table_keeps_its_roles(page: BeautifulSoup) -> None:

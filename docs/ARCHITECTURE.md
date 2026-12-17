@@ -60,8 +60,11 @@ python -m tracker  ──►  tracker.pipeline.run()
 
 ## Frontend (`site/`)
 - `index.html`: semantic structure for the W1–W6 sections in SPEC §4.3
-- `assets/app.js`: entry module; loads JSON in parallel and calls one render function per section
-- `assets/render.js`: one render function per section, plus its empty and error states; checks every record before showing it
+- `assets/app.js`: entry module; lists the page's data files and the render function for each section, and connects the news filters
+- `assets/loader.js`: loads a page's data files in parallel, with a timeout, and fills each part of the page as its own file arrives; one failing file or part leaves the others alone
+- `assets/status.js`: "Last updated" and the out-of-date banner from `meta.json`, and the loading, empty and error states of every section
+- `assets/render.js`: one render function per section, plus its empty and error messages; checks every record before showing it
+- `assets/data.js`: checks for untrusted records shared by every page: lists, text, counts, safe link URLs (pure functions)
 - `assets/filters.js`: filter state ↔ URL query string, and matching news items against filters. Pure functions, except three small helpers that read and write the form
 - `assets/format.js`: date and number formatting via `Intl`
 - `assets/watches.js`: the order of the watched pages list, and which changes count as recent (pure functions)
@@ -71,7 +74,7 @@ python -m tracker  ──►  tracker.pipeline.run()
 - `assets/scales.js`: chart scales, round axis ticks, and date ticks that fit the width (pure functions)
 - `assets/charts.js`: the two SVG charts, with their tooltips, keyboard support and resizing
 - `assets/dashboard.js`: fills the insights section, using insights.js and charts.js
-- `assets/dom.js`: helpers that create elements and look them up, shared by the modules above
+- `assets/dom.js`: helpers that create elements (including links from the data and `<time>` elements) and look them up, shared by the modules above
 - `assets/styles.css`: mobile-first, CSS custom properties for colours and spacing
 
 ## Workflows

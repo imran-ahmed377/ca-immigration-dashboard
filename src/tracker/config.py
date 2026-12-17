@@ -11,10 +11,15 @@ import yaml
 from tracker.errors import ConfigError
 
 DEFAULT_SELECTOR = "main"
+# Where an oinp_draws URL takes the year of each yearly page.
+YEAR_PLACEHOLDER = "{year}"
+# The range of years an oinp_draws source may start from, to catch typos such as 225.
+_FIRST_YEARS = range(2000, 2101)
 
 _CONFIG_KEYS = frozenset({"user_agent", "sources", "tagging"})
 _SOURCE_KEYS = frozenset({"id", "name", "type", "jurisdiction", "url", "enabled"})
 _PAGE_WATCH_KEYS = frozenset({"selector", "ignore_selectors"})
+_OINP_DRAWS_KEYS = frozenset({"first_year"})
 _WEB_SCHEMES = frozenset({"http", "https"})
 
 
@@ -24,6 +29,7 @@ class SourceType(StrEnum):
     FEED = "feed"
     EE_DRAWS = "ee_draws"
     PAGE_WATCH = "page_watch"
+    OINP_DRAWS = "oinp_draws"
 
 
 class Jurisdiction(StrEnum):
@@ -38,6 +44,8 @@ class SourceConfig:
     """One entry in the source registry.
 
     `selector` and `ignore_selectors` are CSS selectors that only page watches use.
+    `first_year` is the first yearly page an `oinp_draws` source reads; its `url` holds
+    `{year}` where each page's year goes.
     """
 
     id: str
@@ -48,6 +56,7 @@ class SourceConfig:
     enabled: bool
     selector: str = DEFAULT_SELECTOR
     ignore_selectors: tuple[str, ...] = ()
+    first_year: int | None = None
 
 
 @dataclass(frozen=True)
@@ -107,21 +116,32 @@ def _parse_sources(data: object) -> tuple[SourceConfig, ...]:
         if source.id in seen:
             raise ConfigError(f"source '{source.id}': id is used more than once")
         seen.add(source.id)
+
+    # Each successful oinp_draws run replaces every stored OINP draw, so a second source of
+    # that type would erase the first one's draws.
+    oinp = [source.id for source in sources if source.type is SourceType.OINP_DRAWS]
+    if len(oinp) > 1:
+        raise ConfigError(f"only one oinp_draws source is allowed, found {_join(oinp)}")
     return sources
 
 
 def _parse_source(data: object, number: int) -> SourceConfig:
     """Parse one source. `number` identifies it in errors until its ID is known."""
     raw = _require_mapping(data, f"source #{number}")
-    _check_keys(raw, f"source #{number}", required=_SOURCE_KEYS, optional=_PAGE_WATCH_KEYS)
+    optional = _PAGE_WATCH_KEYS | _OINP_DRAWS_KEYS
+    _check_keys(raw, f"source #{number}", required=_SOURCE_KEYS, optional=optional)
     source_id = _require_text(raw["id"], f"source #{number}: id")
     where = f"source '{source_id}'"
 
-    # Selectors on any other type would be silently ignored, so treat them as a mistake.
+    # Keys meant for another type would be silently ignored, so treat them as a mistake.
     source_type = _require_choice(raw["type"], SourceType, f"{where}: type")
-    misplaced = _PAGE_WATCH_KEYS.intersection(raw)
-    if misplaced and source_type is not SourceType.PAGE_WATCH:
-        raise ConfigError(f"{where}: only page_watch sources can have {_join(misplaced)}")
+    for owner, keys in (
+        (SourceType.PAGE_WATCH, _PAGE_WATCH_KEYS),
+        (SourceType.OINP_DRAWS, _OINP_DRAWS_KEYS),
+    ):
+        misplaced = keys.intersection(raw)
+        if misplaced and source_type is not owner:
+            raise ConfigError(f"{where}: only {owner} sources can have {_join(misplaced)}")
 
     # A disabled source may hold a placeholder URL until the real one is confirmed.
     enabled = _require_bool(raw["enabled"], f"{where}: enabled")
@@ -140,7 +160,28 @@ def _parse_source(data: object, number: int) -> SourceConfig:
         ignore_selectors=_require_texts(
             raw.get("ignore_selectors", []), f"{where}: ignore_selectors"
         ),
+        first_year=_oinp_first_year(raw, source_type, url, where),
     )
+
+
+def _oinp_first_year(
+    raw: dict[str, object], source_type: SourceType, url: str, where: str
+) -> int | None:
+    """Return an oinp_draws source's first year, after checking its URL has `{year}` once.
+
+    A disabled source's placeholder URL, which isn't a web address, needs no `{year}`.
+    """
+    if source_type is not SourceType.OINP_DRAWS:
+        return None
+    if is_web_url(url) and url.count(YEAR_PLACEHOLDER) != 1:
+        raise ConfigError(f"{where}: url must contain {YEAR_PLACEHOLDER} exactly once")
+    if "first_year" not in raw:
+        raise ConfigError(f"{where}: missing first_year")
+    year = raw["first_year"]
+    # bool is a kind of int in Python, so rule it out by name.
+    if isinstance(year, bool) or not isinstance(year, int) or year not in _FIRST_YEARS:
+        raise ConfigError(f"{where}: first_year must be a year such as 2025, got {year!r}")
+    return year
 
 
 def _parse_tagging(data: object) -> tuple[TagRule, ...]:

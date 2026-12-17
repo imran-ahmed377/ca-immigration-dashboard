@@ -73,6 +73,55 @@ class Draw:
 
 
 @dataclass(frozen=True)
+class OinpCutoff:
+    """The lowest score invited in one OINP stream in one draw (SPEC §5.5).
+
+    `group` names a part of the stream with its own cut-off, such as "TEER 4–5", or is
+    `None` when the whole stream shares one.
+    """
+
+    stream: str
+    score: int
+    group: str | None = None
+
+    def to_dict(self) -> dict[str, object]:
+        """Return the JSON form, leaving out `group` when there is none."""
+        record: dict[str, object] = {"stream": self.stream, "score": self.score}
+        if self.group is not None:
+            record["group"] = self.group
+        return record
+
+
+@dataclass(frozen=True)
+class OinpDraw:
+    """One OINP draw, as announced on Ontario's program updates page (SPEC §5.5).
+
+    `invitations` is `None` when the announcement gives no number. `streams` and
+    `cutoffs` keep the order in which the announcement mentions them.
+    """
+
+    id: str
+    date: dt.date
+    title: str
+    url: str
+    invitations: int | None
+    streams: tuple[str, ...]
+    cutoffs: tuple[OinpCutoff, ...]
+
+    def to_dict(self) -> dict[str, object]:
+        """Return the JSON form."""
+        return {
+            "id": self.id,
+            "date": self.date.isoformat(),
+            "title": self.title,
+            "url": self.url,
+            "invitations": self.invitations,
+            "streams": list(self.streams),
+            "cutoffs": [cutoff.to_dict() for cutoff in self.cutoffs],
+        }
+
+
+@dataclass(frozen=True)
 class PageWatch:
     """The latest state of one watched page (SPEC §5.3).
 

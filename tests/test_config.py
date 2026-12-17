@@ -52,6 +52,18 @@ def _source(**changes: object) -> dict[str, object]:
     return valid | changes
 
 
+def _oinp_source(**changes: object) -> dict[str, object]:
+    """Build a valid oinp_draws entry with some fields changed or added."""
+    valid = _source(
+        id="oinp",
+        type="oinp_draws",
+        jurisdiction="ontario",
+        url="https://example.com/{year}-updates",
+        first_year=2025,
+    )
+    return valid | changes
+
+
 def _config(*sources: object, **changes: object) -> dict[str, object]:
     """Build a valid registry around `sources`, with some top-level fields changed or added."""
     valid: dict[str, object] = {
@@ -188,12 +200,52 @@ def test_parse_config_invalid_top_level_raises_config_error(data: object, messag
         pytest.param(
             _source(type="page_watch", ignore_selectors=".x"), "must be a list", id="ignore-as-text"
         ),
+        pytest.param(_source(first_year=2025), "only oinp_draws", id="first-year-on-feed"),
+        pytest.param(_oinp_source(selector="main"), "only page_watch", id="selector-on-oinp"),
+        pytest.param(_without(_oinp_source(), "first_year"), "missing first_year", id="no-year"),
+        pytest.param(_oinp_source(first_year="2025"), "first_year must be", id="year-as-text"),
+        pytest.param(_oinp_source(first_year=True), "first_year must be", id="year-as-bool"),
+        pytest.param(_oinp_source(first_year=225), "first_year must be", id="year-typo"),
+        pytest.param(
+            _oinp_source(url="https://example.com/updates"),
+            "{year} exactly once",
+            id="no-year-slot",
+        ),
+        pytest.param(
+            _oinp_source(url="https://example.com/{year}/{year}"),
+            "{year} exactly once",
+            id="two-year-slots",
+        ),
     ],
 )
 def test_parse_config_invalid_source_raises_config_error(source: object, message: str) -> None:
     """Each broken source rule is rejected with a message naming the source and field."""
     with pytest.raises(ConfigError, match=message):
         parse_config(_config(source))
+
+
+def test_parse_config_oinp_draws_source_keeps_its_first_year() -> None:
+    """An oinp_draws source reads its yearly pages from `first_year` on (SPEC F5)."""
+    config = parse_config(_config(_oinp_source()))
+
+    assert config.sources[0].type is SourceType.OINP_DRAWS
+    assert config.sources[0].first_year == 2025
+    assert config.sources[0].url == "https://example.com/{year}-updates"
+
+
+def test_parse_config_disabled_oinp_draws_source_accepts_placeholder_url() -> None:
+    """Like any source, a disabled oinp_draws source can wait for its URL."""
+    config = parse_config(_config(_oinp_source(url="TODO: confirm", enabled=False)))
+
+    assert config.sources[0].url == "TODO: confirm"
+
+
+def test_parse_config_second_oinp_draws_source_raises_config_error() -> None:
+    """Each oinp_draws run replaces the stored OINP draws, so two sources would clash."""
+    second = _oinp_source(id="oinp2")
+
+    with pytest.raises(ConfigError, match="only one oinp_draws source is allowed, found oinp"):
+        parse_config(_config(_oinp_source(), second))
 
 
 def test_parse_config_duplicate_source_id_raises_config_error() -> None:

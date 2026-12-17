@@ -8,7 +8,7 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.exceptions import ReadTimeoutError
 
-from tracker.errors import FetchError
+from tracker.errors import FetchError, NotFoundError
 from tracker.http import HttpClient
 
 URL = "https://example.com/feed"
@@ -187,6 +187,29 @@ def test_get_client_error_is_not_retried(
         client.get(URL)
 
     assert len(transport.requests) == 1
+
+
+@pytest.mark.parametrize("status", [404, 410])
+def test_get_missing_page_raises_not_found_error(
+    client: HttpClient, transport: FakeTransport, status: int
+) -> None:
+    """A page that doesn't exist has its own error, so a source can expect one (SPEC F5)."""
+    transport.script([_response(status)])
+
+    with pytest.raises(NotFoundError, match=f"HTTP {status}"):
+        client.get(URL)
+
+
+def test_get_forbidden_page_is_not_a_missing_page(
+    client: HttpClient, transport: FakeTransport
+) -> None:
+    """Only 404 and 410 mean the page doesn't exist. A refusal is an ordinary failure."""
+    transport.script([_response(403)])
+
+    with pytest.raises(FetchError) as caught:
+        client.get(URL)
+
+    assert not isinstance(caught.value, NotFoundError)
 
 
 def test_get_connection_failure_raises_stable_message_without_retry(

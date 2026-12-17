@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from tracker.config import Config, SourceConfig, SourceType, load_config
+from tracker.config import YEAR_PLACEHOLDER, Config, SourceConfig, SourceType, load_config
 from tracker.errors import FetchError, ValidationError
 from tracker.http import HttpClient
 from tracker.models import NewsItem, PageWatch, SourceStatus, Status
@@ -29,10 +29,37 @@ QUIET_LATER = NOW + dt.timedelta(hours=1)
 NOW_TEXT = "2026-12-07T12:00:00Z"
 LATER_TEXT = "2026-12-07T16:00:00Z"
 
-# The saved response for each configured source, by URL.
-RESPONSES: dict[str, bytes | Exception] = {
-    source.url: next(FIXTURES.glob(f"{source.id}.*")).read_bytes() for source in CONFIG.sources
-}
+# NOW falls in 2026, so the oinp_draws source reads the pages of 2025 and 2026.
+OINP_YEARS = (2025, 2026)
+
+
+def _saved_responses() -> dict[str, bytes | Exception]:
+    """Return the saved response for every URL the configured sources request at NOW.
+
+    The oinp_updates page watch reads the 2026 OINP page too, and gets the same response.
+    """
+    responses: dict[str, bytes | Exception] = {
+        source.url: next(FIXTURES.glob(f"{source.id}.*")).read_bytes()
+        for source in CONFIG.sources
+        if source.type is not SourceType.OINP_DRAWS
+    }
+    for source in CONFIG.sources:
+        if source.type is SourceType.OINP_DRAWS:
+            for year in OINP_YEARS:
+                url = source.url.replace(YEAR_PLACEHOLDER, str(year))
+                responses[url] = (FIXTURES / f"oinp_draws_{year}.html").read_bytes()
+    return responses
+
+
+# The saved response for each URL the configured sources request.
+RESPONSES = _saved_responses()
+# The yearly OINP pages, oldest first.
+OINP_URLS = [
+    source.url.replace(YEAR_PLACEHOLDER, str(year))
+    for source in CONFIG.sources
+    if source.type is SourceType.OINP_DRAWS
+    for year in OINP_YEARS
+]
 
 
 def _url(source_id: str) -> str:
@@ -172,7 +199,8 @@ def test_run_every_source_failing_still_writes_status(storage: Storage) -> None:
 
     assert {status.status for status in statuses.values()} == {Status.ERROR}
     assert _document(storage, DataFile.NEWS)["items"] == []
-    assert [s["error"] for s in _document(storage, DataFile.META)["sources"]] == ["down"] * 6
+    errors = [s["error"] for s in _document(storage, DataFile.META)["sources"]]
+    assert errors == ["down"] * len(CONFIG.sources)
 
 
 def test_run_meta_time_is_always_the_latest_run(storage: Storage) -> None:
@@ -197,6 +225,7 @@ def test_run_first_run_counts_what_each_source_fetched(storage: Storage) -> None
         "ircc_news": 50,
         "gc_immigration_topic": 100,
         "ee_draws": 458,
+        "oinp_draws": 46,
         "ircc_high_wage": 1,
         "oinp_updates": 1,
         "oinp_main": 1,
@@ -215,9 +244,10 @@ def test_run_first_run_counts_only_kept_and_unseen_records_as_new(storage: Stora
 
 
 def test_run_repeat_with_same_responses_finds_nothing_new(storage: Storage, tmp_path: Path) -> None:
-    """A quiet run adds nothing, and news.json and draws.json stay byte-identical."""
+    """A quiet run adds nothing, and the files of news and draws stay byte-identical."""
     _run(storage, NOW)
-    before = {file: _bytes(file, tmp_path / "data") for file in (DataFile.NEWS, DataFile.DRAWS)}
+    unchanged = (DataFile.NEWS, DataFile.DRAWS, DataFile.OINP_DRAWS)
+    before = {file: _bytes(file, tmp_path / "data") for file in unchanged}
 
     statuses, _ = _run(storage, QUIET_LATER)
 
@@ -281,6 +311,55 @@ def test_run_without_draws_source_leaves_draws_file_alone(storage: Storage) -> N
     assert storage.load(DataFile.NEWS) is not None
 
 
+def test_run_failing_oinp_page_keeps_stored_oinp_draws(storage: Storage, tmp_path: Path) -> None:
+    """If one yearly page fails, no OINP draw is replaced or lost (SPEC P4)."""
+    _run(storage, NOW)
+    before = _bytes(DataFile.OINP_DRAWS, tmp_path / "data")
+    failing = RESPONSES | {OINP_URLS[0]: FetchError("HTTP 503")}
+
+    statuses, _ = _run(storage, LATER, responses=failing)
+
+    assert (statuses["oinp_draws"].status, statuses["oinp_draws"].new_items) == (Status.ERROR, 0)
+    assert _bytes(DataFile.OINP_DRAWS, tmp_path / "data") == before
+
+
+def test_run_successful_oinp_run_replaces_stored_oinp_draws(storage: Storage) -> None:
+    """The yearly pages hold the whole history, so a draw they no longer list goes away."""
+    stored = _document_with_old_oinp_draw()
+    storage.write_all({DataFile.OINP_DRAWS: stored})
+
+    statuses, _ = _run(storage)
+
+    ids = [draw["id"] for draw in _document(storage, DataFile.OINP_DRAWS)["draws"]]
+    assert "2025-01-02-removed-draw" not in ids
+    assert len(ids) == 46
+    assert statuses["oinp_draws"].new_items == 46
+
+
+def test_run_without_oinp_source_leaves_oinp_file_alone(storage: Storage) -> None:
+    """Without an oinp_draws source, its file is neither written nor emptied."""
+    sources = tuple(s for s in CONFIG.sources if s.type is not SourceType.OINP_DRAWS)
+    storage.write_all({DataFile.OINP_DRAWS: _document_with_old_oinp_draw()})
+
+    _run(storage, config=dataclasses.replace(CONFIG, sources=sources))
+
+    assert _document(storage, DataFile.OINP_DRAWS) == _document_with_old_oinp_draw()
+
+
+def _document_with_old_oinp_draw() -> dict[str, object]:
+    """Return an oinp_draws.json document holding one draw the saved pages don't list."""
+    draw = {
+        "id": "2025-01-02-removed-draw",
+        "date": "2025-01-02",
+        "title": "Removed draw",
+        "url": "https://example.com/oinp",
+        "invitations": 10,
+        "streams": ["foreign-worker"],
+        "cutoffs": [],
+    }
+    return {"generated_at": NOW_TEXT, "draws": [draw]}
+
+
 # Options
 
 
@@ -300,7 +379,7 @@ def test_run_dry_run_validates_without_writing(storage: Storage, tmp_path: Path)
     """A dry run fetches and checks everything, but leaves the data folder untouched."""
     statuses, http = _run(storage, dry_run=True)
 
-    assert len(http.urls) == len(CONFIG.sources)
+    assert set(http.urls) == set(RESPONSES)
     assert {status.status for status in statuses.values()} == {Status.OK}
     assert not (tmp_path / "data").exists()
 

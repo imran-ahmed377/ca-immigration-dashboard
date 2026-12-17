@@ -9,7 +9,7 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.exceptions import ReadTimeoutError
 
-from tracker.errors import FetchError
+from tracker.errors import FetchError, NotFoundError
 
 # Limits from SPEC P7. One retry follows each delay, so there are at most two.
 TIMEOUT_SECONDS = 20
@@ -17,6 +17,8 @@ RETRY_DELAYS_SECONDS = (2, 4)
 MIN_SECONDS_BETWEEN_REQUESTS = 1
 
 _FIRST_SERVER_ERROR = 500
+# "Not Found" and "Gone": the page doesn't exist, which some sources expect at times.
+_MISSING_PAGE_STATUSES = frozenset({404, 410})
 
 logger = logging.getLogger(__name__)
 
@@ -118,6 +120,8 @@ class HttpClient:
 
         if response.status_code >= _FIRST_SERVER_ERROR:
             raise _TemporaryFetchError(f"GET {url} failed: HTTP {response.status_code}")
+        if response.status_code in _MISSING_PAGE_STATUSES:
+            raise NotFoundError(f"GET {url} failed: HTTP {response.status_code}")
         if not response.ok:
             raise FetchError(f"GET {url} failed: HTTP {response.status_code}")
         return response.content

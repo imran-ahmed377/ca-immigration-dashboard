@@ -13,6 +13,13 @@ class FetchError(TrackerError):
     """A source could not be downloaded."""
 
 
+class NotFoundError(FetchError):
+    """The server says the page doesn't exist (HTTP 404 or 410).
+
+    A source may treat this as "not published yet" rather than as a failure.
+    """
+
+
 class ParseError(TrackerError):
     """A source responded, but its content was not in the expected format."""
 

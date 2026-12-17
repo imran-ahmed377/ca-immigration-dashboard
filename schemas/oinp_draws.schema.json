@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "site/data/oinp_draws.json",
+  "description": "Ontario Immigrant Nominee Program draws. Defined in docs/SPEC.md section 5.5.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "generated_at",
+    "draws"
+  ],
+  "properties": {
+    "generated_at": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "draws": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/draw"
+      }
+    }
+  },
+  "$defs": {
+    "timestamp": {
+      "description": "ISO 8601 UTC time with a Z suffix.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "url": {
+      "description": "Absolute web address. Other schemes, such as javascript:, are unsafe as links.",
+      "type": "string",
+      "pattern": "^https?://"
+    },
+    "stream": {
+      "description": "A stream ID, such as foreign-worker. SPEC section 5.5 lists them.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "draw": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "date",
+        "title",
+        "url",
+        "invitations",
+        "streams",
+        "cutoffs"
+      ],
+      "properties": {
+        "id": {
+          "description": "The draw's date and a slug of its title, unique in the file.",
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "$ref": "#/$defs/url"
+        },
+        "invitations": {
+          "description": "Invitations issued, or null when the announcement gives no number.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "streams": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/stream"
+          }
+        },
+        "cutoffs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cutoff"
+          }
+        }
+      }
+    },
+    "cutoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stream",
+        "score"
+      ],
+      "properties": {
+        "stream": {
+          "$ref": "#/$defs/stream"
+        },
+        "score": {
+          "description": "The lowest score invited.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1200
+        },
+        "group": {
+          "description": "The part of the stream with this cut-off, such as TEER 4–5.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    }
+  }
+}

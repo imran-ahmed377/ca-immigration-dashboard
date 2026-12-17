@@ -6,7 +6,7 @@ from typing import Protocol
 
 from tracker.config import SourceConfig
 from tracker.http import HttpClient
-from tracker.models import Draw, NewsItem, PageWatch
+from tracker.models import Draw, NewsItem, OinpDraw, PageWatch
 
 
 @dataclass(frozen=True)
@@ -16,11 +16,12 @@ class SourceResult:
     news: tuple[NewsItem, ...] = ()
     draws: tuple[Draw, ...] = ()
     pages: tuple[PageWatch, ...] = ()
+    oinp_draws: tuple[OinpDraw, ...] = ()
 
     @property
     def count(self) -> int:
         """Return how many records there are, of any kind."""
-        return len(self.news) + len(self.draws) + len(self.pages)
+        return len(self.news) + len(self.draws) + len(self.pages) + len(self.oinp_draws)
 
 
 class Fetcher(Protocol):

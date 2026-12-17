@@ -9,10 +9,19 @@ import pytest
 from jsonschema import Draft202012Validator
 
 from tracker.config import Jurisdiction
-from tracker.models import Draw, NewsItem, PageWatch, SourceStatus, Status, format_timestamp
+from tracker.models import (
+    Draw,
+    NewsItem,
+    OinpCutoff,
+    OinpDraw,
+    PageWatch,
+    SourceStatus,
+    Status,
+    format_timestamp,
+)
 
 SCHEMAS_DIR = Path(__file__).parents[1] / "schemas"
-SCHEMA_NAMES = ["draws", "meta", "news", "watches"]
+SCHEMA_NAMES = ["draws", "meta", "news", "oinp_draws", "watches"]
 
 NOON = dt.datetime(2026, 10, 16, 12, 0, tzinfo=dt.UTC)
 NOON_TEXT = "2026-10-16T12:00:00Z"
@@ -35,6 +44,18 @@ DRAW = Draw(
     category="French-language proficiency",
     invitations=5000,
     crs_cutoff=435,
+)
+OINP_DRAW = OinpDraw(
+    id="2026-12-01-general-draw",
+    date=dt.date(2026, 12, 1),
+    title="Ontario Workforce Priority Stream: General draw",
+    url="https://example.com/oinp#dec1-2",
+    invitations=1798,
+    streams=("workforce-priority",),
+    cutoffs=(
+        OinpCutoff("workforce-priority", 97, "TEER 0–3"),
+        OinpCutoff("workforce-priority", 83),
+    ),
 )
 PAGE_WATCH = PageWatch(
     id="oinp_updates",
@@ -63,7 +84,10 @@ def _validator(name: str) -> Draft202012Validator:
     return Draft202012Validator(schema)
 
 
-def _document(record: NewsItem | Draw | PageWatch | SourceStatus) -> tuple[str, dict[str, object]]:
+type Record = NewsItem | Draw | OinpDraw | PageWatch | SourceStatus
+
+
+def _document(record: Record) -> tuple[str, dict[str, object]]:
     """Wrap a record in the rest of its file, and return the file's name and content."""
     data = record.to_dict()
     match record:
@@ -71,6 +95,8 @@ def _document(record: NewsItem | Draw | PageWatch | SourceStatus) -> tuple[str, 
             name, body = "news", {"items": [data]}
         case Draw():
             name, body = "draws", {"draws": [data], "source_url": "https://example.com/draws"}
+        case OinpDraw():
+            name, body = "oinp_draws", {"draws": [data]}
         case PageWatch():
             name, body = "watches", {"pages": [data]}
         case SourceStatus():
@@ -107,6 +133,22 @@ def test_draw_to_dict_matches_spec_shape() -> None:
         "category": "French-language proficiency",
         "invitations": 5000,
         "crs_cutoff": 435,
+    }
+
+
+def test_oinp_draw_to_dict_matches_spec_shape() -> None:
+    """Every field in SPEC §5.5 is present, and a cut-off without a group has no `group`."""
+    assert OINP_DRAW.to_dict() == {
+        "id": "2026-12-01-general-draw",
+        "date": "2026-12-01",
+        "title": "Ontario Workforce Priority Stream: General draw",
+        "url": "https://example.com/oinp#dec1-2",
+        "invitations": 1798,
+        "streams": ["workforce-priority"],
+        "cutoffs": [
+            {"stream": "workforce-priority", "score": 97, "group": "TEER 0–3"},
+            {"stream": "workforce-priority", "score": 83},
+        ],
     }
 
 
@@ -149,6 +191,8 @@ def test_schema_file_is_itself_valid(name: str) -> None:
         pytest.param(NEWS_ITEM, id="news"),
         pytest.param(replace(NEWS_ITEM, summary=None, tags=()), id="news-minimal"),
         pytest.param(DRAW, id="draw"),
+        pytest.param(OINP_DRAW, id="oinp-draw"),
+        pytest.param(replace(OINP_DRAW, invitations=None, cutoffs=()), id="oinp-draw-minimal"),
         pytest.param(PAGE_WATCH, id="page"),
         pytest.param(replace(PAGE_WATCH, last_changed_at=None), id="page-baseline"),
         pytest.param(SOURCE_STATUS, id="status"),
@@ -163,7 +207,7 @@ def test_schema_file_is_itself_valid(name: str) -> None:
     ],
 )
 def test_to_dict_output_validates_against_schema(
-    record: NewsItem | Draw | PageWatch | SourceStatus,
+    record: Record,
 ) -> None:
     """Whatever a model can produce, its schema accepts."""
     name, document = _document(record)
@@ -182,12 +226,25 @@ def test_to_dict_output_validates_against_schema(
         pytest.param(replace(DRAW, round=450), id="round-as-number"),
         pytest.param(replace(DRAW, round="91A"), id="round-capital-suffix"),
         pytest.param(replace(DRAW, crs_cutoff=-1), id="negative-number"),
+        pytest.param(replace(OINP_DRAW, invitations=0), id="oinp-no-invitations"),
+        pytest.param(replace(OINP_DRAW, streams=()), id="oinp-no-stream"),
+        pytest.param(replace(OINP_DRAW, streams=("Foreign Worker",)), id="oinp-stream-not-an-id"),
+        pytest.param(replace(OINP_DRAW, id="general-draw"), id="oinp-id-without-date"),
+        pytest.param(replace(OINP_DRAW, url="javascript:alert(1)"), id="oinp-unsafe-url"),
+        pytest.param(
+            replace(OINP_DRAW, cutoffs=(OinpCutoff("workforce-priority", 1201),)),
+            id="oinp-score-too-high",
+        ),
+        pytest.param(
+            replace(OINP_DRAW, cutoffs=(OinpCutoff("workforce-priority", 90, ""),)),
+            id="oinp-empty-group",
+        ),
         pytest.param(replace(PAGE_WATCH, content_hash="abc"), id="malformed-hash"),
         pytest.param(replace(PAGE_WATCH, snippet="x" * 281), id="snippet-too-long"),
     ],
 )
 def test_schema_bad_value_is_rejected(
-    record: NewsItem | Draw | PageWatch | SourceStatus,
+    record: Record,
 ) -> None:
     """Values that break SPEC §5 don't validate, even though Python allows them."""
     name, document = _document(record)
@@ -195,9 +252,9 @@ def test_schema_bad_value_is_rejected(
     assert not _validator(name).is_valid(document)
 
 
-@pytest.mark.parametrize("record", [NEWS_ITEM, DRAW, PAGE_WATCH, SOURCE_STATUS])
+@pytest.mark.parametrize("record", [NEWS_ITEM, DRAW, OINP_DRAW, PAGE_WATCH, SOURCE_STATUS])
 def test_schema_unknown_top_level_field_is_rejected(
-    record: NewsItem | Draw | PageWatch | SourceStatus,
+    record: Record,
 ) -> None:
     """Files can't grow undocumented fields."""
     name, document = _document(record)

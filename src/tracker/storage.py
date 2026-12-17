@@ -12,7 +12,7 @@ from jsonschema import Draft202012Validator
 from jsonschema.exceptions import best_match
 
 from tracker.errors import ValidationError
-from tracker.models import Draw, NewsItem, PageWatch, format_timestamp
+from tracker.models import Draw, NewsItem, OinpDraw, PageWatch, format_timestamp
 
 # Retention limits from SPEC P3.
 NEWS_MAX_AGE = dt.timedelta(days=365)
@@ -29,6 +29,7 @@ class DataFile(StrEnum):
     NEWS = "news"
     DRAWS = "draws"
     WATCHES = "watches"
+    OINP_DRAWS = "oinp_draws"
     META = "meta"
 
 
@@ -143,6 +144,19 @@ def merge_draws(stored: Iterable[JsonObject], fetched: Iterable[Draw]) -> list[J
     merged = {record["round"]: record for record in stored}
     merged.update({draw.round: draw.to_dict() for draw in fetched})
     return [merged[number] for number in sorted(merged, key=_round_order, reverse=True)]
+
+
+def sort_oinp_draws(fetched: Iterable[OinpDraw]) -> list[JsonObject]:
+    """Return OINP draws newest first, with draws on the same day in ID order (SPEC §5.5).
+
+    There is no merge: the yearly pages hold the whole history, and Ontario sometimes edits
+    an announcement, so a successful run replaces the stored draws.
+    """
+    records = [draw.to_dict() for draw in fetched]
+    # Two stable sorts give newest first, with ties in ascending ID order.
+    records.sort(key=lambda record: str(record["id"]))
+    records.sort(key=lambda record: str(record["date"]), reverse=True)
+    return records
 
 
 def merge_pages(stored: Iterable[JsonObject], fetched: Iterable[PageWatch]) -> list[JsonObject]:

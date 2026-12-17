@@ -85,7 +85,7 @@ git restore site/data/
 ## Project layout
 ```
 src/tracker/          the pipeline (python -m tracker)
-  sources/            one module per source type: feed, ee_draws, page_watch
+  sources/            one module per source type: feed, ee_draws, page_watch, oinp_draws
 config/sources.yaml   the list of sources and the news tagging rules
 schemas/              JSON Schemas for every file in site/data/
 site/                 the website: index.html, assets/, data/
@@ -142,7 +142,7 @@ sooner, use **Run workflow** again.
 ## Maintenance
 - **Every January:** Ontario starts a new OINP updates page for the year. Update the
   `oinp_updates` URL as described in [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md)
-  under "Page watches".
+  under "Page watches". The OINP draws source finds each new year's page by itself.
 - **If the daily run stops:** GitHub disables scheduled workflows in public repos
   after 60 days without repository activity. Re-enable the workflow from the Actions
   tab.
@@ -155,6 +155,12 @@ sooner, use **Run workflow** again.
   pipeline refuses data whose fields have changed. Save a new response in
   `tests/fixtures/`, update `src/tracker/sources/ee_draws.py`, and note the change in
   `docs/DATA_SOURCES.md`.
+- **The OINP draws source fails.** Ontario announces each draw in a few sentences,
+  which the pipeline reads by their wording, so new wording fails the source rather
+  than store wrong numbers. The error names the page and section. Save the section in
+  the excerpts in `tests/fixtures/`, extend `src/tracker/sources/oinp_draws.py`, and
+  record the wording in `docs/DATA_SOURCES.md`. An error about a bot check means
+  ontario.ca refused the request; the stored draws stay until a run gets the page.
 - **A watched page changes on every run.** Something on it changes by itself, such
   as a timestamp or a banner. Add that element to the source's `ignore_selectors`.
 - **The workflow can't push (error 403).** Check **Settings → Actions → General →

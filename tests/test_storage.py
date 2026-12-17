@@ -8,7 +8,7 @@ import pytest
 
 from tracker.config import Jurisdiction
 from tracker.errors import ValidationError
-from tracker.models import Draw, NewsItem, PageWatch
+from tracker.models import Draw, NewsItem, OinpDraw, PageWatch
 from tracker.storage import (
     DataFile,
     JsonObject,
@@ -17,6 +17,7 @@ from tracker.storage import (
     merge_draws,
     merge_news,
     merge_pages,
+    sort_oinp_draws,
 )
 
 SCHEMAS_DIR = Path(__file__).parents[1] / "schemas"
@@ -299,6 +300,26 @@ def test_merge_draws_rounds_sort_by_number_then_suffix() -> None:
     merged = merge_draws([], [_draw(number) for number in rounds])
 
     assert [record["round"] for record in merged] == ["100", "92", "91b", "91a", "90", "9"]
+
+
+# OINP draws
+
+
+def _oinp_draw(draw_id: str, date: dt.date) -> OinpDraw:
+    """Build an OINP draw with the given ID and date."""
+    return OinpDraw(
+        draw_id, date, "Title", "https://example.com/oinp", 100, ("foreign-worker",), ()
+    )
+
+
+def test_sort_oinp_draws_newest_first_then_by_id() -> None:
+    """Draws are ordered by date, newest first, and by ID within a day (SPEC §5.5)."""
+    may, june = dt.date(2026, 5, 4), dt.date(2026, 6, 1)
+    draws = [_oinp_draw("may-b", may), _oinp_draw("june", june), _oinp_draw("may-a", may)]
+
+    records = sort_oinp_draws(draws)
+
+    assert [record["id"] for record in records] == ["june", "may-a", "may-b"]
 
 
 # Watched pages

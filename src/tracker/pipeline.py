@@ -20,13 +20,19 @@ from tracker.storage import (
     merge_draws,
     merge_news,
     merge_pages,
+    sort_oinp_draws,
 )
 from tracker.tagging import Tagger
 
 type StoredFiles = Mapping[DataFile, JsonObject | None]
 
 # Where each data file keeps its list of records.
-_RECORDS_KEY = {DataFile.NEWS: "items", DataFile.DRAWS: "draws", DataFile.WATCHES: "pages"}
+_RECORDS_KEY = {
+    DataFile.NEWS: "items",
+    DataFile.DRAWS: "draws",
+    DataFile.WATCHES: "pages",
+    DataFile.OINP_DRAWS: "draws",
+}
 
 logger = logging.getLogger(__name__)
 
@@ -154,7 +160,25 @@ def _merge(
         logger.warning("No ee_draws source is configured, so draws.json is not updated")
     else:
         bodies[DataFile.DRAWS] = {"source_url": draws_url, "draws": draws}
+
+    oinp_draws = _oinp_draws(stored, outcomes)
+    if oinp_draws is not None:
+        bodies[DataFile.OINP_DRAWS] = {"draws": oinp_draws}
     return bodies
+
+
+def _oinp_draws(stored: StoredFiles, outcomes: Sequence[_Outcome]) -> list[JsonObject] | None:
+    """Return the content of oinp_draws.json, or `None` if no oinp_draws source is configured.
+
+    Each successful run reads the whole history, so it replaces the stored draws. Otherwise
+    they stay as they were (SPEC P4).
+    """
+    outcome = next((o for o in outcomes if o.source.type is SourceType.OINP_DRAWS), None)
+    if outcome is None:
+        return None
+    if outcome.status is Status.OK:
+        return sort_oinp_draws(outcome.result.oinp_draws)
+    return _records(stored, DataFile.OINP_DRAWS)
 
 
 def _statuses(
@@ -189,11 +213,12 @@ def _new_counts(
 
     News counts only if it survived retention, or old feed entries would count as new on
     every run. A record brought by two sources counts for the first in config order. A
-    watched page counts if it changed.
+    watched page counts if it changed, and an OINP draw if its ID is new.
     """
     kept_news = {record["id"] for record in bodies[DataFile.NEWS]["items"]}
     known_news = {record["id"] for record in _records(stored, DataFile.NEWS)}
     known_rounds = {record["round"] for record in _records(stored, DataFile.DRAWS)}
+    known_oinp = {record["id"] for record in _records(stored, DataFile.OINP_DRAWS)}
     changed_pages = {p["id"] for p in bodies[DataFile.WATCHES]["pages"] if p["changed_in_last_run"]}
 
     counts = {}
@@ -204,7 +229,8 @@ def _new_counts(
         known_news |= new_news
         known_rounds |= new_rounds
         changed = sum(page.id in changed_pages for page in result.pages)
-        counts[outcome.source.id] = len(new_news) + len(new_rounds) + changed
+        new_oinp = {draw.id for draw in result.oinp_draws} - known_oinp
+        counts[outcome.source.id] = len(new_news) + len(new_rounds) + changed + len(new_oinp)
     return counts
 
 

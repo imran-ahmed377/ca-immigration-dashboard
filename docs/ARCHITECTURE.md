@@ -29,14 +29,15 @@ python -m tracker  ──►  tracker.pipeline.run()
 |---|---|---|
 | `__main__.py` | Parse CLI args, set up logging, call `pipeline.run`, map result to exit code | Contain business logic |
 | `config.py` | Load `sources.yaml` into frozen dataclasses; validate fields; raise `ConfigError` | Fetch anything |
-| `errors.py` | Exception hierarchy: `TrackerError` → `ConfigError`, `FetchError`, `ParseError`, `ValidationError` | — |
-| `http.py` | One shared `requests.Session`: User-Agent, timeout, retry/backoff, per-host rate limit | Parse content |
-| `models.py` | Frozen dataclasses `NewsItem`, `Draw`, `PageWatch`, `SourceStatus`, with `to_dict()` | Do I/O |
+| `errors.py` | Exception hierarchy: `TrackerError` → `ConfigError`, `FetchError` (→ `NotFoundError`), `ParseError`, `ValidationError` | — |
+| `http.py` | One shared `requests.Session`: User-Agent, timeout, retry/backoff, per-host rate limit; `NotFoundError` for HTTP 404 and 410 | Parse content |
+| `models.py` | Frozen dataclasses `NewsItem`, `Draw`, `OinpDraw` (with `OinpCutoff`), `PageWatch`, `SourceStatus`, with `to_dict()` | Do I/O |
 | `sources/__init__.py` | `FETCHERS`: the `fetch` function for each source type | — |
 | `sources/base.py` | `Fetcher` protocol and `SourceResult` type | — |
 | `sources/feed.py` | Atom/RSS → `NewsItem` via feedparser | Tag items |
 | `sources/ee_draws.py` | IRCC EE JSON → `Draw`; strict field validation | Write files |
 | `sources/page_watch.py` | HTML → extracted text → hash → `PageWatch` | Decide what changed (storage merge does) |
+| `sources/oinp_draws.py` | Ontario's yearly OINP updates pages → `OinpDraw`; strict reading of each announcement | Write files |
 | `tagging.py` | Whole-word, case-insensitive keyword tagging | Fetch anything |
 | `text.py` | Plain-text helpers shared by sources: whitespace cleanup, word-boundary truncation | Know about any source |
 | `storage.py` | Read existing JSON, merge, dedupe, retention, schema validation, atomic deterministic write | Fetch anything |
@@ -206,3 +207,10 @@ Record new decisions here: date, decision, why, alternatives considered.
 - **D24 (2026-12-16) Release criteria leave out PageSpeed scores.**
   - Owner's decision at the 1.0.0 release: the Lighthouse accessibility score (90 or higher) is no longer a SPEC §7 criterion, and no PageSpeed or Lighthouse score is a requirement. Scores change with Lighthouse versions and test conditions, and the project can't run Lighthouse in CI without adding npm packages.
   - Accessibility is still required by SPEC §6 and checked by `tests/test_site.py`: colour contrast, labels, headings, landmarks, keyboard access to the charts and tables, and the footer links' size. A PageSpeed report is still a useful manual check, as in D23.
+- **D25 (2026-12-17) OINP draws come from Ontario's yearly updates pages, from 2025 on.**
+  - Owner's request: an OINP page like the Express Entry one. Ontario publishes no data file of its draws. Each draw is a few sentences on a yearly "program updates" page, so `sources/oinp_draws.py` reads them with patterns. Like the Express Entry source (F2), it fails as a whole on a draw it can't read, so new wording shows up in `meta.json` instead of as wrong numbers.
+  - From 2025 on, by the owner's choice: the 2020 and 2022–2024 pages answer automated requests with a bot check every time, and the project doesn't work around bot protection. The older pages also use other wording.
+  - Not merged (SPEC §5.5): a successful run replaces every OINP draw. The pages hold the whole history, and IDs come from titles, so a merge would keep a stale copy of any draw whose title Ontario edits. The cost: one unreadable year fails the source, and the stored draws stay as they were until every page reads again.
+  - A missing page for the current year means no draws yet, so January doesn't show an error. `http.py` raises `NotFoundError`, a kind of `FetchError`, for HTTP 404 and 410, so every other source still treats a missing page as a failure.
+  - The `oinp_updates` page watch reads the same page as the current year's OINP draws, so the page is downloaded twice per run, a second apart. Sharing one download would tie two source types together to save one request.
+  - Rejected: fuzzy matching or a language model to read the wording (not deterministic, and new dependencies); storing only the totals (the cut-off of each stream is what visitors look for).

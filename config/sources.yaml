@@ -24,6 +24,15 @@ sources:
     url: "https://www.canada.ca/content/dam/ircc/documents/json/ee_rounds_123_en.json"
     enabled: true
 
+  # One page per year; {year} runs from first_year to the current year.
+  - id: oinp_draws
+    name: OINP draws
+    type: oinp_draws
+    jurisdiction: ontario
+    url: "https://www.ontario.ca/page/{year}-ontario-immigrant-nominee-program-updates"
+    first_year: 2025
+    enabled: true
+
   - id: ircc_high_wage
     name: Express Entry high-wage occupations list
     type: page_watch

@@ -6,13 +6,14 @@ Rules for every source:
 - Save a real response to `tests/fixtures/` and record the verification date below.
 - Store only titles, links, dates, and short source-provided summaries.
 
-## v1 sources
+## Sources
 
 | ID | Name | Type | Status |
 |---|---|---|---|
 | `ircc_news` | IRCC news releases (Atom) | feed | Verified 2026-12-07 |
 | `gc_immigration_topic` | GC news, topic "Immigration and citizenship" (Atom) | feed | Verified 2026-12-07 |
 | `ee_draws` | Express Entry rounds JSON | ee_draws | Verified 2026-12-07, field names confirmed |
+| `oinp_draws` | OINP draws, from ontario.ca's yearly updates pages, 2025 on | oinp_draws | Verified 2026-12-17 (2025 and 2026 pages), wording recorded below. Added after 1.0.0 |
 | `ircc_high_wage` | Express Entry high-wage occupations page | page_watch | Verified 2026-12-07 |
 | `oinp_updates` | 2026 OINP program updates (ontario.ca) | page_watch | Verified and enabled 2026-12-07. The URL changes every year (see notes) |
 | `oinp_main` | OINP main page (ontario.ca) | page_watch | Verified and enabled 2026-12-07 |
@@ -43,6 +44,27 @@ Rules for every source:
   - `round` is stored as text, so rounds `91a` and `91b` stay separate (decided 2026-12-07, SPEC §5.2).
   - The parser also accepts JSON numbers in these fields, in case IRCC stops quoting them. Any other change fails the source (SPEC F2).
   - The file is about 750 KB.
+- **`oinp_draws`:**
+  - One page per year: `https://www.ontario.ca/page/{year}-ontario-immigrant-nominee-program-updates`. The source reads every year from `first_year` (2025) to the current one, so it picks up a new year's page by itself.
+  - Checked on 2026-12-17:
+    - The 2015–2019, 2021, 2025 and 2026 pages load.
+    - The 2020 and 2022–2024 pages answer every automated request, even slow retries, with a bot check: HTTP 307 with a 1,280-byte challenge page and no `Location`. The project doesn't work around it, which is why the source starts at 2025 (ARCHITECTURE D25). The parser reports such a page as "may have answered with its bot check".
+    - The 2027 page doesn't exist yet: HTTP 404. While the current year's page is missing, the source reports no draws for that year.
+  - Layout (2025 and 2026 pages): one `<main>`, whose `h1` is "2025 Ontario Immigrant Nominee Program Updates". Months are `h2`. In 2025 and until July 2026, dates are `h3` and each update is an `h4`, with an `id` such as `april23-0` for a draw. From August 2026, each update is an `h3` that starts with its date, such as "December 1: Ontario Workforce Priority Stream: General draw" (`id="dec1-2"`). The "On this page" list (`.toc__wrapper`) and breadcrumbs (`.breadcrumb-container`) are dropped first, as for the page watches.
+  - 2025: 19 draws, 10,959 invitations. 2026 (to December 1): 27 draws, 16,614 invitations.
+  - Wording of a draw's first sentence: "On April 23, 2026, we issued 539 invitations to apply to candidates who may qualify under the Employer Job Offer: Foreign Worker, International Student or In-Demand Skills streams." Variants seen:
+    - "305 targeted invitations", "an additional 72 targeted invitations", "1063" without a comma;
+    - a number per stream: "674 invitations … Masters Graduate stream and 244 invitations … PhD Graduate stream", added up to 918;
+    - no number at all ("we issued invitations to apply", two draws on June 3, 2025);
+    - stream names misspelled or written differently: "nternational Student", "In Demand Skills".
+  - Wording of the score cut-offs, one sentence each:
+    - 2026, score first: "Candidates with a score of 50 and above received an invitation under the Foreign Worker stream, and 80 and above under the International Student stream."
+    - 2025, stream first: "Candidates only received an invitation under the Employer Job Offer: Foreign Worker stream if they had a score of 49 and above, and under the Employer Job Offer: International Student stream if they had a score of 73 and above, …"
+    - No stream named, for a draw with one stream: "Candidates with a score of 43 and above received an invitation."
+    - Groups: "Candidates in agriculture-related occupations with a score of 35 …", and for the Ontario Workforce Priority stream one cut-off per TEER range: "Candidates with a score of 89 and a job offer in one of the following TEER 0–3 … codes received an invitation to apply".
+  - June 3, 2025: the scores of the healthcare draw sit under the next heading, "Health occupations". Several 2025 draws give no score at all.
+  - Sections that aren't draws, and are skipped: nomination allocations, program changes, the "2024 OINP results", and notices such as "No further invitations will be issued". The June 25, 2026 redesign replaced the eight earlier streams with the Ontario Workforce Priority stream.
+  - The `oinp_updates` page watch reads the current year's page too.
 - **Page watches:**
   - canada.ca and ontario.ca pages put content in `<main>`. Both watched pages have exactly one `<main>` (2026-12-07).
   - Two downloads a minute apart gave the same hash of the `<main>` text.
@@ -85,6 +107,15 @@ sources:
     type: ee_draws
     jurisdiction: federal
     url: "https://www.canada.ca/content/dam/ircc/documents/json/ee_rounds_123_en.json"
+    enabled: true
+
+  # One page per year; {year} runs from first_year to the current year.
+  - id: oinp_draws
+    name: OINP draws
+    type: oinp_draws
+    jurisdiction: ontario
+    url: "https://www.ontario.ca/page/{year}-ontario-immigrant-nominee-program-updates"
+    first_year: 2025
     enabled: true
 
   - id: ircc_high_wage
@@ -157,3 +188,4 @@ The draws section and the footer of `site/index.html` link to official pages for
 | 2026-12-07 | oinp_main | Page loads; one `<main>`; hash stable across two downloads; links to the 2026 updates page; excerpt saved; enabled | Claude |
 | 2026-12-07 | IRCC newsroom (site link) | Page loads; its news list comes from the same api.io.canada.ca feeds as `ircc_news` | Claude |
 | 2026-12-07 | Express Entry rounds page (site link) | HTTP 200 with no redirect; lists every round with date, type, invitations, and CRS cut-off | Claude |
+| 2026-12-17 | oinp_draws | Yearly pages 2015–2027 requested: 2015–2019, 2021, 2025 and 2026 load; 2020 and 2022–2024 give a bot check; 2027 is a 404. Every draw on the 2025 and 2026 pages read and totals checked against the text; excerpts saved | Claude |

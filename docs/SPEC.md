@@ -1,6 +1,6 @@
 # Product Specification: Canada Immigration Dashboard
 
-Status: v1, released as 1.0.0 · Owner: <IMRAN AHMED> · Last updated: 2026-12-16
+Status: v1, released as 1.0.0; Milestone 6 (OINP draws) in progress · Owner: <IMRAN AHMED> · Last updated: 2026-12-17
 
 ## 1. Overview
 Canadian immigration rules, draws, and provincial programs change often, and the
@@ -16,6 +16,7 @@ what changed and when, and links back to the official source for every item.
 - G3: Detect and highlight when key official pages change (e.g., OINP updates, high-wage occupations list).
 - G4: Update automatically once a day with no manual work.
 - G5: Cost $0 to run (GitHub Actions + GitHub Pages only).
+- G6 (added after 1.0.0): Show OINP draws (date, streams, invitations, score cut-offs) from 2025 on.
 
 ### Non-goals (v1)
 - Not legal or immigration advice. No eligibility verdicts, no CRS calculator.
@@ -56,6 +57,15 @@ A different hash from the previous run means the page changed (§5.3). The first
 - Title and summary are searched separately, so a phrase can't match across the two. Spaces in a phrase match any whitespace.
 - Tags are listed in config order.
 
+**F5: OINP draws.** Read Ontario's yearly "Ontario Immigrant Nominee Program Updates" pages (`type: oinp_draws`), one per year from the source's `first_year` to the current year (UTC). The source's `url` holds `{year}` where each page's year goes. Each draw announced on a page becomes an OinpDraw (§5.5). The wording the pages use is recorded in `docs/DATA_SOURCES.md`.
+- A section is a heading (`h2` to `h4`) and what follows it, up to the next heading. A section is a draw when it says "On <Month D, YYYY>, we issued …".
+- The draw's invitations are the sum of every "N invitations to apply" in the sentences that issue invitations, because one announcement can give a number per stream. With no number, the draw has none.
+- Streams are recognized by name (§5.5). Each sentence with a "score of N" that says who received an invitation gives a cut-off for the stream it names, or for the draw's only stream when it names none. "TEER a–b", or "Candidates in X with a score", names the group the cut-off applies to.
+- A section that gives only scores belongs to the draw just above it.
+- The page must have one `<main>` whose `h1` names its year; ontario.ca sometimes answers with a bot check instead. That, a section that reports invitations in unknown wording, a draw without a known stream or a date in the page's year, a score that names no stream in a draw with several, or a number out of range fails the whole source, and the stored OINP draws stay as they were (P4).
+- While this year's page doesn't exist (HTTP 404 or 410), the year has no draws. A missing page for an earlier year fails the source.
+- Only one `oinp_draws` source can be configured.
+
 ### 4.2 Pipeline behaviour
 
 **P1: CLI.**
@@ -71,8 +81,9 @@ python -m tracker [--source ID ...] [--dry-run] [--log-level {DEBUG,INFO,WARNING
 **P2: Merge and dedupe.** Load the existing `site/data/*.json` first, merge new records into it, then write it back.
 - News is deduplicated by `id` (§5.1). The first-seen record is kept, and tags from a later duplicate are merged into it.
 - Draws are deduplicated by `round`. Values from the newest fetch win.
+- OINP draws are not merged: each successful run of the `oinp_draws` source replaces them all (§5.5).
 
-**P3: Retention.** Keep news items from the last 365 days, with a maximum of 1,000 items, dropping the oldest first. Keep all draws.
+**P3: Retention.** Keep news items from the last 365 days, with a maximum of 1,000 items, dropping the oldest first. Keep all draws, Express Entry and OINP.
 
 **P4: Failure isolation.** Each source runs inside its own error boundary. A failing source:
 - is logged with the reason,
@@ -225,9 +236,48 @@ All timestamps are ISO 8601 UTC with a `Z` suffix. Dates without a time use `YYY
 - `new_items` counts what this run added to the site:
   - news items that weren't stored before and survived retention (P3), credited to the first source in config order if two sources return the same item,
   - draws whose round wasn't stored before,
+  - OINP draws whose `id` wasn't stored before,
   - 1 for a watched page that changed.
 - `error` is the failure's message. For an unexpected error (a bug), it is only `Unexpected error (<type>)`, and the details go to the log.
-- `sources` lists the configured sources in config order. When a source is removed from the config, its watched page is dropped from `watches.json`, while its news and draws stay until retention removes them.
+- `sources` lists the configured sources in config order. When a source is removed from the config, its watched page is dropped from `watches.json`, while its news and draws stay until retention removes them. Without an `oinp_draws` source, `oinp_draws.json` is not written, so it keeps its last content.
+
+### 5.5 `site/data/oinp_draws.json`
+```json
+{
+  "generated_at": "2026-12-17T10:23:00Z",
+  "draws": [
+    {
+      "id": "2026-12-01-ontario-workforce-priority-stream-general-draw",
+      "date": "2026-12-01",
+      "title": "Ontario Workforce Priority Stream: General draw",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#dec1-2",
+      "invitations": 1798,
+      "streams": ["workforce-priority"],
+      "cutoffs": [
+        {"stream": "workforce-priority", "score": 97, "group": "TEER 0–3"}
+      ]
+    }
+  ]
+}
+```
+- `id`: the date, then the title in lowercase with each run of other characters replaced by `-`, cut to 80 characters. A repeat on the same page gets `-2`, `-3`, and so on.
+- `title`: the section's heading without a leading date such as "December 1: ", at most 200 characters.
+- `url`: the yearly page, with the heading's anchor when it has one.
+- `invitations`: an integer, or `null` when the announcement gives no number.
+- `streams`: stream IDs in the order the announcement names them, then any stream that only a cut-off names. At least one.
+
+  | ID | Stream |
+  |---|---|
+  | `foreign-worker` | Employer Job Offer: Foreign Worker |
+  | `international-student` | Employer Job Offer: International Student |
+  | `in-demand-skills` | Employer Job Offer: In-Demand Skills |
+  | `masters-graduate` | Masters Graduate |
+  | `phd-graduate` | PhD Graduate |
+  | `workforce-priority` | Ontario Workforce Priority |
+
+- `cutoffs`: the lowest score invited, per stream and group, in the order the announcement gives them, without repeats. Empty when it gives none. `score` is 0 to 1,200. `group` (at most 80 characters) is left out when the whole stream shares one cut-off.
+- Draws are sorted by `date` descending, then `id`.
+- The file is not merged (P2): a successful run replaces every draw, because the yearly pages hold the whole history and Ontario sometimes edits an announcement. The file is written only while an `oinp_draws` source is configured.
 
 ## 6. Non-functional requirements
 - **Reliability:** One broken source never breaks the site (P4).

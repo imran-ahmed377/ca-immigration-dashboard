@@ -39,7 +39,7 @@ python -m http.server 8000 --directory site           # preview at http://localh
 ## Project layout
 ```
 src/tracker/          pipeline package (see docs/ARCHITECTURE.md)
-  sources/            one module per source type: feed, ee_draws, page_watch
+  sources/            one module per source type: feed, ee_draws, page_watch, oinp_draws
 config/sources.yaml   registry of sources; adding a source should mostly be config
 schemas/              JSON Schemas for every file in site/data/
 site/                 static website: index.html, assets/, data/

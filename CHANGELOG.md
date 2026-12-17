@@ -5,6 +5,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning: [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- OINP draws source, which reads every draw on Ontario's yearly program updates pages from 2025 on (date, streams, invitations and score cut-offs) into `site/data/oinp_draws.json`.
 
 ## [1.0.0] - 2026-12-16
 ### Added

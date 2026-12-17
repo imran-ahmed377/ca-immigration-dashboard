@@ -12,16 +12,37 @@ from pathlib import Path
 import pytest
 
 import tracker.__main__ as cli
-from tracker.config import load_config
+from tracker.config import YEAR_PLACEHOLDER, SourceType, load_config
 from tracker.errors import FetchError
 
 REPO = Path(__file__).parents[1]
 FIXTURES = Path(__file__).parent / "fixtures"
 CONFIG = load_config(REPO / "config" / "sources.yaml")
 NOW = dt.datetime(2026, 12, 7, 12, 0, tzinfo=dt.UTC)
-RESPONSES: dict[str, bytes | Exception] = {
-    source.url: next(FIXTURES.glob(f"{source.id}.*")).read_bytes() for source in CONFIG.sources
-}
+# NOW falls in 2026, so the oinp_draws source reads the pages of 2025 and 2026.
+OINP_YEARS = (2025, 2026)
+
+
+def _saved_responses() -> dict[str, bytes | Exception]:
+    """Return the saved response for every URL the configured sources request at NOW.
+
+    The oinp_updates page watch reads the 2026 OINP page too, and gets the same response.
+    """
+    responses: dict[str, bytes | Exception] = {
+        source.url: next(FIXTURES.glob(f"{source.id}.*")).read_bytes()
+        for source in CONFIG.sources
+        if source.type is not SourceType.OINP_DRAWS
+    }
+    for source in CONFIG.sources:
+        if source.type is SourceType.OINP_DRAWS:
+            for year in OINP_YEARS:
+                url = source.url.replace(YEAR_PLACEHOLDER, str(year))
+                responses[url] = (FIXTURES / f"oinp_draws_{year}.html").read_bytes()
+    return responses
+
+
+# The saved response for each URL the configured sources request.
+RESPONSES = _saved_responses()
 
 
 class FakeHttp:
@@ -73,11 +94,11 @@ def _statuses(workdir: Path) -> dict[str, str]:
 
 
 def test_main_full_run_writes_every_file_and_returns_0(workdir: Path, http: FakeHttp) -> None:
-    """With no options, every source runs and all four files are written."""
+    """With no options, every source runs and all five files are written."""
     assert cli.main([], now=NOW) == 0
 
     written = sorted(path.name for path in (workdir / "site" / "data").iterdir())
-    assert written == ["draws.json", "meta.json", "news.json", "watches.json"]
+    assert written == ["draws.json", "meta.json", "news.json", "oinp_draws.json", "watches.json"]
     assert set(_statuses(workdir).values()) == {"ok"}
 
 
@@ -106,7 +127,7 @@ def test_main_dry_run_fetches_but_writes_nothing(workdir: Path, http: FakeHttp) 
     """`--dry-run` does everything except write, so not even the data folder appears."""
     assert cli.main(["--dry-run"], now=NOW) == 0
 
-    assert len(http.urls) == len(CONFIG.sources)
+    assert set(http.urls) == set(RESPONSES)
     assert not (workdir / "site").exists()
 
 

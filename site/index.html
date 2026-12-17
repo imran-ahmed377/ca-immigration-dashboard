@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <!--
-  Canada Immigration Dashboard: the site's only page (SPEC §4.3).
+  Canada Immigration Dashboard: the Express Entry page, and the site's home (SPEC §4.3).
   This file holds the structure. assets/app.js fills each section from the JSON in data/.
   Every section starts in its loading state, so the page makes sense before the data arrives.
+  The header and footer are the same on oinp.html; tests/test_site.py checks the footer.
 -->
 <html lang="en">
 <head>
@@ -48,6 +49,13 @@
         <p class="last-updated">Last updated: <time id="last-updated" class="nowrap">loading…</time></p>
       </div>
     </div>
+    <!-- The switch between the two program pages. Both pages carry it, marking their own. -->
+    <nav class="container page-switch-wrap" aria-label="Programs">
+      <ul class="page-switch">
+        <li><a href="./" aria-current="page">Express Entry</a></li>
+        <li><a href="oinp.html">OINP</a></li>
+      </ul>
+    </nav>
   </header>
 
   <div id="health-banner" class="container" role="alert" hidden>

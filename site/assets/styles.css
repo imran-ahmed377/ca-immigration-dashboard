@@ -89,6 +89,9 @@
   --content-width: 64rem;
   --table-min-width: 36rem;
   --draws-reserve: 68rem;
+  --oinp-reserve: 120rem;
+  --switch-min-width: 7.5rem;
+  --cutoff-column: 17rem;
   --scroll-cover: 2.5rem;
   --scroll-shadow: 0.875rem;
   --snippet-lines: 4;
@@ -228,6 +231,49 @@ a {
   color: var(--color-muted);
 }
 
+/*
+  The switch between the program pages: two links shown as a segmented control. The current
+  page's link is raised, bold and blue, and aria-current tells screen readers the same.
+*/
+.page-switch-wrap {
+  margin-top: var(--space-4);
+}
+
+.page-switch {
+  display: inline-grid;
+  grid-auto-columns: minmax(var(--switch-min-width), 1fr);
+  grid-auto-flow: column;
+  gap: 2px;
+  margin: 0;
+  padding: 2px;
+  list-style: none;
+  border-radius: var(--radius-control);
+  background: var(--color-fill);
+}
+
+.page-switch a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-target);
+  padding: 0 var(--space-4);
+  border-radius: calc(var(--radius-control) - 2px);
+  color: var(--color-text);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.page-switch a:hover {
+  text-decoration: underline;
+}
+
+.page-switch a[aria-current="page"] {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
 /* Banners: warnings that apply to the whole page, as rounded cards. */
 .banner {
   margin: var(--space-2) 0 0;
@@ -277,13 +323,21 @@ a {
 }
 
 /*
-  While the draws load, their message sits in an empty card about the height of the 10 rows
-  and the count below them, so the sections underneath don't jump down when the rows arrive
-  (layout shift). --draws-reserve is measured from the real table at each layout
-  (ARCHITECTURE D23).
+  While a draws table loads, its message sits in an empty card about the height of the 10
+  rows and the count below them, so the sections underneath don't jump down when the rows
+  arrive (layout shift). --draws-reserve and --oinp-reserve are measured from the real
+  tables at each layout (ARCHITECTURE D23).
 */
 .section-draws .state-loading {
   min-height: var(--draws-reserve);
+}
+
+.section-oinp .state-loading {
+  min-height: var(--oinp-reserve);
+}
+
+.section-draws .state-loading,
+.section-oinp .state-loading {
   margin: 0;
   padding: var(--space-4);
   border-radius: var(--radius-card);
@@ -472,6 +526,65 @@ tbody th {
   color: var(--color-accent);
   font-weight: 700;
   text-align: center;
+}
+
+/*
+  OINP draws: the title, linked to Ontario's announcement, labels each row. The last column
+  lists each stream with its lowest score in a pill, or "Not published".
+*/
+.oinp-table th,
+.oinp-table td {
+  vertical-align: top;
+}
+
+.oinp-table tbody th {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* Every title in the column is a link, so the colour marks it, and hover underlines it. */
+.oinp-title a {
+  text-decoration: none;
+}
+
+.oinp-title a:hover {
+  text-decoration: underline;
+}
+
+.oinp-cutoffs {
+  min-width: var(--cutoff-column);
+}
+
+.cutoff-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cutoff-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.cutoff-name {
+  flex: 1;
+}
+
+.cutoff-group,
+.not-published {
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+
+/* A score or "Not published" stays on one line; the stream's name wraps instead. */
+.cutoff-list .score,
+.not-published {
+  flex: none;
+  white-space: nowrap;
 }
 
 /* Watched pages: an icon tile for the jurisdiction, beside the page's details. */
@@ -1030,7 +1143,7 @@ tbody th {
 
 /*
   Phones and small tablets: each draw becomes a small card row, so all five values fit
-  without scrolling sideways. Round and date go on top in small capitals, the category
+  without scrolling sideways. OINP draws get the same treatment, with their own layout. Round and date go on top in small capitals, the category
   below them, then the invitations, with the CRS cut-off pill on the right. The column
   headings stay for screen readers only. These rules apply below the wide layout's
   breakpoint, so the desktop table needs nothing undone.
@@ -1041,16 +1154,20 @@ tbody th {
   }
 
   .draws-table,
-  .draws-table tbody {
+  .draws-table tbody,
+  .oinp-table,
+  .oinp-table tbody {
     display: block;
     min-width: 0;
   }
 
-  .draws-table caption {
+  .draws-table caption,
+  .oinp-table caption {
     display: block;
   }
 
-  .draws-table thead {
+  .draws-table thead,
+  .oinp-table thead {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1070,20 +1187,25 @@ tbody th {
     padding: var(--space-3) var(--space-4);
   }
 
-  .draws-table tbody tr + tr {
+  .draws-table tbody tr + tr,
+  .oinp-table tbody tr + tr {
     border-top: 1px solid var(--color-separator);
   }
 
   .draws-table th,
   .draws-table td,
-  .draws-table tbody tr + tr > * {
+  .draws-table tbody tr + tr > *,
+  .oinp-table th,
+  .oinp-table td,
+  .oinp-table tbody tr + tr > * {
     padding: 0;
     border-top: 0;
     text-align: left;
   }
 
   .draws-table .draw-round,
-  .draws-table .draw-date {
+  .draws-table .draw-date,
+  .oinp-table .oinp-date {
     color: var(--color-muted);
     font-size: var(--text-eyebrow);
     font-weight: 600;
@@ -1118,8 +1240,42 @@ tbody th {
     text-align: center;
   }
 
-  .draws-table .cell-label {
+  .draws-table .cell-label,
+  .oinp-table .cell-label {
     display: inline;
+  }
+
+  /* An OINP draw: date and invitations on top, then the title, then each stream's score. */
+  .oinp-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "date invitations"
+      "title title"
+      "cutoffs cutoffs";
+    gap: var(--space-1) var(--space-2);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .oinp-table .oinp-date {
+    grid-area: date;
+  }
+
+  .oinp-table .oinp-invitations {
+    grid-area: invitations;
+    color: var(--color-muted);
+    font-size: var(--text-small);
+    text-align: right;
+  }
+
+  .oinp-table .oinp-title {
+    grid-area: title;
+  }
+
+  .oinp-table .oinp-cutoffs {
+    grid-area: cutoffs;
+    min-width: 0;
+    margin-top: var(--space-1);
   }
 
   .draws-table .draw-score .cell-label {
@@ -1136,6 +1292,7 @@ tbody th {
 @media (min-width: 48rem) {
   :root {
     --draws-reserve: 42.5rem;
+    --oinp-reserve: 72rem;
   }
 
   .container {

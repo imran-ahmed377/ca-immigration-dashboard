@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<!--
+  Canada Immigration Dashboard: the OINP page (SPEC W8).
+  This file holds the structure. assets/oinp-app.js fills it from the JSON in data/.
+  Every section starts in its loading state, so the page makes sense before the data arrives.
+  The header and footer are the same on index.html; tests/test_site.py checks the footer.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Only this site's own files may load. Feed text is untrusted, so this backs up the textContent rule. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Ontario Immigrant Nominee Program (OINP) draws since 2025: invitations and the lowest score in each stream, from Ontario's official updates pages.">
+  <title>OINP draws · Canada Immigration Dashboard</title>
+  <!-- The PNG is for browsers without SVG icons; its sizes attribute lets the others prefer the SVG. -->
+  <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="module" src="assets/oinp-app.js"></script>
+  <!-- Fetch every module oinp-app.js imports at once, not one level of imports at a time, so
+       the data requests start sooner. tests/test_site.py keeps this list in step with the imports. -->
+  <link rel="modulepreload" href="assets/data.js">
+  <link rel="modulepreload" href="assets/dom.js">
+  <link rel="modulepreload" href="assets/format.js">
+  <link rel="modulepreload" href="assets/health.js">
+  <link rel="modulepreload" href="assets/loader.js">
+  <link rel="modulepreload" href="assets/oinp-data.js">
+  <link rel="modulepreload" href="assets/oinp-render.js">
+  <link rel="modulepreload" href="assets/paging.js">
+  <link rel="modulepreload" href="assets/status.js">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="app-icon" aria-hidden="true">CA</div>
+      <div>
+        <p class="eyebrow">Unofficial · Updated daily</p>
+        <h1>Canada Immigration Dashboard</h1>
+        <p class="tagline">Ontario Immigrant Nominee Program draws, from Ontario's official updates pages, checked every day.</p>
+        <p class="last-updated">Last updated: <time id="last-updated" class="nowrap">loading…</time></p>
+      </div>
+    </div>
+    <!-- The switch between the two program pages. Both pages carry it, marking their own. -->
+    <nav class="container page-switch-wrap" aria-label="Programs">
+      <ul class="page-switch">
+        <li><a href="./">Express Entry</a></li>
+        <li><a href="oinp.html" aria-current="page">OINP</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div id="health-banner" class="container" role="alert" hidden>
+    <p id="health-message" class="banner">Some data may be out of date, so recent changes may be missing.</p>
+  </div>
+
+  <noscript>
+    <div class="container">
+      <p class="banner">This page needs JavaScript to show its data. The official sources are listed at the bottom of the page.</p>
+    </div>
+  </noscript>
+
+  <main id="content" class="container">
+    <section id="oinp-draws" class="section section-oinp" aria-labelledby="oinp-draws-heading">
+      <div class="section-header">
+        <h2 id="oinp-draws-heading">OINP draws</h2>
+        <!-- oinp-render.js points this at the newest draw's yearly updates page. -->
+        <a id="oinp-source-link" class="see-all" href="https://www.ontario.ca/page/ontario-immigrant-nominee-program-oinp">See all<span class="visually-hidden"> OINP updates on ontario.ca</span></a>
+      </div>
+      <p class="section-intro">Every draw since January 2025, as Ontario announces it, with the lowest score invited in each stream.</p>
+      <p id="oinp-draws-state" class="state state-loading" role="status">Loading OINP draws…</p>
+      <div id="oinp-table-wrap" class="card table-scroll" role="region" aria-labelledby="oinp-caption" tabindex="0" hidden>
+        <!-- The roles and the name repeat what the elements give, because some browsers stop
+             reporting a table to screen readers once it is restyled, as the phone layout does. -->
+        <table class="oinp-table" role="table" aria-labelledby="oinp-caption">
+          <caption id="oinp-caption">The most recent OINP draws</caption>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">Date</th>
+              <th scope="col" role="columnheader">Draw</th>
+              <th scope="col" role="columnheader" class="numeric">Invitations</th>
+              <th scope="col" role="columnheader">Lowest score by stream</th>
+            </tr>
+          </thead>
+          <tbody id="oinp-rows" role="rowgroup"></tbody>
+        </table>
+      </div>
+      <div class="list-footer">
+        <p id="oinp-draws-count" class="result-count" role="status" hidden></p>
+        <button type="button" id="oinp-draws-more" class="more-button" hidden>View more<span class="visually-hidden"> OINP draws</span></button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="disclaimer"><strong>Not legal advice. Always confirm on the official source.</strong></p>
+      <p>Every item links to its official source. This site keeps only titles, links, dates, and short summaries.</p>
+      <h2>Data sources</h2>
+      <ul class="source-list">
+        <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/news.html">IRCC newsroom</a></li>
+        <li><a href="https://api.io.canada.ca/io-server/gc/news/en/v2?topic=immigrationandcitizenship&amp;sort=publishedDate&amp;orderBy=desc&amp;publishedDate%3E=2021-10-25&amp;pick=100&amp;format=atom">Government of Canada news on immigration and citizenship (Atom feed)</a></li>
+        <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds.html">Express Entry rounds of invitations</a></li>
+        <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/check-score/high-wage.html">Express Entry high-wage occupations</a></li>
+        <li><a href="https://www.ontario.ca/page/ontario-immigrant-nominee-program-oinp">Ontario Immigrant Nominee Program (OINP)</a></li>
+      </ul>
+      <p class="credits">Content from canada.ca: Government of Canada. This site is not an official version and is not endorsed by the Government of Canada. Content from ontario.ca: © King's Printer for Ontario.</p>
+      <p class="credits">Source code: <a href="https://github.com/imran-ahmed377/ca-immigration-dashboard">github.com/imran-ahmed377/ca-immigration-dashboard</a></p>
+    </div>
+  </footer>
+</body>
+</html>

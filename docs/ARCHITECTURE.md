@@ -21,7 +21,7 @@ python -m tracker  ──►  tracker.pipeline.run()
                               ▼
                         site/data/*.json
                               ▼
-         site/index.html + site/assets/app.js (fetch + render in browser)
+  site/index.html + assets/app.js, site/oinp.html + assets/oinp-app.js (fetch + render)
 ```
 
 ## Modules (`src/tracker/`)
@@ -59,12 +59,16 @@ python -m tracker  ──►  tracker.pipeline.run()
 - **Test style:** Arrange / Act / Assert, one behaviour per test, names like `test_<unit>_<condition>_<expected>`.
 
 ## Frontend (`site/`)
-- `index.html`: semantic structure for the W1–W6 sections in SPEC §4.3
+- `index.html`: the Express Entry page, with the W1–W7 sections in SPEC §4.3
+- `oinp.html`: the OINP page (W8), with the same header, switch, banner and footer
 - `assets/app.js`: entry module; lists the page's data files and the render function for each section, and connects the news filters
 - `assets/loader.js`: loads a page's data files in parallel, with a timeout, and fills each part of the page as its own file arrives; one failing file or part leaves the others alone
 - `assets/status.js`: "Last updated" and the out-of-date banner from `meta.json`, and the loading, empty and error states of every section
 - `assets/render.js`: one render function per section, plus its empty and error messages; checks every record before showing it
 - `assets/data.js`: checks for untrusted records shared by every page: lists, text, counts, safe link URLs (pure functions)
+- `assets/oinp-app.js`: entry module of the OINP page; lists its data files and what each fills
+- `assets/oinp-render.js`: the OINP draws table, 10 at a time, and its states
+- `assets/oinp-data.js`: stream names, which OINP draws are complete, and the lines of a draw's cut-off column (pure functions)
 - `assets/filters.js`: filter state ↔ URL query string, and matching news items against filters. Pure functions, except three small helpers that read and write the form
 - `assets/format.js`: date and number formatting via `Intl`
 - `assets/watches.js`: the order of the watched pages list, and which changes count as recent (pure functions)
@@ -217,3 +221,8 @@ Record new decisions here: date, decision, why, alternatives considered.
   - A missing page for the current year means no draws yet, so January doesn't show an error. `http.py` raises `NotFoundError`, a kind of `FetchError`, for HTTP 404 and 410, so every other source still treats a missing page as a failure.
   - The `oinp_updates` page watch reads the same page as the current year's OINP draws, so the page is downloaded twice per run, a second apart. Sharing one download would tie two source types together to save one request.
   - Rejected: fuzzy matching or a language model to read the wording (not deterministic, and new dependencies); storing only the totals (the cut-off of each stream is what visitors look for).
+- **D26 (2026-12-17) The OINP draws get a page of their own, with a switch between the two pages.**
+  - Owner's choice: a separate page, `oinp.html`, rather than more sections on the home page, so each page stays about one program. A switch of two links under the header leads between them. Links, not buttons, because each choice is a page with its own address; the current one has `aria-current="page"`. The news and watched pages stay on the home page.
+  - The site has no build step (D2), so the header and footer are written out in both pages. `tests/test_site.py` checks that the footers match, and runs the checks that apply to any page on both. The shared code moved into `data.js`, `status.js` and `loader.js`, so the OINP page doesn't load the Express Entry modules.
+  - One row per draw, with its title as the row header: a draw has no number of its own, and its title says who was invited. The last column lists every stream of the draw with its lowest score. A stream whose score the announcement leaves out still shows, as "Not published", so a missing score isn't mistaken for a missing stream.
+  - The loading card holds 120rem on phones and 72rem from 48rem up, measured as in D23 at 412 and 1350 px wide with the draws of 2025 and 2026. Ten OINP draws are taller than the screen at both sizes, so any later difference moves only content that is off screen.

@@ -106,7 +106,8 @@ python -m tracker [--source ID ...] [--dry-run] [--log-level {DEBUG,INFO,WARNING
 - `1`: no source succeeded (every selected source failed or was skipped), or validation failed.
 - `2`: bad CLI usage or invalid config.
 
-### 4.3 Website (single page, `site/index.html`)
+### 4.3 Website (`site/index.html` and `site/oinp.html`)
+The Express Entry page (`index.html`, W1–W7) is the home page. The OINP page (`oinp.html`, W8) has the same header, banner and footer, so W1, W5 and W6 apply to both.
 
 **W1: Status header.** Shows "Last updated" in the visitor's local time, with the ISO timestamp in a `title` attribute. Shows a warning banner if any enabled source's `last_success_at` is older than 48 hours. In `meta.json` a disabled source has status `skipped`, so the page checks only sources with status `ok` or `error`. A source that never succeeded (`last_success_at` is `null`) counts as out of date. Age is measured from the visitor's current time, so the banner also appears when the whole pipeline has stopped running.
 
@@ -132,6 +133,13 @@ All filters apply together. The list shows the 10 newest matching items, and a "
 - the last 12 months by program, largest number of invitations first, with each program's number of rounds.
 
 Program names are grouped by keyword, with IRCC's version labels removed, and an unknown name counts as an "Other targeted round". Every chart has a one-sentence summary and a "Show as table" view with all its values, so neither colour nor a tooltip is the only way to read it. The chart choices are not kept in the URL.
+
+**W8: OINP page.** A second page, `oinp.html`, for the OINP draws in `oinp_draws.json` (§5.5).
+- Under the header of both pages, a switch of two links, "Express Entry" and "OINP", leads to each page and marks the current one (`aria-current="page"`).
+- A table of the 10 most recent draws: the date, the draw's title linked to its announcement on ontario.ca, the invitations, and each stream with the lowest score invited, and its group (such as "TEER 0–3") when it has one. Where the announcement gives no number or no score, the table says "Not published". Draws on the same day are in ID order, as stored.
+- Below it, a count ("Showing 10 of 46 draws") and a "View more" button that adds the next 10 draws each time, as in W2.
+- A "See all" link goes to the yearly updates page of the newest draw, or to the main OINP page until the draws load.
+- On phones every value stays visible without scrolling sideways: each draw shows as a card (date and invitations, then the title, then the streams and scores).
 
 ### 4.4 Automation
 

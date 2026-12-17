@@ -14,9 +14,9 @@ from bs4 import BeautifulSoup
 
 SITE_DIR = Path(__file__).parents[1] / "site"
 ASSETS_DIR = SITE_DIR / "assets"
-INDEX_HTML = SITE_DIR / "index.html"
 STYLES_CSS = ASSETS_DIR / "styles.css"
-ENTRY_MODULE = "assets/app.js"
+# Each page and the module that fills it.
+PAGES = {"index.html": "app.js", "oinp.html": "oinp-app.js"}
 
 SCRIPTS = sorted(ASSETS_DIR.glob("*.js"))
 SCRIPT_IDS = [script.name for script in SCRIPTS]
@@ -38,6 +38,8 @@ IMPORT_SOURCE = re.compile(r"^\s*(?:import|export)\b[^;]*?\bfrom\s+\"([^\"]+)\""
 ID_OBJECT = re.compile(
     r"const (?:IDS|SECTIONS) = Object\.freeze\(\{(?P<body>.*?)\n\}\);", re.DOTALL
 )
+# A single section's ids written on one line, as in oinp-render.js.
+SECTION_OBJECT = re.compile(r"const SECTION = Object\.freeze\(\{(?P<body>[^}]*)\}\);")
 STRING_LITERAL = re.compile(r"\"([^\"]*)\"")
 # element("tag", "class", ...), svgElement(...) and cell(content, "class") are the helpers
 # in dom.js and render.js. A template string's fixed start counts too, such as the
@@ -69,16 +71,30 @@ def _parameter_names(params: str) -> list[str]:
     return [name for name in names if name]
 
 
+def _modules(entry: str) -> list[Path]:
+    """Return a page's entry module and every module it imports, directly or not."""
+    found = {entry}
+    todo = [entry]
+    while todo:
+        for source in IMPORT_SOURCE.findall(_source(ASSETS_DIR / todo.pop())):
+            name = source.removeprefix("./")
+            if name not in found:
+                found.add(name)
+                todo.append(name)
+    return [ASSETS_DIR / name for name in sorted(found)]
+
+
 def test_there_are_scripts() -> None:
     """The glob finds the modules, so the parametrized tests below aren't empty."""
-    assert ENTRY_MODULE.split("/")[1] in SCRIPT_IDS
+    assert set(PAGES.values()) <= set(SCRIPT_IDS)
 
 
-def test_page_loads_the_entry_module_as_a_module() -> None:
-    """index.html loads app.js as an ES module, the only script it loads."""
-    page = BeautifulSoup(INDEX_HTML.read_text(encoding="utf-8"), "html.parser")
+@pytest.mark.parametrize(("name", "entry"), PAGES.items())
+def test_page_loads_the_entry_module_as_a_module(name: str, entry: str) -> None:
+    """Each page loads its entry module as an ES module, the only script it loads."""
+    page = BeautifulSoup((SITE_DIR / name).read_text(encoding="utf-8"), "html.parser")
     scripts = page.find_all("script")
-    assert [(s.get("src"), s.get("type")) for s in scripts] == [(ENTRY_MODULE, "module")]
+    assert [(s.get("src"), s.get("type")) for s in scripts] == [(f"assets/{entry}", "module")]
 
 
 @pytest.mark.parametrize("script", SCRIPTS, ids=SCRIPT_IDS)
@@ -109,9 +125,8 @@ def test_module_has_no_debug_logging(script: Path) -> None:
 def test_every_function_has_jsdoc_with_params_and_returns(script: Path) -> None:
     """Every function documents each parameter and its return type (frontend rules)."""
     source = _source(script)
-    declarations = list(DECLARATION.finditer(source))
-    assert declarations
-    for found in declarations:
+    # An entry module may only list its data files, with no function of its own.
+    for found in DECLARATION.finditer(source):
         doc = _jsdoc_before(source, found.start())
         assert doc is not None, f"{found['name']} has no JSDoc comment"
         if found["kind"] == "class":
@@ -129,18 +144,27 @@ def test_imports_are_relative_and_exist(script: Path) -> None:
         assert (script.parent / source).is_file(), source
 
 
-def test_element_ids_used_by_scripts_exist_in_the_page() -> None:
-    """Every id the scripts look up is on the page, so no section fails to render."""
-    page = BeautifulSoup(INDEX_HTML.read_text(encoding="utf-8"), "html.parser")
+@pytest.mark.parametrize(("name", "entry"), PAGES.items())
+def test_element_ids_used_by_scripts_exist_in_the_page(name: str, entry: str) -> None:
+    """Every id the page's modules look up is on the page, so no section fails to render."""
+    page = BeautifulSoup((SITE_DIR / name).read_text(encoding="utf-8"), "html.parser")
     page_ids = {str(element["id"]) for element in page.find_all(id=True)}
     used: set[str] = set()
-    for script in SCRIPTS:
+    for script in _modules(entry):
         source = _source(script)
         used.update(re.findall(r"getElementById\(\s*\"([\w-]+)\"", source))
         for block in ID_OBJECT.finditer(source):
             used.update(STRING_LITERAL.findall(block["body"]))
+        # A section's ids, such as { state: "oinp-draws-state", content: "oinp-table-wrap" }.
+        for block in SECTION_OBJECT.finditer(source):
+            used.update(STRING_LITERAL.findall(block["body"]))
     assert used, "no ids found; has the IDS object been renamed?"
-    assert used <= page_ids, f"missing from index.html: {sorted(used - page_ids)}"
+    assert used <= page_ids, f"missing from {name}: {sorted(used - page_ids)}"
+
+
+def test_jsdoc_check_finds_functions() -> None:
+    """The JSDoc check reads declarations, so a module with functions isn't skipped."""
+    assert len(list(DECLARATION.finditer(_source(ASSETS_DIR / "render.js")))) > 1
 
 
 def test_css_classes_used_by_scripts_exist_in_the_stylesheet() -> None:

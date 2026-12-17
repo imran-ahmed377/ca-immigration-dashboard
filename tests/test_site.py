@@ -1,10 +1,11 @@
-"""Static checks on the website's page and stylesheet (SPEC §4.3 W1–W6 and §6).
+"""Static checks on the website's pages and stylesheet (SPEC §4.3 W1–W8 and §6).
 
-These tests read `site/index.html` and `site/assets/styles.css` as files. They check the
-structure, labels, security headers and colour contrast that can be verified without a
-browser. Rendering with real data is tested once `assets/app.js` exists.
+These tests read `site/index.html`, `site/oinp.html` and `site/assets/styles.css` as files.
+They check the structure, labels, security headers and colour contrast that can be verified
+without a browser. Checks that apply to every page run on both pages.
 """
 
+import functools
 import re
 import struct
 from pathlib import Path
@@ -15,11 +16,20 @@ import pytest
 from bs4 import BeautifulSoup, Tag
 
 SITE_DIR = Path(__file__).parents[1] / "site"
-INDEX_HTML = SITE_DIR / "index.html"
+# Each page and the module that fills it.
+PAGES = {"index.html": "app.js", "oinp.html": "oinp-app.js"}
+SITE_NAME = "Canada Immigration Dashboard"
 STYLES_CSS = SITE_DIR / "assets" / "styles.css"
 
 DISCLAIMER = "Not legal advice. Always confirm on the official source."
-SECTION_IDS = ("draws", "insights", "changes", "news")
+# Each page's sections, which start in their loading state.
+SECTIONS = [
+    ("index.html", "draws"),
+    ("index.html", "insights"),
+    ("index.html", "changes"),
+    ("index.html", "news"),
+    ("oinp.html", "oinp-draws"),
+]
 INSIGHTS_JS = SITE_DIR / "assets" / "insights.js"
 FAVICON_SVG = SITE_DIR / "assets" / "favicon.svg"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
@@ -28,10 +38,11 @@ PNG_SIZE_BYTES = slice(16, 24)
 DASHBOARD_JS = SITE_DIR / "assets" / "dashboard.js"
 RENDER_JS = SITE_DIR / "assets" / "render.js"
 STATUS_JS = SITE_DIR / "assets" / "status.js"
-ENTRY_MODULE = "app.js"
+OINP_RENDER_JS = SITE_DIR / "assets" / "oinp-render.js"
 # A static import of a sibling module, such as `from "./render.js"`.
 SIBLING_IMPORT = re.compile(r'from\s+"\./([\w-]+\.js)"')
 DRAW_COLUMNS = ["Round", "Date", "Category", "Invitations", "CRS cut-off"]
+OINP_COLUMNS = ["Date", "Draw", "Invitations", "Lowest score by stream"]
 JURISDICTION_VALUES = ["all", "federal", "ontario"]
 FORM_CONTROLS = ("input", "select", "textarea", "button")
 
@@ -74,10 +85,28 @@ LUMINANCE_WEIGHTS = (0.2126, 0.7152, 0.0722)
 CONTRAST_FLARE = 0.05
 
 
+@functools.cache
+def _parse(name: str) -> BeautifulSoup:
+    """Parse one page of the site, once for every test in this module."""
+    return BeautifulSoup((SITE_DIR / name).read_text(encoding="utf-8"), "html.parser")
+
+
 @pytest.fixture(scope="module")
 def page() -> BeautifulSoup:
-    """Parse the page once for every test in this module."""
-    return BeautifulSoup(INDEX_HTML.read_text(encoding="utf-8"), "html.parser")
+    """Return the Express Entry page, the site's home."""
+    return _parse("index.html")
+
+
+@pytest.fixture(scope="module")
+def oinp() -> BeautifulSoup:
+    """Return the OINP page."""
+    return _parse("oinp.html")
+
+
+@pytest.fixture(scope="module", params=sorted(PAGES))
+def any_page(request: pytest.FixtureRequest) -> BeautifulSoup:
+    """Return each page in turn, for checks that apply to every page."""
+    return _parse(request.param)
 
 
 @pytest.fixture(scope="module")
@@ -148,57 +177,58 @@ def test_contrast_matches_known_values() -> None:
     assert _contrast("#767676", "#ffffff") == pytest.approx(4.54, abs=0.01)
 
 
-def test_document_basics(page: BeautifulSoup) -> None:
-    """The page declares its language, encoding, viewport and title."""
-    html = _one(page, "html")
+def test_document_basics(any_page: BeautifulSoup) -> None:
+    """Each page declares its language, encoding, viewport and a title naming the site."""
+    html = _one(any_page, "html")
     assert html.get("lang") == "en"
-    assert _one(page, "meta[charset]").get("charset") == "utf-8"
-    assert "width=device-width" in str(_one(page, "meta[name=viewport]").get("content"))
-    assert _one(page, "title").get_text(strip=True) == "Canada Immigration Dashboard"
+    assert _one(any_page, "meta[charset]").get("charset") == "utf-8"
+    assert "width=device-width" in str(_one(any_page, "meta[name=viewport]").get("content"))
+    assert _one(any_page, "title").get_text(strip=True).endswith(SITE_NAME)
 
 
-def test_page_has_landmarks_and_one_h1(page: BeautifulSoup) -> None:
+def test_page_has_landmarks_and_one_h1(any_page: BeautifulSoup) -> None:
     """The page has a header, a main region the skip link targets, a footer, and one h1."""
-    _one(page, "header")
-    main = _one(page, "main")
-    _one(page, "footer")
-    _one(page, "h1")
-    skip_link = page.select("a")[0]
+    _one(any_page, "header")
+    main = _one(any_page, "main")
+    _one(any_page, "footer")
+    _one(any_page, "h1")
+    skip_link = any_page.select("a")[0]
     assert skip_link.get("href") == f"#{main.get('id')}"
 
 
-def test_header_says_the_site_is_unofficial(page: BeautifulSoup) -> None:
+def test_header_says_the_site_is_unofficial(any_page: BeautifulSoup) -> None:
     """The header tells visitors this isn't a government site (frontend rules, "Look")."""
-    assert "Unofficial" in _one(page, "header").get_text(" ", strip=True)
+    assert "Unofficial" in _one(any_page, "header").get_text(" ", strip=True)
 
 
-def test_headings_never_skip_a_level(page: BeautifulSoup) -> None:
+def test_headings_never_skip_a_level(any_page: BeautifulSoup) -> None:
     """Each heading is at most one level below the one before it."""
-    levels = [int(h.name[1]) for h in page.find_all(re.compile(r"^h[1-6]$"))]
+    levels = [int(h.name[1]) for h in any_page.find_all(re.compile(r"^h[1-6]$"))]
     assert levels[0] == 1
     for before, after in zip(levels, levels[1:], strict=False):
         assert after <= before + 1, f"heading levels jump from h{before} to h{after}"
 
 
-def test_element_ids_are_unique(page: BeautifulSoup) -> None:
+def test_element_ids_are_unique(any_page: BeautifulSoup) -> None:
     """No two elements share an id, so labels and ARIA references are unambiguous."""
-    ids = [str(element["id"]) for element in page.find_all(id=True)]
+    ids = [str(element["id"]) for element in any_page.find_all(id=True)]
     assert len(ids) == len(set(ids))
 
 
-def test_aria_and_label_references_exist(page: BeautifulSoup) -> None:
+def test_aria_and_label_references_exist(any_page: BeautifulSoup) -> None:
     """Every id named by `for`, `aria-labelledby` or a fragment link exists on the page."""
-    ids = {str(element["id"]) for element in page.find_all(id=True)}
-    referenced = [str(label["for"]) for label in page.find_all("label", attrs={"for": True})]
-    for element in page.find_all(attrs={"aria-labelledby": True}):
+    ids = {str(element["id"]) for element in any_page.find_all(id=True)}
+    referenced = [str(label["for"]) for label in any_page.find_all("label", attrs={"for": True})]
+    for element in any_page.find_all(attrs={"aria-labelledby": True}):
         referenced += str(element["aria-labelledby"]).split()
-    referenced += [str(a["href"])[1:] for a in page.select("a[href^='#']")]
+    referenced += [str(a["href"])[1:] for a in any_page.select("a[href^='#']")]
     assert set(referenced) <= ids
 
 
-@pytest.mark.parametrize("section_id", SECTION_IDS)
-def test_each_section_starts_in_its_loading_state(page: BeautifulSoup, section_id: str) -> None:
+@pytest.mark.parametrize(("name", "section_id"), SECTIONS)
+def test_each_section_starts_in_its_loading_state(name: str, section_id: str) -> None:
     """Each section is named by its h2 and shows a loading message until data arrives (W6)."""
+    page = _parse(name)
     section = _one(page, f"section#{section_id}")
     heading = _one(page, f"#{section['aria-labelledby']}")
     assert heading.name == "h2"
@@ -233,9 +263,9 @@ def test_draws_table_keeps_its_roles(page: BeautifulSoup) -> None:
         assert f'setAttribute("role", "{role}")' in render_js
 
 
-def test_health_banner_starts_hidden(page: BeautifulSoup) -> None:
+def test_health_banner_starts_hidden(any_page: BeautifulSoup) -> None:
     """The stale-data banner is hidden until app.js finds out-of-date data, then alerts (W1)."""
-    banner = _one(page, "#health-banner")
+    banner = _one(any_page, "#health-banner")
     assert banner.has_attr("hidden")
     assert banner.get("role") == "alert"
     assert banner.find(id="health-message") is not None
@@ -259,9 +289,13 @@ def test_draws_caption_fits_any_number_of_rows(page: BeautifulSoup) -> None:
     assert not re.search(r"\d", caption)
 
 
-@pytest.mark.parametrize("section_id", ["draws", "news"])
-def test_lists_have_a_view_more_button(page: BeautifulSoup, section_id: str) -> None:
-    """Each long list has a "View more" button, hidden until its data shows (W2, W4)."""
+@pytest.mark.parametrize(
+    ("name", "section_id"),
+    [("index.html", "draws"), ("index.html", "news"), ("oinp.html", "oinp-draws")],
+)
+def test_lists_have_a_view_more_button(name: str, section_id: str) -> None:
+    """Each long list has a "View more" button, hidden until its data shows (W2, W4, W8)."""
+    page = _parse(name)
     button = _one(page, f"#{section_id}-more")
     assert button.name == "button"
     assert button.get("type") == "button", "a button in no form should still say its type"
@@ -286,6 +320,79 @@ def test_draws_section_links_to_the_official_rounds_page(page: BeautifulSoup) ->
     """The draws section links to IRCC's own list of rounds (W2)."""
     links = [str(a["href"]) for a in page.select("#draws a[href]")]
     assert any(urlparse(link).hostname == "www.canada.ca" for link in links)
+
+
+def test_pages_have_their_own_titles(page: BeautifulSoup, oinp: BeautifulSoup) -> None:
+    """A tab or bookmark tells the two pages apart."""
+    assert _one(page, "title").get_text(strip=True) == SITE_NAME
+    assert _one(oinp, "title").get_text(strip=True) == f"OINP draws · {SITE_NAME}"
+
+
+@pytest.mark.parametrize("name", sorted(PAGES))
+def test_page_switch_links_both_pages_and_marks_this_one(name: str) -> None:
+    """Both pages carry the "Express Entry | OINP" switch, which marks the current page (W8)."""
+    switch = _one(_parse(name), "header nav[aria-label=Programs]")
+    links = switch.select("a[href]")
+    assert [link.get_text(strip=True) for link in links] == ["Express Entry", "OINP"]
+    # Relative links keep working under the GitHub Pages subfolder.
+    assert [str(link["href"]) for link in links] == ["./", "oinp.html"]
+    files = ["index.html", "oinp.html"]
+    assert all((SITE_DIR / file).is_file() for file in files)
+    marked = [f for f, link in zip(files, links, strict=True) if link.get("aria-current") == "page"]
+    assert marked == [name]
+
+
+def test_pages_share_their_footer(page: BeautifulSoup, oinp: BeautifulSoup) -> None:
+    """Both pages carry the same footer, so the disclaimer and sources never differ (W5)."""
+    assert str(_one(page, "footer")) == str(_one(oinp, "footer"))
+
+
+def test_oinp_loading_message_holds_the_table_space(oinp: BeautifulSoup, css: str) -> None:
+    """While the OINP draws load, their message keeps the table's space (ARCHITECTURE D23)."""
+    assert "section-oinp" in _one(oinp, "section#oinp-draws").get_attribute_list("class")
+    assert "min-height: var(--oinp-reserve)" in _css_rule(css, ".section-oinp .state-loading")
+
+
+def test_oinp_table_keeps_its_roles(oinp: BeautifulSoup) -> None:
+    """The OINP table states its roles and name, which its phone layout could otherwise hide."""
+    table = _one(oinp, "#oinp-draws table")
+    assert table.get("role") == "table"
+    assert table.get("aria-labelledby") == "oinp-caption"
+    assert [group.get("role") for group in table.select("thead, tbody")] == ["rowgroup"] * 2
+    assert _one(oinp, "#oinp-draws thead tr").get("role") == "row"
+    assert {th.get("role") for th in table.select("thead th")} == {"columnheader"}
+    render_js = OINP_RENDER_JS.read_text(encoding="utf-8")
+    for role in ("row", "rowheader", "cell"):
+        assert f'setAttribute("role", "{role}")' in render_js
+
+
+def test_oinp_table_has_the_spec_columns(oinp: BeautifulSoup) -> None:
+    """The OINP table has a caption without a number, and one column header per field (W8)."""
+    table = _one(oinp, "#oinp-draws table")
+    caption = _one(oinp, "#oinp-draws caption").get_text(strip=True)
+    assert caption
+    assert not re.search(r"\d", caption), '"View more" changes how many draws show'
+    headers = table.select("thead th")
+    assert [th.get_text(strip=True) for th in headers] == OINP_COLUMNS
+    assert all(th.get("scope") == "col" for th in headers)
+    _one(oinp, "tbody#oinp-rows")
+
+
+def test_oinp_table_scrolls_inside_a_focusable_region(oinp: BeautifulSoup) -> None:
+    """Keyboard users can focus and scroll the OINP table when it is wider than the screen."""
+    wrapper = _one(oinp, "#oinp-draws table").parent
+    assert wrapper is not None
+    assert wrapper.get("role") == "region"
+    assert wrapper.get("tabindex") == "0"
+    assert wrapper.has_attr("aria-labelledby")
+
+
+def test_oinp_section_links_to_ontarios_updates(oinp: BeautifulSoup) -> None:
+    """The OINP section links to ontario.ca, and oinp-render.js knows the link (W8)."""
+    link = _one(oinp, "#oinp-source-link")
+    assert link.find_parent("section") is _one(oinp, "section#oinp-draws")
+    assert urlparse(str(link["href"])).hostname == "www.ontario.ca"
+    assert 'sourceLink: "oinp-source-link"' in OINP_RENDER_JS.read_text(encoding="utf-8")
 
 
 def _group_ids() -> list[str]:
@@ -366,51 +473,51 @@ def _has_accessible_name(page: BeautifulSoup, control: Tag) -> bool:
     return control_id is not None and page.find("label", attrs={"for": control_id}) is not None
 
 
-def test_every_control_has_a_label(page: BeautifulSoup) -> None:
+def test_every_control_has_a_label(any_page: BeautifulSoup) -> None:
     """Every form control has an accessible name, and every fieldset has a legend (§6)."""
-    controls = page.find_all(FORM_CONTROLS)
+    controls = any_page.find_all(FORM_CONTROLS)
     assert controls
-    unlabelled = [str(c) for c in controls if not _has_accessible_name(page, c)]
+    unlabelled = [str(c) for c in controls if not _has_accessible_name(any_page, c)]
     assert unlabelled == []
-    for fieldset in page.find_all("fieldset"):
+    for fieldset in any_page.find_all("fieldset"):
         legend = fieldset.find("legend")
         assert legend is not None
         assert legend.get_text(strip=True)
 
 
-def test_footer_shows_the_disclaimer(page: BeautifulSoup) -> None:
+def test_footer_shows_the_disclaimer(any_page: BeautifulSoup) -> None:
     """The footer carries the exact disclaimer from W5."""
-    footer = _one(page, "footer")
+    footer = _one(any_page, "footer")
     assert DISCLAIMER in footer.get_text(" ", strip=True)
 
 
-def test_footer_lists_data_sources(page: BeautifulSoup) -> None:
+def test_footer_lists_data_sources(any_page: BeautifulSoup) -> None:
     """The footer links to the official sources the data comes from (W5)."""
-    links = page.select("footer .source-list a[href]")
+    links = any_page.select("footer .source-list a[href]")
     assert links
     for link in links:
         assert urlparse(str(link["href"])).scheme == "https"
         assert link.get_text(strip=True)
 
 
-def test_external_links_use_https(page: BeautifulSoup) -> None:
+def test_external_links_use_https(any_page: BeautifulSoup) -> None:
     """Every absolute link on the page uses https."""
-    for link in page.select("a[href]"):
+    for link in any_page.select("a[href]"):
         href = str(link["href"])
         if urlparse(href).scheme:
             assert href.startswith("https://"), href
 
 
-def test_page_loads_only_its_own_files(page: BeautifulSoup) -> None:
+def test_page_loads_only_its_own_files(any_page: BeautifulSoup) -> None:
     """Scripts and styles are local files, never inline or from another site (§6)."""
-    assert page.find("style") is None
-    assert page.find(attrs={"style": True}) is None
-    for script in page.find_all("script"):
+    assert any_page.find("style") is None
+    assert any_page.find(attrs={"style": True}) is None
+    for script in any_page.find_all("script"):
         src = script.get("src")
         assert src is not None, "inline scripts are blocked by the CSP"
         assert not urlparse(str(src)).scheme
         assert (SITE_DIR / str(src)).is_file()
-    stylesheets = page.select("link[rel=stylesheet]")
+    stylesheets = any_page.select("link[rel=stylesheet]")
     assert stylesheets
     for stylesheet in stylesheets:
         href = str(stylesheet["href"])
@@ -419,13 +526,14 @@ def test_page_loads_only_its_own_files(page: BeautifulSoup) -> None:
         assert (SITE_DIR / href).is_file()
 
 
-def test_every_imported_module_is_preloaded(page: BeautifulSoup) -> None:
-    """index.html preloads exactly the modules app.js imports, so they download at once."""
-    entry = _one(page, "script[type=module]")
-    assert entry.get("src") == f"assets/{ENTRY_MODULE}"
+@pytest.mark.parametrize(("name", "entry"), PAGES.items())
+def test_every_imported_module_is_preloaded(name: str, entry: str) -> None:
+    """Each page preloads exactly the modules its entry imports, so they download at once."""
+    page = _parse(name)
+    assert _one(page, "script[type=module]").get("src") == f"assets/{entry}"
     preloaded = [str(link["href"]) for link in page.select("link[rel=modulepreload]")]
     assert len(preloaded) == len(set(preloaded))
-    assert {href.removeprefix("assets/") for href in preloaded} == _imported_modules(ENTRY_MODULE)
+    assert {href.removeprefix("assets/") for href in preloaded} == _imported_modules(entry)
 
 
 def test_footer_links_are_tall_enough_to_tap(css: str) -> None:
@@ -435,12 +543,12 @@ def test_footer_links_are_tall_enough_to_tap(css: str) -> None:
     assert "padding: var(--space-1) 0" in rule
 
 
-def test_icons_are_local_files_of_their_stated_size(page: BeautifulSoup) -> None:
+def test_icons_are_local_files_of_their_stated_size(any_page: BeautifulSoup) -> None:
     """The favicons and home-screen icon are the site's own files, so the CSP allows them."""
-    icons = page.select("link[rel~=icon], link[rel~=apple-touch-icon]")
+    icons = any_page.select("link[rel~=icon], link[rel~=apple-touch-icon]")
     types = {str(icon.get("type", "")) for icon in icons}
     assert {"image/svg+xml", "image/png"} <= types
-    assert page.select("link[rel~=apple-touch-icon]")
+    assert any_page.select("link[rel~=apple-touch-icon]")
     for icon in icons:
         href = str(icon["href"])
         assert not urlparse(href).scheme
@@ -470,9 +578,9 @@ def test_favicon_matches_the_header_icon(css: str) -> None:
     assert stops == [tokens["color-app-icon-start"], tokens["color-app-icon-end"]]
 
 
-def test_content_security_policy_allows_only_this_site(page: BeautifulSoup) -> None:
+def test_content_security_policy_allows_only_this_site(any_page: BeautifulSoup) -> None:
     """The CSP blocks third-party and inline scripts, so injected feed text can't run."""
-    meta = _one(page, "meta[http-equiv=Content-Security-Policy]")
+    meta = _one(any_page, "meta[http-equiv=Content-Security-Policy]")
     directives = {
         name: values
         for name, _, values in (

@@ -1,0 +1,1003 @@
+{
+  "draws": [
+    {
+      "cutoffs": [
+        {
+          "group": "TEER 0–3",
+          "score": 89,
+          "stream": "workforce-priority"
+        },
+        {
+          "group": "TEER 4–5",
+          "score": 83,
+          "stream": "workforce-priority"
+        }
+      ],
+      "date": "2026-12-01",
+      "id": "2026-12-01-ontario-workforce-priority-stream-candidates-in-healthcare-occupations-invited",
+      "invitations": 1069,
+      "streams": [
+        "workforce-priority"
+      ],
+      "title": "Ontario Workforce Priority Stream: Candidates in Healthcare occupations invited",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#dec1-0"
+    },
+    {
+      "cutoffs": [
+        {
+          "group": "TEER 0–3",
+          "score": 92,
+          "stream": "workforce-priority"
+        },
+        {
+          "group": "TEER 4–5",
+          "score": 75,
+          "stream": "workforce-priority"
+        }
+      ],
+      "date": "2026-12-01",
+      "id": "2026-12-01-ontario-workforce-priority-stream-francophones-candidates-invited",
+      "invitations": 105,
+      "streams": [
+        "workforce-priority"
+      ],
+      "title": "Ontario Workforce Priority Stream: Francophones candidates invited",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#dec1-1"
+    },
+    {
+      "cutoffs": [
+        {
+          "group": "TEER 0–3",
+          "score": 97,
+          "stream": "workforce-priority"
+        }
+      ],
+      "date": "2026-12-01",
+      "id": "2026-12-01-ontario-workforce-priority-stream-general-draw",
+      "invitations": 1798,
+      "streams": [
+        "workforce-priority"
+      ],
+      "title": "Ontario Workforce Priority Stream: General draw",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#dec1-2"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 57,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 81,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2026-04-30",
+      "id": "2026-04-30-employer-job-offer-streams-candidates-invited-in-the-greater-toronto-area-gta",
+      "invitations": 1063,
+      "streams": [
+        "foreign-worker",
+        "international-student"
+      ],
+      "title": "Employer Job Offer streams: candidates invited in the Greater Toronto Area (GTA)",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#april30-0"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 60,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 85,
+          "stream": "international-student"
+        },
+        {
+          "score": 34,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2026-04-23",
+      "id": "2026-04-23-employer-job-offer-streams-candidates-invited-in-central-ontario-excluding-gta",
+      "invitations": 428,
+      "streams": [
+        "foreign-worker",
+        "international-student",
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer streams: candidates invited in Central Ontario (excluding GTA)",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#april23-3"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 63,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 87,
+          "stream": "international-student"
+        },
+        {
+          "score": 34,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2026-04-23",
+      "id": "2026-04-23-employer-job-offer-streams-candidates-invited-in-eastern-ontario",
+      "invitations": 539,
+      "streams": [
+        "foreign-worker",
+        "international-student",
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer streams: candidates invited in Eastern Ontario",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#april23-0"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 60,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 87,
+          "stream": "international-student"
+        },
+        {
+          "score": 35,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2026-04-23",
+      "id": "2026-04-23-employer-job-offer-streams-candidates-invited-in-northern-ontario",
+      "invitations": 303,
+      "streams": [
+        "foreign-worker",
+        "international-student",
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer streams: candidates invited in Northern Ontario",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#april23-1"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 60,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 84,
+          "stream": "international-student"
+        },
+        {
+          "score": 34,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2026-04-23",
+      "id": "2026-04-23-employer-job-offer-streams-candidates-invited-in-southwestern-ontario",
+      "invitations": 886,
+      "streams": [
+        "foreign-worker",
+        "international-student",
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer streams: candidates invited in Southwestern Ontario",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#april23-2"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 61,
+          "stream": "masters-graduate"
+        },
+        {
+          "score": 56,
+          "stream": "phd-graduate"
+        }
+      ],
+      "date": "2026-04-22",
+      "id": "2026-04-22-masters-and-phd-graduate-streams-candidates-invited",
+      "invitations": 918,
+      "streams": [
+        "masters-graduate",
+        "phd-graduate"
+      ],
+      "title": "Masters and PhD Graduate streams: candidates invited",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#april22-0"
+    },
+    {
+      "cutoffs": [
+        {
+          "group": "agriculture-related occupations",
+          "score": 35,
+          "stream": "in-demand-skills"
+        },
+        {
+          "group": "other priority occupations",
+          "score": 36,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2026-04-15",
+      "id": "2026-04-15-employer-job-offer-in-demand-skills-stream-candidates-invited-in-agriculture-rel",
+      "invitations": 1334,
+      "streams": [
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer In-Demand Skills stream: candidates invited in agriculture-related and other priority occupations",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#april18-0"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 43,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2026-04-08",
+      "id": "2026-04-08-employer-job-offer-foreign-worker-stream-physicians-invited",
+      "invitations": 15,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer Foreign Worker stream: Physicians invited",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#april8-0"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 20,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 46,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2026-04-08",
+      "id": "2026-04-08-employer-job-offer-streams-candidates-invited-in-healthcare-and-early-childhood",
+      "invitations": 1635,
+      "streams": [
+        "foreign-worker",
+        "international-student"
+      ],
+      "title": "Employer Job Offer streams: candidates invited in healthcare and early childhood education occupations",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#april8-3"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 46,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 57,
+          "stream": "international-student"
+        },
+        {
+          "score": 33,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2026-04-08",
+      "id": "2026-04-08-employer-job-offer-streams-candidates-invited-under-the-regional-economic-develo",
+      "invitations": 32,
+      "streams": [
+        "foreign-worker",
+        "international-student",
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer streams: candidates invited under the Regional Economic Development through Immigration (REDI) pilot",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#april8-2"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 35,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 63,
+          "stream": "international-student"
+        },
+        {
+          "score": 25,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2026-04-08",
+      "id": "2026-04-08-employer-job-offer-streams-francophone-candidates-invited",
+      "invitations": 146,
+      "streams": [
+        "foreign-worker",
+        "international-student",
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer streams: Francophone candidates invited",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#april8-1"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 56,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 85,
+          "stream": "international-student"
+        },
+        {
+          "score": 34,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2026-04-01",
+      "id": "2026-04-01-employer-job-offer-streams-candidates-invited-in-mining-related-occupations",
+      "invitations": 759,
+      "streams": [
+        "foreign-worker",
+        "international-student",
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer streams: candidates invited in mining-related occupations",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#april1-0"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 55,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 82,
+          "stream": "international-student"
+        },
+        {
+          "score": 32,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2026-03-25",
+      "id": "2026-03-25-employer-job-offer-streams-candidates-invited-in-central-ontario-excluding-gta",
+      "invitations": 199,
+      "streams": [
+        "foreign-worker",
+        "international-student",
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer streams: candidates invited in Central Ontario (excluding GTA)",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#march25-3"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 57,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 83,
+          "stream": "international-student"
+        },
+        {
+          "score": 34,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2026-03-25",
+      "id": "2026-03-25-employer-job-offer-streams-candidates-invited-in-eastern-ontario",
+      "invitations": 174,
+      "streams": [
+        "foreign-worker",
+        "international-student",
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer streams: candidates invited in Eastern Ontario",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#march25-0"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 54,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 80,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2026-03-25",
+      "id": "2026-03-25-employer-job-offer-streams-candidates-invited-in-northern-ontario",
+      "invitations": 57,
+      "streams": [
+        "foreign-worker",
+        "international-student"
+      ],
+      "title": "Employer Job Offer streams: candidates invited in Northern Ontario",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#march25-1"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 53,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 81,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2026-03-25",
+      "id": "2026-03-25-employer-job-offer-streams-candidates-invited-in-southwestern-ontario",
+      "invitations": 251,
+      "streams": [
+        "foreign-worker",
+        "international-student"
+      ],
+      "title": "Employer Job Offer streams: candidates invited in Southwestern Ontario",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#march25-2"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 61,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 90,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2026-03-25",
+      "id": "2026-03-25-employer-job-offer-streams-candidates-invited-in-the-greater-toronto-area-gta",
+      "invitations": 431,
+      "streams": [
+        "foreign-worker",
+        "international-student"
+      ],
+      "title": "Employer Job Offer streams: candidates invited in the Greater Toronto Area (GTA)",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#march25-4"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 36,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2026-03-18",
+      "id": "2026-03-18-employer-job-offer-foreign-worker-stream-physicians-invited",
+      "invitations": 97,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: physicians invited",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#march18-0"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 47,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 61,
+          "stream": "international-student"
+        },
+        {
+          "score": 30,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2026-03-18",
+      "id": "2026-03-18-employer-job-offer-streams-candidates-invited-under-the-regional-economic-develo",
+      "invitations": 39,
+      "streams": [
+        "foreign-worker",
+        "international-student",
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer streams: candidates invited under the Regional Economic Development through Immigration (REDI) pilot",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#march18-1"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 30,
+          "stream": "masters-graduate"
+        },
+        {
+          "score": 49,
+          "stream": "phd-graduate"
+        }
+      ],
+      "date": "2026-03-18",
+      "id": "2026-03-18-masters-and-phd-graduate-streams-candidates-invited",
+      "invitations": 1107,
+      "streams": [
+        "masters-graduate",
+        "phd-graduate"
+      ],
+      "title": "Masters and PhD Graduate streams: candidates invited",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#march18-2"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 50,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 80,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2026-02-18",
+      "id": "2026-02-18-employer-job-offer-streams-candidates-invited-in-skilled-trades-related-occupati",
+      "invitations": 1404,
+      "streams": [
+        "foreign-worker",
+        "international-student"
+      ],
+      "title": "Employer Job Offer streams: candidates invited in skilled trades-related occupations",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#february18-0"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 33,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2026-02-02",
+      "id": "2026-02-02-employer-job-offer-foreign-worker-stream-physicians-invited",
+      "invitations": 129,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: physicians invited",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#february2-0"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 36,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 56,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2026-02-02",
+      "id": "2026-02-02-employer-job-offer-streams-candidates-invited-in-healthcare-and-early-childhood",
+      "invitations": 1649,
+      "streams": [
+        "foreign-worker",
+        "international-student"
+      ],
+      "title": "Employer Job Offer streams: candidates invited in healthcare and early childhood education occupations",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#february2-2"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 44,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 69,
+          "stream": "international-student"
+        },
+        {
+          "score": 34,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2026-02-02",
+      "id": "2026-02-02-employer-job-offer-streams-candidates-invited-under-the-regional-economic-develo",
+      "invitations": 47,
+      "streams": [
+        "foreign-worker",
+        "international-student",
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer streams: candidates invited under the Regional Economic Development through Immigration (REDI) pilot",
+      "url": "https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates#february2-1"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 49,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 71,
+          "stream": "international-student"
+        },
+        {
+          "score": 30,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2025-12-11",
+      "id": "2025-12-11-employer-job-offer-streams-candidates-in-central-ontario-excluding-gta-invited",
+      "invitations": 304,
+      "streams": [
+        "foreign-worker",
+        "international-student",
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer streams: candidates in Central Ontario (excluding GTA) invited",
+      "url": "https://www.ontario.ca/page/2025-ontario-immigrant-nominee-program-updates#December11-3"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 54,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 77,
+          "stream": "international-student"
+        },
+        {
+          "score": 30,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2025-12-11",
+      "id": "2025-12-11-employer-job-offer-streams-candidates-in-eastern-ontario-invited",
+      "invitations": 305,
+      "streams": [
+        "foreign-worker",
+        "international-student",
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer streams: candidates in Eastern Ontario invited",
+      "url": "https://www.ontario.ca/page/2025-ontario-immigrant-nominee-program-updates#December11-0"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 51,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 77,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2025-12-11",
+      "id": "2025-12-11-employer-job-offer-streams-candidates-in-northern-ontario-invited",
+      "invitations": 68,
+      "streams": [
+        "foreign-worker",
+        "international-student"
+      ],
+      "title": "Employer Job Offer streams: candidates in Northern Ontario invited",
+      "url": "https://www.ontario.ca/page/2025-ontario-immigrant-nominee-program-updates#December11-1"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 51,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 73,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2025-12-11",
+      "id": "2025-12-11-employer-job-offer-streams-candidates-in-southwestern-ontario-invited",
+      "invitations": 239,
+      "streams": [
+        "foreign-worker",
+        "international-student"
+      ],
+      "title": "Employer Job Offer streams: candidates in Southwestern Ontario invited",
+      "url": "https://www.ontario.ca/page/2025-ontario-immigrant-nominee-program-updates#December11-2"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 49,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 73,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2025-12-10",
+      "id": "2025-12-10-employer-job-offer-streams-candidates-in-healthcare-occupations-and-early-childh",
+      "invitations": 1057,
+      "streams": [
+        "foreign-worker",
+        "international-student"
+      ],
+      "title": "Employer Job Offer streams: candidates in healthcare occupations and early childhood educators and assistants candidates invited",
+      "url": "https://www.ontario.ca/page/2025-ontario-immigrant-nominee-program-updates#December10-0"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 45,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 63,
+          "stream": "international-student"
+        },
+        {
+          "score": 30,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2025-12-10",
+      "id": "2025-12-10-employer-job-offer-streams-regional-economic-development-through-immigration-red",
+      "invitations": 76,
+      "streams": [
+        "foreign-worker",
+        "international-student",
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer streams: Regional Economic Development through Immigration (REDI) candidates invited",
+      "url": "https://www.ontario.ca/page/2025-ontario-immigrant-nominee-program-updates#December10-1"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 38,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 56,
+          "stream": "international-student"
+        },
+        {
+          "score": 31,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2025-10-09",
+      "id": "2025-10-09-employer-job-offer-streams-candidates-in-healthcare-occupations-and-early-childh",
+      "invitations": 1590,
+      "streams": [
+        "foreign-worker",
+        "international-student",
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer streams: candidates in healthcare occupations and early childhood educators and assistants candidates invited",
+      "url": "https://www.ontario.ca/page/2025-ontario-immigrant-nominee-program-updates#october9-0"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 51,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 75,
+          "stream": "international-student"
+        },
+        {
+          "score": 33,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2025-10-09",
+      "id": "2025-10-09-employer-job-offer-streams-regional-economic-development-through-immigration-red",
+      "invitations": 90,
+      "streams": [
+        "foreign-worker",
+        "international-student",
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer streams: Regional Economic Development through Immigration (REDI) candidates invited",
+      "url": "https://www.ontario.ca/page/2025-ontario-immigrant-nominee-program-updates#october9-1"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 42,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 63,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2025-09-03",
+      "id": "2025-09-03-employer-job-offer-streams-candidates-in-other-priority-occupations-invited",
+      "invitations": 1893,
+      "streams": [
+        "foreign-worker",
+        "international-student"
+      ],
+      "title": "Employer Job Offer streams: candidates in other priority occupations invited",
+      "url": "https://www.ontario.ca/page/2025-ontario-immigrant-nominee-program-updates#september3-0"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 41,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 58,
+          "stream": "international-student"
+        },
+        {
+          "score": 33,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2025-09-02",
+      "id": "2025-09-02-employer-job-offer-streams-candidates-in-healthcare-occupations-and-early-childh",
+      "invitations": 2643,
+      "streams": [
+        "foreign-worker",
+        "international-student",
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer streams: candidates in healthcare occupations and early childhood educators and assistants candidates invited",
+      "url": "https://www.ontario.ca/page/2025-ontario-immigrant-nominee-program-updates#september2-0"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 53,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 66,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2025-08-28",
+      "id": "2025-08-28-employer-job-offer-streams-candidates-in-northern-ontario-invited",
+      "invitations": 330,
+      "streams": [
+        "foreign-worker",
+        "international-student"
+      ],
+      "title": "Employer Job Offer streams: candidates in Northern Ontario invited",
+      "url": "https://www.ontario.ca/page/2025-ontario-immigrant-nominee-program-updates#august28-0"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 45,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 68,
+          "stream": "international-student"
+        },
+        {
+          "score": 34,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2025-08-28",
+      "id": "2025-08-28-employer-job-offer-streams-regional-economic-development-through-immigration-red",
+      "invitations": 138,
+      "streams": [
+        "foreign-worker",
+        "international-student",
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer streams: Regional Economic Development through Immigration (REDI) candidates invited",
+      "url": "https://www.ontario.ca/page/2025-ontario-immigrant-nominee-program-updates#august28-1"
+    },
+    {
+      "cutoffs": [],
+      "date": "2025-06-06",
+      "id": "2025-06-06-employer-job-offer-streams-additional-candidates-in-greater-sudbury-grand-sudbur",
+      "invitations": 72,
+      "streams": [
+        "foreign-worker",
+        "international-student",
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer streams: additional candidates in Greater Sudbury/Grand Sudbury invited",
+      "url": "https://www.ontario.ca/page/2025-ontario-immigrant-nominee-program-updates#june6-0"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 45,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2025-06-03",
+      "id": "2025-06-03-employer-job-offer-foreign-worker-stream-targeted-occupation-invited",
+      "invitations": null,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer Foreign Worker stream: targeted occupation invited",
+      "url": "https://www.ontario.ca/page/2025-ontario-immigrant-nominee-program-updates#june3-5"
+    },
+    {
+      "cutoffs": [],
+      "date": "2025-06-03",
+      "id": "2025-06-03-employer-job-offer-streams-candidates-in-eastern-ontario-invited",
+      "invitations": 334,
+      "streams": [
+        "foreign-worker",
+        "international-student",
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer streams: candidates in Eastern Ontario invited",
+      "url": "https://www.ontario.ca/page/2025-ontario-immigrant-nominee-program-updates#june3-0"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 68,
+          "stream": "foreign-worker"
+        },
+        {
+          "score": 68,
+          "stream": "international-student"
+        },
+        {
+          "score": 34,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2025-06-03",
+      "id": "2025-06-03-employer-job-offer-streams-candidates-in-healthcare-occupations-invited",
+      "invitations": null,
+      "streams": [
+        "foreign-worker",
+        "international-student",
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer streams: candidates in healthcare occupations invited",
+      "url": "https://www.ontario.ca/page/2025-ontario-immigrant-nominee-program-updates#june3-3"
+    },
+    {
+      "cutoffs": [],
+      "date": "2025-06-03",
+      "id": "2025-06-03-employer-job-offer-streams-candidates-in-northern-ontario-invited",
+      "invitations": 973,
+      "streams": [
+        "foreign-worker",
+        "international-student",
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer streams: candidates in Northern Ontario invited",
+      "url": "https://www.ontario.ca/page/2025-ontario-immigrant-nominee-program-updates#june3-1"
+    },
+    {
+      "cutoffs": [],
+      "date": "2025-06-03",
+      "id": "2025-06-03-employer-job-offer-streams-regional-economic-development-through-immigration-red",
+      "invitations": 843,
+      "streams": [
+        "foreign-worker",
+        "international-student",
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer streams: Regional Economic Development through Immigration (REDI) candidates invited",
+      "url": "https://www.ontario.ca/page/2025-ontario-immigrant-nominee-program-updates#june3-2"
+    },
+    {
+      "cutoffs": [],
+      "date": "2025-01-15",
+      "id": "2025-01-15-employer-job-offer-foreign-worker-stream-economic-mobility-pathways-project-empp",
+      "invitations": 4,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer Foreign Worker stream: Economic Mobility Pathways Project (EMPP) candidates invited",
+      "url": "https://www.ontario.ca/page/2025-ontario-immigrant-nominee-program-updates#january15-0"
+    }
+  ],
+  "generated_at": "2026-12-18T16:22:03Z"
+}

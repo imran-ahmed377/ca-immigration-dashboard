@@ -1,6 +1,18 @@
 {
-  "generated_at": "2026-12-15T16:09:43Z",
+  "generated_at": "2026-12-18T16:22:03Z",
   "items": [
+    {
+      "first_seen_at": "2026-12-18T16:22:03Z",
+      "id": "9f67eef268b408d9",
+      "jurisdiction": "federal",
+      "published_at": "2026-12-18T16:04:00Z",
+      "source_id": "ircc_news",
+      "source_name": "IRCC news releases",
+      "summary": "“Here in Canada and around the world, migration shapes lives, families and communities in countless ways. For many people, leaving home isn’t a choice they make freely, but an imperative arising from conflict, persecution or crisis. For others, immigrating to another country offers a chance to…",
+      "tags": [],
+      "title": "Statement on International Migrants Day",
+      "url": "https://www.canada.ca/en/immigration-refugees-citizenship/news/2026/12/statement-on-international-migrants-day.html"
+    },
     {
       "first_seen_at": "2026-12-07T17:34:26Z",
       "id": "95a21b9827c62134",
@@ -873,18 +885,6 @@
       ],
       "title": "Minister Diab to hold a press conference in Moncton, New Brunswick",
       "url": "https://www.canada.ca/en/immigration-refugees-citizenship/news/2026/01/minister-diab-to-hold-a-press-conference-in-moncton-new-brunswick.html"
-    },
-    {
-      "first_seen_at": "2026-12-07T17:34:26Z",
-      "id": "31cea6779152a712",
-      "jurisdiction": "federal",
-      "published_at": "2025-12-18T13:37:00Z",
-      "source_id": "gc_immigration_topic",
-      "source_name": "Government of Canada immigration news",
-      "summary": "“Today, we recognize the courage and contributions of migrants who help strengthen Canada’s communities and economy. Their skills, resilience and determination enrich our country and support key sectors that rely on global talent.\"",
-      "tags": [],
-      "title": "Statement on International Migrants Day",
-      "url": "https://www.canada.ca/en/immigration-refugees-citizenship/news/2025/12/statement-on-international-migrants-day.html"
     }
   ]
 }

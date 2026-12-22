@@ -16,6 +16,7 @@ export const STREAMS = Object.freeze({
   "masters-graduate": "Masters Graduate",
   "phd-graduate": "PhD Graduate",
   "workforce-priority": "Workforce Priority",
+  "entrepreneur": "Entrepreneur",
 });
 
 /**

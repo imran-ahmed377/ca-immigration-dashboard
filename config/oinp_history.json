@@ -1,0 +1,2028 @@
+{
+  "about": "OINP draws from 2021 to 2024, the years before the oinp_draws source's first_year. Ontario's yearly updates pages for those years refuse automated requests, so these rows come from the tables of Ontario's \"Invitations to apply to the OINP\" page, copied by the site's owner on 2026-12-17: one draw per row, which is one stream's part of a draw. See docs/DATA_SOURCES.md before editing.",
+  "draws": [
+    {
+      "cutoffs": [
+        {
+          "score": 48,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2024-10-08",
+      "invitations": 885,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for skilled trades occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 52,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2024-10-08",
+      "invitations": 841,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for other priority occupations"
+    },
+    {
+      "cutoffs": [],
+      "date": "2024-10-08",
+      "invitations": 2,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for Economic Mobility Pathways Project candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 53,
+          "stream": "masters-graduate"
+        }
+      ],
+      "date": "2024-09-17",
+      "invitations": 1249,
+      "streams": [
+        "masters-graduate"
+      ],
+      "title": "Masters Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 45,
+          "stream": "phd-graduate"
+        }
+      ],
+      "date": "2024-09-17",
+      "invitations": 194,
+      "streams": [
+        "phd-graduate"
+      ],
+      "title": "PhD Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [],
+      "date": "2024-09-10",
+      "invitations": 15,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for Economic Mobility Pathways Project candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 67,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2024-09-10",
+      "invitations": 806,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: Targeted draw for health professions"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 67,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2024-09-10",
+      "invitations": 1017,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: Targeted draw for skilled trades"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 34,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2024-09-10",
+      "invitations": 649,
+      "streams": [
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer: In-Demand Skills stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 50,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2024-08-13",
+      "invitations": 420,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for health occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 54,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2024-08-13",
+      "invitations": 958,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for other priority occupations"
+    },
+    {
+      "cutoffs": [],
+      "date": "2024-07-16",
+      "invitations": 5,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for Economic Mobility Pathways Project candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 77,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2024-07-16",
+      "invitations": 839,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: Targeted draw for other priority occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 81,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2024-07-16",
+      "invitations": 424,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: Targeted draw for health occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 35,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2024-07-16",
+      "invitations": 265,
+      "streams": [
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer: In-Demand Skills stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 54,
+          "stream": "masters-graduate"
+        }
+      ],
+      "date": "2024-07-09",
+      "invitations": 1556,
+      "streams": [
+        "masters-graduate"
+      ],
+      "title": "Masters Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 50,
+          "stream": "phd-graduate"
+        }
+      ],
+      "date": "2024-07-09",
+      "invitations": 110,
+      "streams": [
+        "phd-graduate"
+      ],
+      "title": "PhD Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 39,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2024-06-17",
+      "invitations": 106,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for early childhood educators and assistants"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 60,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2024-06-17",
+      "invitations": 84,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: Targeted draw for early childhood educators and assistants"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 43,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2024-06-11",
+      "invitations": 124,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for early childhood educators and assistants"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 65,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2024-06-11",
+      "invitations": 120,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: Targeted draw for early childhood educators and assistants"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 53,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2024-04-23",
+      "invitations": 209,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for skilled trades occupations"
+    },
+    {
+      "cutoffs": [],
+      "date": "2024-04-23",
+      "invitations": 2,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for Economic Mobility Pathways Project candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 52,
+          "stream": "masters-graduate"
+        }
+      ],
+      "date": "2024-03-19",
+      "invitations": 1370,
+      "streams": [
+        "masters-graduate"
+      ],
+      "title": "Masters Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 42,
+          "stream": "phd-graduate"
+        }
+      ],
+      "date": "2024-03-19",
+      "invitations": 104,
+      "streams": [
+        "phd-graduate"
+      ],
+      "title": "PhD Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [],
+      "date": "2024-03-12",
+      "invitations": 11,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for Economic Mobility Pathways Project candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 72,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2024-03-12",
+      "invitations": 1306,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 66,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2024-03-12",
+      "invitations": 649,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: Targeted draw for skilled trades occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 72,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2024-03-12",
+      "invitations": 684,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: Targeted draw for health and tech occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 78,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2024-02-08",
+      "invitations": 1182,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 73,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2024-02-08",
+      "invitations": 1252,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: Targeted draw for health and tech occupations"
+    },
+    {
+      "cutoffs": [],
+      "date": "2024-01-24",
+      "invitations": 12,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for Economic Mobility Pathways Project candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 50,
+          "stream": "masters-graduate"
+        }
+      ],
+      "date": "2024-01-24",
+      "invitations": 1344,
+      "streams": [
+        "masters-graduate"
+      ],
+      "title": "Masters Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 45,
+          "stream": "phd-graduate"
+        }
+      ],
+      "date": "2024-01-24",
+      "invitations": 125,
+      "streams": [
+        "phd-graduate"
+      ],
+      "title": "PhD Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 50,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2024-01-19",
+      "invitations": 1654,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 33,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2024-01-09",
+      "invitations": 630,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for skilled trades occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 40,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2024-01-09",
+      "invitations": 821,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for health and tech occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 34,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2023-12-05",
+      "invitations": 761,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for skilled trades occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 43,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2023-12-05",
+      "invitations": 1663,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for health and tech occupations"
+    },
+    {
+      "cutoffs": [],
+      "date": "2023-12-05",
+      "invitations": 13,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for Economic Mobility Pathways Project candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 30,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2023-12-05",
+      "invitations": 262,
+      "streams": [
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer: In-Demand Skills stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 43,
+          "stream": "masters-graduate"
+        }
+      ],
+      "date": "2023-10-30",
+      "invitations": 1051,
+      "streams": [
+        "masters-graduate"
+      ],
+      "title": "Masters Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 42,
+          "stream": "phd-graduate"
+        }
+      ],
+      "date": "2023-10-30",
+      "invitations": 66,
+      "streams": [
+        "phd-graduate"
+      ],
+      "title": "PhD Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 136,
+          "stream": "entrepreneur"
+        }
+      ],
+      "date": "2023-09-25",
+      "invitations": 10,
+      "streams": [
+        "entrepreneur"
+      ],
+      "title": "Entrepreneur stream draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 41,
+          "stream": "masters-graduate"
+        }
+      ],
+      "date": "2023-09-19",
+      "invitations": 537,
+      "streams": [
+        "masters-graduate"
+      ],
+      "title": "Masters Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 40,
+          "stream": "phd-graduate"
+        }
+      ],
+      "date": "2023-09-19",
+      "invitations": 71,
+      "streams": [
+        "phd-graduate"
+      ],
+      "title": "PhD Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 44,
+          "stream": "masters-graduate"
+        }
+      ],
+      "date": "2023-08-30",
+      "invitations": 772,
+      "streams": [
+        "masters-graduate"
+      ],
+      "title": "Masters Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 30,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2023-08-15",
+      "invitations": 375,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for skilled trades occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 46,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2023-08-15",
+      "invitations": 1131,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for health and tech occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 61,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2023-08-15",
+      "invitations": 408,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: Targeted draw for skilled trades occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 61,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2023-08-15",
+      "invitations": 445,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: Targeted draw for tech and health occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 23,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2023-08-15",
+      "invitations": 256,
+      "streams": [
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer: In-Demand Skills stream: General draw"
+    },
+    {
+      "cutoffs": [],
+      "date": "2023-08-01",
+      "invitations": 1,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for Economic Mobility Pathways Project candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 48,
+          "stream": "masters-graduate"
+        }
+      ],
+      "date": "2023-08-01",
+      "invitations": 755,
+      "streams": [
+        "masters-graduate"
+      ],
+      "title": "Masters Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 39,
+          "stream": "phd-graduate"
+        }
+      ],
+      "date": "2023-08-01",
+      "invitations": 84,
+      "streams": [
+        "phd-graduate"
+      ],
+      "title": "PhD Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 134,
+          "stream": "entrepreneur"
+        }
+      ],
+      "date": "2023-07-28",
+      "invitations": 11,
+      "streams": [
+        "entrepreneur"
+      ],
+      "title": "Entrepreneur stream draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 36,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2023-06-20",
+      "invitations": 426,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for skilled trades occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 33,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2023-06-20",
+      "invitations": 318,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for health occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 26,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2023-06-20",
+      "invitations": 256,
+      "streams": [
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer: In-Demand Skills stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 57,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2023-06-06",
+      "invitations": 451,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for skilled trades occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 46,
+          "stream": "masters-graduate"
+        }
+      ],
+      "date": "2023-06-06",
+      "invitations": 1175,
+      "streams": [
+        "masters-graduate"
+      ],
+      "title": "Masters Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 42,
+          "stream": "phd-graduate"
+        }
+      ],
+      "date": "2023-06-06",
+      "invitations": 134,
+      "streams": [
+        "phd-graduate"
+      ],
+      "title": "PhD Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 135,
+          "stream": "entrepreneur"
+        }
+      ],
+      "date": "2023-05-12",
+      "invitations": 14,
+      "streams": [
+        "entrepreneur"
+      ],
+      "title": "Entrepreneur stream draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 43,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2023-05-09",
+      "invitations": 400,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for skilled trades occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 62,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2023-05-09",
+      "invitations": 584,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: Targeted draw for tech and health occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 30,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2023-04-11",
+      "invitations": 295,
+      "streams": [
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer: In-Demand Skills stream: General draw"
+    },
+    {
+      "cutoffs": [],
+      "date": "2023-04-04",
+      "invitations": 6,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for Economic Mobility Pathways Project candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 52,
+          "stream": "masters-graduate"
+        }
+      ],
+      "date": "2023-04-04",
+      "invitations": 752,
+      "streams": [
+        "masters-graduate"
+      ],
+      "title": "Masters Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 48,
+          "stream": "phd-graduate"
+        }
+      ],
+      "date": "2023-04-04",
+      "invitations": 131,
+      "streams": [
+        "phd-graduate"
+      ],
+      "title": "PhD Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 139,
+          "stream": "entrepreneur"
+        }
+      ],
+      "date": "2023-03-31",
+      "invitations": 13,
+      "streams": [
+        "entrepreneur"
+      ],
+      "title": "Entrepreneur stream draw"
+    },
+    {
+      "cutoffs": [],
+      "date": "2023-03-14",
+      "invitations": 2,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for Economic Mobility Pathways Project candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 70,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2023-03-14",
+      "invitations": 606,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: Targeted draw for tech and health occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 74,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2023-03-14",
+      "invitations": 300,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: Targeted draw for skilled trades occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 30,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2023-02-10",
+      "invitations": 304,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for tech and health occupations"
+    },
+    {
+      "cutoffs": [],
+      "date": "2023-02-10",
+      "invitations": 1,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for Economic Mobility Pathways Project candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 53,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2023-01-31",
+      "invitations": 611,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for tech and health occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 137,
+          "stream": "entrepreneur"
+        }
+      ],
+      "date": "2023-01-27",
+      "invitations": 10,
+      "streams": [
+        "entrepreneur"
+      ],
+      "title": "Entrepreneur stream draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 44,
+          "stream": "masters-graduate"
+        }
+      ],
+      "date": "2023-01-25",
+      "invitations": 692,
+      "streams": [
+        "masters-graduate"
+      ],
+      "title": "Masters Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [],
+      "date": "2023-01-24",
+      "invitations": 2,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for Economic Mobility Pathways Project candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 82,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2023-01-24",
+      "invitations": 620,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 35,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2023-01-10",
+      "invitations": 402,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for skilled trades occupations"
+    },
+    {
+      "cutoffs": [],
+      "date": "2023-01-10",
+      "invitations": 2,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for Economic Mobility Pathways Project candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 140,
+          "stream": "entrepreneur"
+        }
+      ],
+      "date": "2022-12-22",
+      "invitations": 14,
+      "streams": [
+        "entrepreneur"
+      ],
+      "title": "Entrepreneur stream draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 46,
+          "stream": "masters-graduate"
+        }
+      ],
+      "date": "2022-12-21",
+      "invitations": 725,
+      "streams": [
+        "masters-graduate"
+      ],
+      "title": "Masters Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [],
+      "date": "2022-10-25",
+      "invitations": 1,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for Economic Mobility Pathways Project candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 35,
+          "stream": "masters-graduate"
+        }
+      ],
+      "date": "2022-10-25",
+      "invitations": 535,
+      "streams": [
+        "masters-graduate"
+      ],
+      "title": "Masters Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 24,
+          "stream": "phd-graduate"
+        }
+      ],
+      "date": "2022-10-25",
+      "invitations": 106,
+      "streams": [
+        "phd-graduate"
+      ],
+      "title": "PhD Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [],
+      "date": "2022-09-27",
+      "invitations": 3,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for Economic Mobility Pathways Project candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 33,
+          "stream": "masters-graduate"
+        }
+      ],
+      "date": "2022-09-20",
+      "invitations": 823,
+      "streams": [
+        "masters-graduate"
+      ],
+      "title": "Masters Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [],
+      "date": "2022-08-30",
+      "invitations": 1,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for Economic Mobility Pathways Project candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 37,
+          "stream": "masters-graduate"
+        }
+      ],
+      "date": "2022-08-30",
+      "invitations": 680,
+      "streams": [
+        "masters-graduate"
+      ],
+      "title": "Masters Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 26,
+          "stream": "phd-graduate"
+        }
+      ],
+      "date": "2022-08-30",
+      "invitations": 101,
+      "streams": [
+        "phd-graduate"
+      ],
+      "title": "PhD Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 138,
+          "stream": "entrepreneur"
+        }
+      ],
+      "date": "2022-08-17",
+      "invitations": 30,
+      "streams": [
+        "entrepreneur"
+      ],
+      "title": "Entrepreneur stream draw"
+    },
+    {
+      "cutoffs": [],
+      "date": "2022-07-27",
+      "invitations": 2,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for Economic Mobility Pathways Project candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 146,
+          "stream": "entrepreneur"
+        }
+      ],
+      "date": "2022-07-15",
+      "invitations": 33,
+      "streams": [
+        "entrepreneur"
+      ],
+      "title": "Entrepreneur stream draw"
+    },
+    {
+      "cutoffs": [],
+      "date": "2022-06-29",
+      "invitations": 2,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for Economic Mobility Pathways Project candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 74,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2022-06-29",
+      "invitations": 424,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 24,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2022-06-29",
+      "invitations": 293,
+      "streams": [
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer: In-Demand Skills stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 62,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2022-06-01",
+      "invitations": 217,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: Targeted draw for skilled trades occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 79,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2022-06-01",
+      "invitations": 229,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 38,
+          "stream": "masters-graduate"
+        }
+      ],
+      "date": "2022-06-01",
+      "invitations": 491,
+      "streams": [
+        "masters-graduate"
+      ],
+      "title": "Masters Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 28,
+          "stream": "phd-graduate"
+        }
+      ],
+      "date": "2022-06-01",
+      "invitations": 65,
+      "streams": [
+        "phd-graduate"
+      ],
+      "title": "PhD Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 27,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2022-05-04",
+      "invitations": 57,
+      "streams": [
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer: In-Demand Skills stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 23,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2022-03-30",
+      "invitations": 155,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for skilled trades occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 21,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2022-03-30",
+      "invitations": 65,
+      "streams": [
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer: In-Demand Skills stream: Targeted draw for health, manufacturing, agricultural occupations and select trades occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 39,
+          "stream": "masters-graduate"
+        }
+      ],
+      "date": "2022-03-30",
+      "invitations": 398,
+      "streams": [
+        "masters-graduate"
+      ],
+      "title": "Masters Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 152,
+          "stream": "entrepreneur"
+        }
+      ],
+      "date": "2022-03-03",
+      "invitations": 21,
+      "streams": [
+        "entrepreneur"
+      ],
+      "title": "Entrepreneur stream draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 39,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2022-03-01",
+      "invitations": 456,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 42,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2022-03-01",
+      "invitations": 215,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: Targeted draw for skilled trades occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 72,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2022-03-01",
+      "invitations": 411,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 41,
+          "stream": "masters-graduate"
+        }
+      ],
+      "date": "2022-03-01",
+      "invitations": 238,
+      "streams": [
+        "masters-graduate"
+      ],
+      "title": "Masters Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 16,
+          "stream": "phd-graduate"
+        }
+      ],
+      "date": "2022-02-28",
+      "invitations": 173,
+      "streams": [
+        "phd-graduate"
+      ],
+      "title": "PhD Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [],
+      "date": "2022-02-22",
+      "invitations": 8,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for Economic Mobility Pathways Project candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 24,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2022-02-09",
+      "invitations": 476,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for skilled trades occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 41,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2022-02-09",
+      "invitations": 166,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 15,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2022-02-09",
+      "invitations": 107,
+      "streams": [
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer: In-Demand Skills stream: Targeted draw for health, manufacturing, agricultural and select trades occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 38,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2022-01-11",
+      "invitations": 264,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 59,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2022-01-11",
+      "invitations": 762,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 11,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2022-01-11",
+      "invitations": 58,
+      "streams": [
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer: In-Demand Skills stream: Targeted draw for health, manufacturing and agricultural occupations"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 37,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2021-12-07",
+      "invitations": 470,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: General draw"
+    },
+    {
+      "cutoffs": [],
+      "date": "2021-12-07",
+      "invitations": 33,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for Regional Immigration Pilot candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 62,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2021-12-07",
+      "invitations": 583,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: General draw"
+    },
+    {
+      "cutoffs": [],
+      "date": "2021-12-07",
+      "invitations": 37,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: Targeted draw for Regional Immigration Pilot candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 20,
+          "stream": "in-demand-skills"
+        }
+      ],
+      "date": "2021-12-07",
+      "invitations": 53,
+      "streams": [
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer: In-Demand Skills stream: Targeted draw for health, manufacturing and agricultural occupations"
+    },
+    {
+      "cutoffs": [],
+      "date": "2021-12-07",
+      "invitations": 10,
+      "streams": [
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer: In-Demand Skills stream: Targeted draw for Regional Immigration Pilot candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 147,
+          "stream": "entrepreneur"
+        }
+      ],
+      "date": "2021-10-27",
+      "invitations": 20,
+      "streams": [
+        "entrepreneur"
+      ],
+      "title": "Entrepreneur stream draw"
+    },
+    {
+      "cutoffs": [],
+      "date": "2021-10-20",
+      "invitations": 4,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for Economic Mobility Pathways Project candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 35,
+          "stream": "masters-graduate"
+        }
+      ],
+      "date": "2021-10-20",
+      "invitations": 479,
+      "streams": [
+        "masters-graduate"
+      ],
+      "title": "Masters Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 25,
+          "stream": "phd-graduate"
+        }
+      ],
+      "date": "2021-10-20",
+      "invitations": 63,
+      "streams": [
+        "phd-graduate"
+      ],
+      "title": "PhD Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [],
+      "date": "2021-09-22",
+      "invitations": 65,
+      "streams": [
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer: In-Demand Skills stream: Targeted draw for health, manufacturing and agricultural occupations"
+    },
+    {
+      "cutoffs": [],
+      "date": "2021-09-22",
+      "invitations": 7,
+      "streams": [
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer: In-Demand Skills stream: Targeted draw for Regional Immigration Pilot candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 37,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2021-09-21",
+      "invitations": 406,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: General draw"
+    },
+    {
+      "cutoffs": [],
+      "date": "2021-09-21",
+      "invitations": 36,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for Regional Immigration Pilot candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 61,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2021-09-21",
+      "invitations": 523,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: General draw"
+    },
+    {
+      "cutoffs": [],
+      "date": "2021-09-21",
+      "invitations": 30,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: Targeted draw for Regional Immigration Pilot candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 35,
+          "stream": "masters-graduate"
+        }
+      ],
+      "date": "2021-09-14",
+      "invitations": 627,
+      "streams": [
+        "masters-graduate"
+      ],
+      "title": "Masters Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 16,
+          "stream": "phd-graduate"
+        }
+      ],
+      "date": "2021-09-14",
+      "invitations": 64,
+      "streams": [
+        "phd-graduate"
+      ],
+      "title": "PhD Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 142,
+          "stream": "entrepreneur"
+        }
+      ],
+      "date": "2021-08-26",
+      "invitations": 20,
+      "streams": [
+        "entrepreneur"
+      ],
+      "title": "Entrepreneur stream draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 37,
+          "stream": "masters-graduate"
+        }
+      ],
+      "date": "2021-08-25",
+      "invitations": 326,
+      "streams": [
+        "masters-graduate"
+      ],
+      "title": "Masters Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 39,
+          "stream": "masters-graduate"
+        }
+      ],
+      "date": "2021-08-18",
+      "invitations": 402,
+      "streams": [
+        "masters-graduate"
+      ],
+      "title": "Masters Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 17,
+          "stream": "phd-graduate"
+        }
+      ],
+      "date": "2021-08-18",
+      "invitations": 77,
+      "streams": [
+        "phd-graduate"
+      ],
+      "title": "PhD Graduate stream: General draw"
+    },
+    {
+      "cutoffs": [],
+      "date": "2021-08-11",
+      "invitations": 48,
+      "streams": [
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer: In-Demand Skills stream: Targeted draw for health, manufacturing and agricultural occupations"
+    },
+    {
+      "cutoffs": [],
+      "date": "2021-08-06",
+      "invitations": 1,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for Economic Mobility Pathways Project candidates"
+    },
+    {
+      "cutoffs": [],
+      "date": "2021-07-15",
+      "invitations": 54,
+      "streams": [
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer: In-Demand Skills stream: Targeted draw for health, manufacturing and agricultural occupations"
+    },
+    {
+      "cutoffs": [],
+      "date": "2021-07-15",
+      "invitations": 1,
+      "streams": [
+        "in-demand-skills"
+      ],
+      "title": "Employer Job Offer: In-Demand Skills stream: Targeted draw for Regional Immigration Pilot candidates"
+    },
+    {
+      "cutoffs": [],
+      "date": "2021-07-13",
+      "invitations": 24,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for Regional Immigration Pilot candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 33,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2021-07-13",
+      "invitations": 1211,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: General draw"
+    },
+    {
+      "cutoffs": [],
+      "date": "2021-07-13",
+      "invitations": 19,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: Targeted draw for Regional Immigration Pilot candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 62,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2021-07-13",
+      "invitations": 431,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 146,
+          "stream": "entrepreneur"
+        }
+      ],
+      "date": "2021-07-07",
+      "invitations": 21,
+      "streams": [
+        "entrepreneur"
+      ],
+      "title": "Entrepreneur stream draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 38,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2021-06-16",
+      "invitations": 569,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 66,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2021-06-16",
+      "invitations": 371,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 73,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2021-05-26",
+      "invitations": 147,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: General draw"
+    },
+    {
+      "cutoffs": [],
+      "date": "2021-05-26",
+      "invitations": 11,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: Targeted draw for Regional Immigration Pilot candidates"
+    },
+    {
+      "cutoffs": [],
+      "date": "2021-05-25",
+      "invitations": 64,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for Regional Immigration Pilot candidates"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 77,
+          "stream": "international-student"
+        }
+      ],
+      "date": "2021-05-18",
+      "invitations": 138,
+      "streams": [
+        "international-student"
+      ],
+      "title": "Employer Job Offer: International Student stream: General draw"
+    },
+    {
+      "cutoffs": [
+        {
+          "score": 31,
+          "stream": "foreign-worker"
+        }
+      ],
+      "date": "2021-05-11",
+      "invitations": 81,
+      "streams": [
+        "foreign-worker"
+      ],
+      "title": "Employer Job Offer: Foreign Worker stream: Targeted draw in health and skilled trades occupations"
+    }
+  ]
+}

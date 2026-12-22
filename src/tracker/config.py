@@ -19,7 +19,7 @@ _FIRST_YEARS = range(2000, 2101)
 _CONFIG_KEYS = frozenset({"user_agent", "sources", "tagging"})
 _SOURCE_KEYS = frozenset({"id", "name", "type", "jurisdiction", "url", "enabled"})
 _PAGE_WATCH_KEYS = frozenset({"selector", "ignore_selectors"})
-_OINP_DRAWS_KEYS = frozenset({"first_year"})
+_OINP_DRAWS_KEYS = frozenset({"first_year", "history"})
 _WEB_SCHEMES = frozenset({"http", "https"})
 
 
@@ -45,7 +45,8 @@ class SourceConfig:
 
     `selector` and `ignore_selectors` are CSS selectors that only page watches use.
     `first_year` is the first yearly page an `oinp_draws` source reads; its `url` holds
-    `{year}` where each page's year goes.
+    `{year}` where each page's year goes. `history`, if set, is the path of a JSON file with
+    that source's draws from before `first_year`, relative to the repository root.
     """
 
     id: str
@@ -57,6 +58,7 @@ class SourceConfig:
     selector: str = DEFAULT_SELECTOR
     ignore_selectors: tuple[str, ...] = ()
     first_year: int | None = None
+    history: str | None = None
 
 
 @dataclass(frozen=True)
@@ -161,6 +163,7 @@ def _parse_source(data: object, number: int) -> SourceConfig:
             raw.get("ignore_selectors", []), f"{where}: ignore_selectors"
         ),
         first_year=_oinp_first_year(raw, source_type, url, where),
+        history=_optional_text(raw, "history", where),
     )
 
 
@@ -182,6 +185,13 @@ def _oinp_first_year(
     if isinstance(year, bool) or not isinstance(year, int) or year not in _FIRST_YEARS:
         raise ConfigError(f"{where}: first_year must be a year such as 2025, got {year!r}")
     return year
+
+
+def _optional_text(raw: dict[str, object], key: str, where: str) -> str | None:
+    """Return an optional text field, or `None` when the source leaves it out."""
+    if key not in raw:
+        return None
+    return _require_text(raw[key], f"{where}: {key}")
 
 
 def _parse_tagging(data: object) -> tuple[TagRule, ...]:

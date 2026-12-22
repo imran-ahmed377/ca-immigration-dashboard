@@ -201,6 +201,9 @@ def test_parse_config_invalid_top_level_raises_config_error(data: object, messag
             _source(type="page_watch", ignore_selectors=".x"), "must be a list", id="ignore-as-text"
         ),
         pytest.param(_source(first_year=2025), "only oinp_draws", id="first-year-on-feed"),
+        pytest.param(_source(history="h.json"), "only oinp_draws", id="history-on-feed"),
+        pytest.param(_oinp_source(history=""), "history: must be non-empty", id="blank-history"),
+        pytest.param(_oinp_source(history=["h.json"]), "history: must be", id="history-as-list"),
         pytest.param(_oinp_source(selector="main"), "only page_watch", id="selector-on-oinp"),
         pytest.param(_without(_oinp_source(), "first_year"), "missing first_year", id="no-year"),
         pytest.param(_oinp_source(first_year="2025"), "first_year must be", id="year-as-text"),
@@ -231,6 +234,14 @@ def test_parse_config_oinp_draws_source_keeps_its_first_year() -> None:
     assert config.sources[0].type is SourceType.OINP_DRAWS
     assert config.sources[0].first_year == 2025
     assert config.sources[0].url == "https://example.com/{year}-updates"
+    assert config.sources[0].history is None
+
+
+def test_parse_config_oinp_draws_source_keeps_its_history_path() -> None:
+    """The draws before `first_year` come from the file `history` names (SPEC F5)."""
+    config = parse_config(_config(_oinp_source(history="config/oinp_history.json")))
+
+    assert config.sources[0].history == "config/oinp_history.json"
 
 
 def test_parse_config_disabled_oinp_draws_source_accepts_placeholder_url() -> None:

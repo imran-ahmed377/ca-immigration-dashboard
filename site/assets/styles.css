@@ -984,8 +984,12 @@ tbody th {
   color: var(--color-series-3);
 }
 
-.group-other {
+.group-entrepreneur {
   color: var(--color-series-4);
+}
+
+.group-other {
+  color: var(--color-series-5);
 }
 
 .chart-message {

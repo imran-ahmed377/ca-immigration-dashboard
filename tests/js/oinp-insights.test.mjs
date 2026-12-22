@@ -11,7 +11,6 @@ import {
   cutoffDays,
   describeUnknown,
   drawType,
-  monthlyInvitations,
   oinpYearToDate,
   recentTypes,
   streamCutoffs,
@@ -19,6 +18,7 @@ import {
   tally,
   typeLabel,
   typesIn,
+  yearlyInvitations,
 } from "../../site/assets/oinp-insights.js";
 
 const NOW = Date.parse("2026-12-17T12:00:00Z");
@@ -39,7 +39,7 @@ function draw(date, streams, invitations = 100, cutoffs = [], title = "A draw") 
 test("the draw types are the chart series, in their colour order", () => {
   assert.deepEqual(
     DRAW_TYPES.map((t) => t.id),
-    ["employer", "graduate", "workforce", "other"],
+    ["employer", "graduate", "workforce", "entrepreneur", "other"],
   );
 });
 
@@ -55,9 +55,10 @@ test("a draw's type is the family of its first stream", () => {
   assert.equal(drawType(draw("2026-01-01", ["international-student", "foreign-worker"])), "employer");
   assert.equal(drawType(draw("2026-01-01", ["phd-graduate"])), "graduate");
   assert.equal(drawType(draw("2026-01-01", ["workforce-priority"])), "workforce");
-  assert.equal(drawType(draw("2026-01-01", ["entrepreneur", "foreign-worker"])), "other");
+  assert.equal(drawType(draw("2026-01-01", ["startup-visa", "foreign-worker"])), "other");
   assert.equal(streamType("in-demand-skills"), "employer");
-  assert.equal(streamType("entrepreneur"), "other");
+  assert.equal(streamType("entrepreneur"), "entrepreneur");
+  assert.equal(streamType("startup-visa"), "other");
   assert.equal(typeLabel("graduate"), "Masters and PhD Graduate");
   assert.equal(typeLabel("unknown"), "unknown");
 });
@@ -91,35 +92,41 @@ test("this year so far is compared with the same dates last year", () => {
   });
 });
 
-test("months run without gaps from the first draw to this month, split by type", () => {
+test("years run without gaps from the first draw to this year, split by type", () => {
   const draws = [
     draw("2026-12-01", ["workforce-priority"], 1000),
-    draw("2026-12-01", ["workforce-priority"], 500),
-    draw("2026-10-09", ["masters-graduate", "phd-graduate"], 200),
-    draw("2026-10-02", ["foreign-worker"], null),
-    draw("2026-09-30", ["foreign-worker", "international-student"], 70),
+    draw("2026-04-22", ["masters-graduate", "phd-graduate"], 200),
+    draw("2025-06-03", ["foreign-worker"], null),
+    draw("2023-07-28", ["entrepreneur"], 11),
+    draw("2023-05-09", ["foreign-worker"], 400),
   ];
-  const months = monthlyInvitations(draws, Date.parse("2027-01-05T00:00:00Z"));
+  const years = yearlyInvitations(draws, Date.parse("2027-01-05T00:00:00Z"));
   assert.deepEqual(
-    months.map((m) => [m.month, m.total, m.draws, m.unknown]),
+    years.map((y) => [y.year, y.total, y.draws, y.unknown]),
     [
-      ["2026-09", 70, 1, 0],
-      ["2026-10", 200, 2, 1],
-      ["2026-11", 0, 0, 0],
-      ["2026-12", 1500, 2, 0],
-      ["2027-01", 0, 0, 0],
+      [2023, 411, 2, 0],
+      [2024, 0, 0, 0],
+      [2025, 0, 1, 1],
+      [2026, 1200, 2, 0],
+      [2027, 0, 0, 0],
     ],
   );
-  assert.deepEqual(months[1].types, { employer: 0, graduate: 200, workforce: 0, other: 0 });
+  assert.deepEqual(years[0].types, {
+    employer: 400,
+    graduate: 0,
+    workforce: 0,
+    entrepreneur: 11,
+    other: 0,
+  });
 });
 
-test("months end at the latest draw if it is dated after this month", () => {
-  const months = monthlyInvitations([draw("2027-02-01", ["foreign-worker"])], NOW);
+test("years end at the latest draw if it is dated after this year", () => {
+  const years = yearlyInvitations([draw("2027-02-01", ["foreign-worker"])], NOW);
   assert.deepEqual(
-    months.map((m) => m.month),
-    ["2027-02"],
+    years.map((y) => y.year),
+    [2027],
   );
-  assert.deepEqual(monthlyInvitations([], NOW), []);
+  assert.deepEqual(yearlyInvitations([], NOW), []);
 });
 
 test("a stream's cut-offs are listed newest first, each group on its own", () => {

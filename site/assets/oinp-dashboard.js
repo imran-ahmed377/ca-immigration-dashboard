@@ -1,6 +1,6 @@
 /**
  * Fills the "OINP insights" section from the OINP draws (SPEC W9): four headline figures,
- * the lowest scores of one stream over time with its stream control, invitations per month
+ * the lowest scores of one stream over time with its stream control, invitations per year
  * by draw type, and the last 12 months by draw type.
  *
  * oinp-insights.js and periods.js work out the figures, charts.js draws the charts, and
@@ -10,22 +10,22 @@
  * they are only ever set as text.
  */
 
-import { MONTH_LABEL_WIDTH, drawColumnChart, drawLineChart, showChartMessage } from "./charts.js";
+import { drawColumnChart, drawLineChart, showChartMessage } from "./charts.js";
 import { byId, element } from "./dom.js";
-import { formatDecimal, formatMonthYear, formatNumber, parseCalendarDate } from "./format.js";
+import { formatDecimal, formatNumber } from "./format.js";
 import { barRow, countOf, dataTable, dateText, legendItem, tile } from "./insight-parts.js";
 import { STREAMS, streamName } from "./oinp-data.js";
 import {
   cutoffDays,
   describeUnknown,
   drawType,
-  monthlyInvitations,
   oinpYearToDate,
   recentTypes,
   streamCutoffs,
   streamType,
   typeLabel,
   typesIn,
+  yearlyInvitations,
 } from "./oinp-insights.js";
 import { averageDaysBetweenDraws, describeCount, describePercent, latestDraw } from "./periods.js";
 
@@ -37,10 +37,10 @@ const IDS = Object.freeze({
   trendChart: "oinp-trend-chart",
   trendSummary: "oinp-trend-summary",
   trendTable: "oinp-trend-table",
-  monthlyLegend: "oinp-monthly-legend",
-  monthlyChart: "oinp-monthly-chart",
-  monthlySummary: "oinp-monthly-summary",
-  monthlyTable: "oinp-monthly-table",
+  yearlyLegend: "oinp-yearly-legend",
+  yearlyChart: "oinp-yearly-chart",
+  yearlySummary: "oinp-yearly-summary",
+  yearlyTable: "oinp-yearly-table",
   recentList: "oinp-recent-list",
 });
 
@@ -53,7 +53,7 @@ const DEFAULT_STREAM = "foreign-worker";
 /**
  * @typedef {import("./oinp-insights.js").OinpDraw} OinpDraw
  * @typedef {import("./oinp-insights.js").CutoffDay} CutoffDay
- * @typedef {import("./oinp-insights.js").Month} Month
+ * @typedef {import("./oinp-insights.js").Year} Year
  * @typedef {import("./oinp-insights.js").StreamCutoff} StreamCutoff
  * @typedef {import("./oinp-insights.js").TypeTotal} TypeTotal
  */
@@ -67,7 +67,7 @@ const DEFAULT_STREAM = "foreign-worker";
  */
 export function showOinpInsights(draws, now) {
   renderTiles(draws, now);
-  renderMonthly(draws, now);
+  renderYearly(draws, now);
   renderRecent(draws, now);
   const form = byId(IDS.trendControls);
   const update = () => renderTrend(draws, chosenStream(form));
@@ -204,80 +204,71 @@ function cutoffTable(cutoffs, name) {
 }
 
 /**
- * Draw invitations per month, split by draw type, with its legend, summary and table.
+ * Draw invitations per year, split by draw type, with its legend, summary and table.
  * @param {OinpDraw[]} draws
  * @param {number} now
  * @returns {void}
  */
-function renderMonthly(draws, now) {
-  const months = monthlyInvitations(draws, now);
+function renderYearly(draws, now) {
+  const years = yearlyInvitations(draws, now);
   const types = typesIn(draws);
-  const thisMonth = months[months.length - 1].month;
-  const title = (/** @type {string} */ month) =>
-    month === thisMonth ? `${monthText(month)}, so far` : monthText(month);
-  const columns = months.map((m) => ({
-    label: monthText(m.month),
-    title: title(m.month),
-    parts: types.map((t) => ({ group: t.id, name: t.label, value: m.types[t.id] })),
-    total: m.total,
-    note: monthNote(m),
+  const thisYear = years[years.length - 1].year;
+  const title = (/** @type {number} */ year) =>
+    year === thisYear ? `${year}, so far` : String(year);
+  const columns = years.map((y) => ({
+    label: String(y.year),
+    title: title(y.year),
+    parts: types.map((t) => ({ group: t.id, name: t.label, value: y.types[t.id] })),
+    total: y.total,
+    note: yearNote(y),
   }));
-  byId(IDS.monthlyLegend).replaceChildren(...types.map(legendItem));
-  const range = `from ${monthText(months[0].month)} to ${monthText(thisMonth)}`;
-  const label = `Invitations per month ${range}, by draw type`;
-  drawColumnChart(byId(IDS.monthlyChart), { label, columns, labelWidth: MONTH_LABEL_WIDTH });
-  byId(IDS.monthlySummary).textContent = monthlySummary(months, range, title);
-  const headings = ["Month", ...types.map((t) => t.label), "Total", "Draws"];
-  const rows = [...months].reverse().map((m) => [
-    title(m.month),
-    ...types.map((t) => formatNumber(m.types[t.id])),
-    formatNumber(m.total),
-    formatNumber(m.draws),
+  byId(IDS.yearlyLegend).replaceChildren(...types.map(legendItem));
+  const range = `from ${years[0].year} to ${thisYear}`;
+  drawColumnChart(byId(IDS.yearlyChart), {
+    label: `Invitations per year ${range}, by draw type`,
+    columns,
+  });
+  byId(IDS.yearlySummary).textContent = yearlySummary(years, range, title);
+  const headings = ["Year", ...types.map((t) => t.label), "Total", "Draws"];
+  const rows = [...years].reverse().map((y) => [
+    title(y.year),
+    ...types.map((t) => formatNumber(y.types[t.id])),
+    formatNumber(y.total),
+    formatNumber(y.draws),
   ]);
-  const table = dataTable("Invitations per month, by draw type", headings, rows);
-  byId(IDS.monthlyTable).replaceChildren(table);
+  const table = dataTable("Invitations per year, by draw type", headings, rows);
+  byId(IDS.yearlyTable).replaceChildren(table);
 }
 
 /**
  * Write a column's tooltip note: its total and its draws.
- * @param {Month} month
+ * @param {Year} year
  * @returns {string}
  */
-function monthNote(month) {
-  const draws = countOf(month.draws, "draw", "draws");
-  const unknown = month.unknown > 0 ? `, ${formatNumber(month.unknown)} without a number` : "";
-  return `Total: ${formatNumber(month.total)} invitations · ${draws}${unknown}`;
+function yearNote(year) {
+  const draws = countOf(year.draws, "draw", "draws");
+  const unknown = year.unknown > 0 ? `, ${formatNumber(year.unknown)} without a number` : "";
+  return `Total: ${formatNumber(year.total)} invitations · ${draws}${unknown}`;
 }
 
 /**
- * Summarize the months in a few sentences: the total, how many months had draws, the
- * busiest month, and which draws the totals leave out.
- * @param {Month[]} months Oldest first, not empty.
- * @param {string} range Such as "from Jan 2025 to Dec 2026".
- * @param {(month: string) => string} title Names a month, such as "Dec 2026, so far".
+ * Summarize the years in a few sentences: the total, the busiest year, and which draws the
+ * totals leave out.
+ * @param {Year[]} years Oldest first, not empty.
+ * @param {string} range Such as "from 2021 to 2026".
+ * @param {(year: number) => string} title Names a year, such as "2026, so far".
  * @returns {string}
  */
-function monthlySummary(months, range, title) {
-  const total = months.reduce((sum, m) => sum + m.total, 0);
-  const active = months.filter((m) => m.draws > 0).length;
-  const peak = months.reduce((best, m) => (m.total > best.total ? m : best));
-  const unknown = months.reduce((sum, m) => sum + m.unknown, 0);
+function yearlySummary(years, range, title) {
+  const total = years.reduce((sum, y) => sum + y.total, 0);
+  const peak = years.reduce((best, y) => (y.total > best.total ? y : best));
+  const unknown = years.reduce((sum, y) => sum + y.unknown, 0);
   const sentences = [
-    `${formatNumber(total)} invitations ${range}, with draws in ${formatNumber(active)} of ` +
-      `the ${formatNumber(months.length)} months.`,
-    `The most were in ${title(peak.month)}: ${formatNumber(peak.total)}.`,
+    `${formatNumber(total)} invitations ${range}.`,
+    `The most were in ${title(peak.year)}: ${formatNumber(peak.total)}.`,
     describeUnknown(unknown),
   ];
   return sentences.filter((sentence) => sentence !== "").join(" ");
-}
-
-/**
- * Format a "YYYY-MM" month for reading, such as "Apr 2026".
- * @param {string} month
- * @returns {string}
- */
-function monthText(month) {
-  return formatMonthYear(/** @type {Date} */ (parseCalendarDate(`${month}-01`)));
 }
 
 /**

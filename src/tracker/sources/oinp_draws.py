@@ -4,15 +4,21 @@ Ontario announces each draw in a few sentences, one section per draw, on a separ
 for each year. The wording is regular enough to read with patterns, so the parser is
 strict: a section that reports a draw but can't be read fails the whole source, instead of
 storing a partial or wrong history. docs/DATA_SOURCES.md lists the wording seen so far.
+
+The pages before `first_year` refuse automated requests, so the draws of those years come
+from a saved file instead, the source's `history` (config/oinp_history.json). It is checked
+as strictly as a page.
 """
 
 import contextlib
 import dataclasses
 import datetime as dt
+import json
 import logging
 import re
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from bs4 import BeautifulSoup, Tag
 
@@ -32,6 +38,7 @@ STREAMS = {
     "masters-graduate": re.compile(r"\bMasters Graduate\b"),
     "phd-graduate": re.compile(r"\bPhD Graduate\b"),
     "workforce-priority": re.compile(r"\bWorkforce Priority\b"),
+    "entrepreneur": re.compile(r"\bEntrepreneur stream\b"),
 }
 
 # The opening of every announcement: "On April 22, 2026, we issued …".
@@ -68,6 +75,10 @@ MAX_GROUP_LENGTH = 80
 MAX_TITLE_LENGTH = 200
 MAX_ID_SLUG_LENGTH = 80
 
+# The fields of each draw in a history file, and those a cut-off may have.
+_HISTORY_FIELDS = frozenset({"date", "title", "invitations", "streams", "cutoffs"})
+_CUTOFF_FIELDS = frozenset({"stream", "score", "group"})
+
 # Navigation inside <main> that repeats section titles without their text.
 _IGNORED_SELECTORS = (".breadcrumb-container", ".toc__wrapper")
 _HEADINGS = ("h2", "h3", "h4")
@@ -87,15 +98,21 @@ class _Section:
 def fetch(source: SourceConfig, http: HttpClient, now: dt.datetime) -> SourceResult:
     """Download every yearly page from `first_year` to this year, and read their draws.
 
+    The draws of earlier years, if the source has a `history` file, are read first, so a
+    broken file fails the source before any download.
+
     Raises:
         FetchError: If a page can't be downloaded. This year's page may not exist yet,
             which counts as no draws.
-        ParseError: If a page isn't an updates page, or a draw on it can't be read.
+        ParseError: If a page isn't an updates page, a draw on it can't be read, or the
+            history file breaks a rule.
         ConfigError: If the source has no `first_year`, which config.py already rules out.
     """
     if source.first_year is None:
         raise ConfigError(f"{source.id}: oinp_draws sources need a first_year")
     draws: list[OinpDraw] = []
+    if source.history is not None:
+        draws.extend(read_history(source, source.first_year, Path(source.history)))
     for year in range(source.first_year, now.year + 1):
         url = source.url.replace(YEAR_PLACEHOLDER, str(year))
         try:
@@ -314,6 +331,103 @@ def _group(sentence: str) -> str | None:
     if group := _GROUP.search(sentence):
         return truncate(group[1], MAX_GROUP_LENGTH)
     return None
+
+
+def read_history(source: SourceConfig, first_year: int, path: Path) -> tuple[OinpDraw, ...]:
+    """Read the saved draws of the years before `first_year` (SPEC §5.5).
+
+    Each draw links to its year's updates page, from the source's URL.
+
+    Raises:
+        ParseError: If the file can't be read, or a draw breaks a rule, naming the draw.
+    """
+    try:
+        data: object = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as err:
+        raise ParseError(f"{path}: can't read the OINP history: {err}") from err
+    entries = data.get("draws") if isinstance(data, dict) else None
+    if not isinstance(entries, list):
+        raise ParseError(f'{path}: needs a list of draws under "draws"')
+    draws = []
+    for number, entry in enumerate(entries, start=1):
+        where = f"{path}: draw #{number}"
+        if not isinstance(entry, dict) or set(entry) != _HISTORY_FIELDS:
+            raise ParseError(f"{where}: needs exactly the fields {sorted(_HISTORY_FIELDS)}")
+        date = _history_date(entry["date"], first_year, where)
+        streams = _history_streams(entry["streams"], where)
+        draws.append(
+            OinpDraw(
+                id="",
+                date=date,
+                title=_history_title(entry["title"], where),
+                url=source.url.replace(YEAR_PLACEHOLDER, str(date.year)),
+                invitations=_history_invitations(entry["invitations"], where),
+                streams=streams,
+                cutoffs=_history_cutoffs(entry["cutoffs"], streams, where),
+            )
+        )
+    return _with_unique_ids(draws)
+
+
+def _history_date(value: object, first_year: int, where: str) -> dt.date:
+    """Return a saved draw's "YYYY-MM-DD" date, which must fall before `first_year`."""
+    with contextlib.suppress(TypeError, ValueError):
+        date = dt.date.fromisoformat(value)  # type: ignore[arg-type]
+        if value == date.isoformat() and date.year < first_year:
+            return date
+    raise ParseError(f"{where}: date must be a YYYY-MM-DD date before {first_year}, got {value!r}")
+
+
+def _history_title(value: object, where: str) -> str:
+    """Return a saved draw's title, which must be text of at most MAX_TITLE_LENGTH."""
+    if not isinstance(value, str) or not value.strip() or len(value) > MAX_TITLE_LENGTH:
+        raise ParseError(f"{where}: title must be text of 1 to {MAX_TITLE_LENGTH} characters")
+    return value
+
+
+def _history_invitations(value: object, where: str) -> int | None:
+    """Return a saved draw's invitations: a whole number in range, or `None` if unknown."""
+    if value is None:
+        return None
+    # bool is a kind of int in Python, so rule it out by name.
+    if isinstance(value, bool) or not isinstance(value, int) or not 0 < value <= MAX_INVITATIONS:
+        raise ParseError(f"{where}: invitations must be 1 to {MAX_INVITATIONS} or null")
+    return value
+
+
+def _history_streams(value: object, where: str) -> tuple[str, ...]:
+    """Return a saved draw's streams: known stream IDs, at least one, none twice."""
+    if (
+        not isinstance(value, list)
+        or not value
+        or not all(isinstance(stream, str) and stream in STREAMS for stream in value)
+        or len(set(value)) != len(value)
+    ):
+        raise ParseError(f"{where}: streams must list known stream IDs, got {value!r}")
+    return tuple(value)
+
+
+def _history_cutoffs(value: object, streams: Sequence[str], where: str) -> tuple[OinpCutoff, ...]:
+    """Return a saved draw's cut-offs, each for one of its streams."""
+    if not isinstance(value, list):
+        raise ParseError(f"{where}: cutoffs must be a list")
+    return tuple(_history_cutoff(entry, streams, where) for entry in value)
+
+
+def _history_cutoff(value: object, streams: Sequence[str], where: str) -> OinpCutoff:
+    """Return one saved cut-off: a stream of the draw, a score in range, and maybe a group."""
+    if not isinstance(value, Mapping) or not {"stream", "score"} <= set(value) <= _CUTOFF_FIELDS:
+        raise ParseError(f"{where}: a cut-off needs a stream and a score, and may have a group")
+    stream, score, group = value["stream"], value["score"], value.get("group")
+    if stream not in streams:
+        raise ParseError(f"{where}: cut-off for {stream!r}, which isn't one of its streams")
+    if isinstance(score, bool) or not isinstance(score, int) or not 0 <= score <= MAX_SCORE:
+        raise ParseError(f"{where}: score must be 0 to {MAX_SCORE}, got {score!r}")
+    if group is not None and (
+        not isinstance(group, str) or not group.strip() or len(group) > MAX_GROUP_LENGTH
+    ):
+        raise ParseError(f"{where}: group must be text of 1 to {MAX_GROUP_LENGTH} characters")
+    return OinpCutoff(stream=stream, score=score, group=group)
 
 
 def _with_unique_ids(draws: Sequence[OinpDraw]) -> tuple[OinpDraw, ...]:

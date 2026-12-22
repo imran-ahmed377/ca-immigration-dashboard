@@ -7,9 +7,9 @@ and updates itself every day:
 - **Express Entry insights:** this year against last, the CRS cut-off trend for each
   program, and invitations per year and by program, worked out from every round since 2015.
 - **OINP draws:** a second page with every Ontario Immigrant Nominee Program draw since
-  2025, with its invitations and the lowest score in each stream.
+  May 2021, with its invitations and the lowest score in each stream.
 - **OINP insights:** this year against last, the lowest score of each stream over time,
-  and invitations per month and over the last 12 months by draw type.
+  and invitations per year and over the last 12 months by draw type.
 - **Watched official pages:** key IRCC and Ontario (OINP) pages, marked when they change.
 - **News:** IRCC and Government of Canada immigration news, filterable by
   jurisdiction, topic, and keyword.
@@ -165,6 +165,8 @@ sooner, use **Run workflow** again.
   the excerpts in `tests/fixtures/`, extend `src/tracker/sources/oinp_draws.py`, and
   record the wording in `docs/DATA_SOURCES.md`. An error about a bot check means
   ontario.ca refused the request; the stored draws stay until a run gets the page.
+  An error about `config/oinp_history.json` means the saved draws of 2021 to 2024 no
+  longer read cleanly; its rules are in `docs/DATA_SOURCES.md`.
 - **A watched page changes on every run.** Something on it changes by itself, such
   as a timestamp or a banner. Add that element to the source's `ignore_selectors`.
 - **The workflow can't push (error 403).** Check **Settings → Actions → General →

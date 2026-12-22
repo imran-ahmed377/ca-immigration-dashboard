@@ -11,7 +11,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Only this site's own files may load. Feed text is untrusted, so this backs up the textContent rule. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="Ontario Immigrant Nominee Program (OINP) draws since 2025: invitations and the lowest score in each stream, from Ontario's official updates pages.">
+  <meta name="description" content="Ontario Immigrant Nominee Program (OINP) draws since 2021: invitations and the lowest score in each stream, from Ontario's official pages.">
   <title>OINP draws · Canada Immigration Dashboard</title>
   <!-- The PNG is for browsers without SVG icons; its sizes attribute lets the others prefer the SVG. -->
   <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
@@ -46,7 +46,7 @@
       <div>
         <p class="eyebrow">Unofficial · Updated daily</p>
         <h1>Canada Immigration Dashboard</h1>
-        <p class="tagline">Ontario Immigrant Nominee Program draws, from Ontario's official updates pages, checked every day.</p>
+        <p class="tagline">Ontario Immigrant Nominee Program draws, from Ontario's official pages, checked every day.</p>
         <p class="last-updated">Last updated: <time id="last-updated" class="nowrap">loading…</time></p>
       </div>
     </div>
@@ -76,7 +76,7 @@
         <!-- oinp-render.js points this at the newest draw's yearly updates page. -->
         <a id="oinp-source-link" class="see-all" href="https://www.ontario.ca/page/ontario-immigrant-nominee-program-oinp">See all<span class="visually-hidden"> OINP updates on ontario.ca</span></a>
       </div>
-      <p class="section-intro">Every draw since January 2025, as Ontario announces it, with the lowest score invited in each stream.</p>
+      <p class="section-intro">Every draw since May 2021, with the lowest score invited in each stream. From 2025 each row is one announcement, which can cover several streams; before 2025 each stream's part of a draw has its own row, as on Ontario's invitations page.</p>
       <p id="oinp-draws-state" class="state state-loading" role="status">Loading OINP draws…</p>
       <div id="oinp-table-wrap" class="card table-scroll" role="region" aria-labelledby="oinp-caption" tabindex="0" hidden>
         <!-- The roles and the name repeat what the elements give, because some browsers stop
@@ -102,7 +102,7 @@
 
     <section id="oinp-insights" class="section" aria-labelledby="oinp-insights-heading">
       <h2 id="oinp-insights-heading">OINP insights</h2>
-      <p class="section-intro">Trends across every OINP draw since January 2025, worked out from the same data as the table above.</p>
+      <p class="section-intro">Trends across every OINP draw since May 2021, worked out from the same data as the table above.</p>
       <p id="oinp-insights-state" class="state state-loading" role="status">Loading insights…</p>
       <div id="oinp-insights-content" hidden>
         <ul id="oinp-stat-tiles" class="stat-tiles" aria-label="OINP at a glance"></ul>
@@ -121,6 +121,7 @@
                 <label class="segment"><input type="radio" name="stream" value="masters-graduate"> Masters Graduate</label>
                 <label class="segment"><input type="radio" name="stream" value="phd-graduate"> PhD Graduate</label>
                 <label class="segment"><input type="radio" name="stream" value="workforce-priority"> Workforce Priority</label>
+                <label class="segment"><input type="radio" name="stream" value="entrepreneur"> Entrepreneur</label>
               </div>
             </fieldset>
           </form>
@@ -135,15 +136,15 @@
         </div>
 
         <div class="insight">
-          <h3>Invitations per month</h3>
-          <p class="section-intro">Ontario gives one number per draw, even when a draw covers several streams, so each draw counts under its type: Employer Job Offer (Foreign Worker, International Student and In-Demand Skills), Masters and PhD Graduate, or Ontario Workforce Priority.</p>
+          <h3>Invitations per year</h3>
+          <p class="section-intro">Since 2025 Ontario gives one number per draw, even when a draw covers several streams, so each draw counts under its type: Employer Job Offer (Foreign Worker, International Student and In-Demand Skills), Masters and PhD Graduate, Ontario Workforce Priority, or Entrepreneur.</p>
           <figure class="card chart">
-            <ul id="oinp-monthly-legend" class="legend" aria-label="Draw types"></ul>
-            <div id="oinp-monthly-chart" class="chart-plot"></div>
-            <figcaption id="oinp-monthly-summary" class="chart-summary"></figcaption>
+            <ul id="oinp-yearly-legend" class="legend" aria-label="Draw types"></ul>
+            <div id="oinp-yearly-chart" class="chart-plot"></div>
+            <figcaption id="oinp-yearly-summary" class="chart-summary"></figcaption>
             <details class="table-view">
               <summary>Show as table</summary>
-              <div id="oinp-monthly-table" class="table-scroll" role="region" tabindex="0" aria-label="Invitations per month as a table"></div>
+              <div id="oinp-yearly-table" class="table-scroll" role="region" tabindex="0" aria-label="Invitations per year as a table"></div>
             </details>
           </figure>
         </div>

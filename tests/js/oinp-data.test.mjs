@@ -38,6 +38,7 @@ test("every stream in SPEC §5.5 has a name", () => {
     "masters-graduate",
     "phd-graduate",
     "workforce-priority",
+    "entrepreneur",
   ]);
   assert.equal(streamName("in-demand-skills"), "In-Demand Skills");
 });

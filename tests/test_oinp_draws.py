@@ -1,19 +1,22 @@
 """Tests for the OINP draws source, using saved excerpts of the yearly pages and small pages."""
 
 import datetime as dt
+import json
+from collections import Counter
 from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
 
-from tracker.config import Jurisdiction, SourceConfig, SourceType
+from tracker.config import Jurisdiction, SourceConfig, SourceType, load_config
 from tracker.errors import ConfigError, FetchError, NotFoundError, ParseError
 from tracker.models import OinpCutoff, OinpDraw
-from tracker.sources.oinp_draws import fetch, parse_page
+from tracker.sources.oinp_draws import fetch, parse_page, read_history
 from tracker.storage import DataFile, Storage, sort_oinp_draws
 
 FIXTURES = Path(__file__).parent / "fixtures"
-SCHEMAS_DIR = Path(__file__).parents[1] / "schemas"
+REPO_ROOT = Path(__file__).parents[1]
+SCHEMAS_DIR = REPO_ROOT / "schemas"
 SOURCE = SourceConfig(
     id="oinp_draws",
     name="OINP draws",
@@ -372,3 +375,171 @@ def test_fetch_source_without_first_year_raises_config_error() -> None:
 
     with pytest.raises(ConfigError, match="first_year"):
         fetch(source, FakeHttp({}), DECEMBER_2026)  # type: ignore[arg-type]
+
+
+# History: the saved draws of the years before first_year
+
+
+def _history_draw(**changes: object) -> dict[str, object]:
+    """Build a valid saved draw, as config/oinp_history.json stores it, with some changes."""
+    draw: dict[str, object] = {
+        "date": "2024-10-08",
+        "title": "Employer Job Offer: Foreign Worker stream: Targeted draw for skilled trades",
+        "invitations": 885,
+        "streams": ["foreign-worker"],
+        "cutoffs": [{"stream": "foreign-worker", "score": 48}],
+    }
+    draw.update(changes)
+    return draw
+
+
+def _history_file(tmp_path: Path, *draws: object) -> Path:
+    """Write a history file holding the given draws, and return its path."""
+    path = tmp_path / "oinp_history.json"
+    path.write_text(json.dumps({"about": "Test draws.", "draws": list(draws)}), encoding="utf-8")
+    return path
+
+
+def test_fetch_reads_the_history_with_the_yearly_pages(tmp_path: Path) -> None:
+    """Saved draws of earlier years join the draws read from the pages (SPEC F5)."""
+    path = _history_file(tmp_path, _history_draw(), _history_draw(date="2021-07-07"))
+    source = SourceConfig(**{**SOURCE.__dict__, "history": str(path)})
+    http = FakeHttp({URL_2025: PAGE_2025, URL_2026: PAGE_2026})
+
+    result = fetch(source, http, DECEMBER_2026)  # type: ignore[arg-type]
+
+    assert http.urls == [URL_2025, URL_2026]
+    assert len(result.oinp_draws) == 2 + 19 + 27
+    first = result.oinp_draws[0]
+    slug = "employer-job-offer-foreign-worker-stream-targeted-draw-for-skilled-trades"
+    assert first.id == f"2024-10-08-{slug}"
+    assert first.url == "https://example.com/2024-updates"
+    assert first.cutoffs == (OinpCutoff(stream="foreign-worker", score=48),)
+    assert result.oinp_draws[1].url == "https://example.com/2021-updates"
+
+
+def test_read_history_keeps_unknown_counts_groups_and_repeats(tmp_path: Path) -> None:
+    """A saved draw may have no number or no score, and a repeat on one day gets numbered."""
+    cutoff = {"stream": "entrepreneur", "score": 137, "group": "Top scores"}
+    path = _history_file(
+        tmp_path,
+        _history_draw(invitations=None, cutoffs=[]),
+        _history_draw(invitations=None, cutoffs=[]),
+        _history_draw(title="Entrepreneur stream draw", streams=["entrepreneur"], cutoffs=[cutoff]),
+    )
+
+    draws = read_history(SOURCE, 2025, path)
+
+    assert [d.invitations for d in draws] == [None, None, 885]
+    assert draws[1].id == f"{draws[0].id}-2"
+    assert draws[2].cutoffs == (OinpCutoff(stream="entrepreneur", score=137, group="Top scores"),)
+
+
+@pytest.mark.parametrize(
+    ("draw", "message"),
+    [
+        pytest.param("2024-10-08", "needs exactly the fields", id="not-an-object"),
+        pytest.param({**_history_draw(), "id": "x"}, "needs exactly the fields", id="extra-field"),
+        pytest.param(
+            {k: v for k, v in _history_draw().items() if k != "title"},
+            "needs exactly the fields",
+            id="missing-field",
+        ),
+        pytest.param(_history_draw(date="2025-01-15"), "before 2025", id="in-first-year"),
+        pytest.param(_history_draw(date="2024-2-1"), "YYYY-MM-DD", id="short-date"),
+        pytest.param(_history_draw(date="2024-02-30"), "YYYY-MM-DD", id="impossible-date"),
+        pytest.param(_history_draw(date=20241008), "YYYY-MM-DD", id="date-as-number"),
+        pytest.param(_history_draw(title=" "), "title must be", id="blank-title"),
+        pytest.param(_history_draw(title="x" * 201), "title must be", id="long-title"),
+        pytest.param(_history_draw(invitations=0), "invitations must be", id="no-invitations"),
+        pytest.param(_history_draw(invitations=True), "invitations must be", id="bool-count"),
+        pytest.param(_history_draw(invitations="885"), "invitations must be", id="count-text"),
+        pytest.param(_history_draw(streams=[]), "streams must list", id="no-streams"),
+        pytest.param(_history_draw(streams=["skilled-worker"]), "streams must", id="unknown"),
+        pytest.param(
+            _history_draw(streams=["foreign-worker", "foreign-worker"]),
+            "streams must list",
+            id="repeated-stream",
+        ),
+        pytest.param(_history_draw(cutoffs={}), "cutoffs must be a list", id="cutoffs-object"),
+        pytest.param(
+            _history_draw(cutoffs=[{"stream": "foreign-worker"}]),
+            "needs a stream and a score",
+            id="no-score",
+        ),
+        pytest.param(
+            _history_draw(cutoffs=[{"stream": "phd-graduate", "score": 40}]),
+            "isn't one of its streams",
+            id="other-stream",
+        ),
+        pytest.param(
+            _history_draw(cutoffs=[{"stream": "foreign-worker", "score": 1201}]),
+            "score must be",
+            id="score-too-high",
+        ),
+        pytest.param(
+            _history_draw(cutoffs=[{"stream": "foreign-worker", "score": 48, "group": ""}]),
+            "group must be",
+            id="blank-group",
+        ),
+    ],
+)
+def test_read_history_broken_draw_raises_parse_error(
+    tmp_path: Path, draw: object, message: str
+) -> None:
+    """A saved draw that breaks a rule fails the source, naming the draw, as a page would."""
+    path = _history_file(tmp_path, _history_draw(), draw)
+
+    with pytest.raises(ParseError, match=f"draw #2: .*{message}"):
+        read_history(SOURCE, 2025, path)
+
+
+@pytest.mark.parametrize(
+    ("content", "message"),
+    [
+        pytest.param(None, "can't read", id="missing-file"),
+        pytest.param("{", "can't read", id="not-json"),
+        pytest.param('{"draws": {}}', "needs a list of draws", id="draws-not-a-list"),
+        pytest.param("[]", "needs a list of draws", id="not-an-object"),
+    ],
+)
+def test_read_history_unreadable_file_raises_parse_error(
+    tmp_path: Path, content: str | None, message: str
+) -> None:
+    """A missing or malformed history file fails the source with the file's name."""
+    path = tmp_path / "oinp_history.json"
+    if content is not None:
+        path.write_text(content, encoding="utf-8")
+
+    with pytest.raises(ParseError, match=message):
+        read_history(SOURCE, 2025, path)
+
+
+def test_fetch_broken_history_fails_before_any_download(tmp_path: Path) -> None:
+    """The history is read first, so a broken file costs no requests."""
+    source = SourceConfig(**{**SOURCE.__dict__, "history": str(tmp_path / "missing.json")})
+    http = FakeHttp({URL_2025: PAGE_2025, URL_2026: PAGE_2026})
+
+    with pytest.raises(ParseError, match="can't read"):
+        fetch(source, http, DECEMBER_2026)  # type: ignore[arg-type]
+    assert http.urls == []
+
+
+def test_committed_history_reads_cleanly_and_keeps_its_totals(tmp_path: Path) -> None:
+    """config/oinp_history.json passes every rule, and holds the 2021 to 2024 draws as saved."""
+    config = load_config(REPO_ROOT / "config" / "sources.yaml")
+    source = next(s for s in config.sources if s.type is SourceType.OINP_DRAWS)
+    assert source.history is not None
+    assert source.first_year is not None
+
+    draws = read_history(source, source.first_year, REPO_ROOT / source.history)
+
+    # The totals of the rows copied from Ontario's invitations page (docs/DATA_SOURCES.md).
+    totals: Counter[int] = Counter()
+    for draw in draws:
+        totals[draw.date.year] += draw.invitations or 0
+    assert totals == {2021: 7_526, 2022: 8_805, 2023: 17_179, 2024: 22_024}
+    assert len(draws) == 157
+    assert len({draw.id for draw in draws}) == len(draws)
+    document = {"generated_at": "2026-12-17T12:00:00Z", "draws": sort_oinp_draws(draws)}
+    Storage(tmp_path, SCHEMAS_DIR).validate(DataFile.OINP_DRAWS, document)

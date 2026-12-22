@@ -13,7 +13,7 @@ Rules for every source:
 | `ircc_news` | IRCC news releases (Atom) | feed | Verified 2026-12-07 |
 | `gc_immigration_topic` | GC news, topic "Immigration and citizenship" (Atom) | feed | Verified 2026-12-07 |
 | `ee_draws` | Express Entry rounds JSON | ee_draws | Verified 2026-12-07, field names confirmed |
-| `oinp_draws` | OINP draws, from ontario.ca's yearly updates pages, 2025 on | oinp_draws | Verified 2026-12-17 (2025 and 2026 pages), wording recorded below. Added after 1.0.0 |
+| `oinp_draws` | OINP draws, from ontario.ca's yearly updates pages, 2025 on, and a saved copy of 2021–2024 | oinp_draws | Verified 2026-12-17 (2025 and 2026 pages), wording recorded below. History copied 2026-12-17 (see notes). Added after 1.0.0 |
 | `ircc_high_wage` | Express Entry high-wage occupations page | page_watch | Verified 2026-12-07 |
 | `oinp_updates` | 2026 OINP program updates (ontario.ca) | page_watch | Verified and enabled 2026-12-07. The URL changes every year (see notes) |
 | `oinp_main` | OINP main page (ontario.ca) | page_watch | Verified and enabled 2026-12-07 |
@@ -65,6 +65,22 @@ Rules for every source:
   - June 3, 2025: the scores of the healthcare draw sit under the next heading, "Health occupations". Several 2025 draws give no score at all.
   - Sections that aren't draws, and are skipped: nomination allocations, program changes, the "2024 OINP results", and notices such as "No further invitations will be issued". The June 25, 2026 redesign replaced the eight earlier streams with the Ontario Workforce Priority stream.
   - The `oinp_updates` page watch reads the current year's page too.
+  - **History, 2021–2024** (`config/oinp_history.json`, named by the source's `history` key, ARCHITECTURE D28):
+    - Where it comes from: Ontario's "Invitations to apply to the OINP" page (published May 11, 2021, last updated December 1, 2026), which lists every draw since May 2021 in one table per year and stream. The site's owner copied its tables by hand on 2026-12-17, because the yearly updates pages of 2022–2024 refuse automated requests. The project hasn't fetched that page, so its URL isn't recorded here. The copy itself isn't kept in the repository.
+    - Converted one table row to one draw: the date, the invitations, the stream, and a cut-off from "N and above". "N/A" (draws for the Economic Mobility Pathways Project, among others) gives no cut-off. An Entrepreneur row gives a range, such as "137 to 162", and its cut-off is the lowest, 137. The title is the stream's name and the row's note, such as "Employer Job Offer: Foreign Worker stream: Targeted draw for skilled trades occupations", or "Entrepreneur stream draw" for the Entrepreneur rows, which have no note. The "profiles created" date range isn't kept. Each draw links to its year's updates page.
+    - The copy's 2025 and 2026 rows aren't used, because the yearly pages give those draws.
+    - 157 draws, 55,534 invitations: 2021 7,526 (38 draws, from May 11), 2022 8,805 (37), 2023 17,179 (45), 2024 22,024 (37). 35 draws have no cut-off. Every draw has a number of invitations. `tests/test_oinp_draws.py` checks these totals, so an edit to the file must update them too.
+    - Rows are kept as copied, even where they don't add up to the yearly totals that the same page prints above its tables. All of 2024 matches; these five don't:
+
+      | Year | Stream | Rows | Page's total | Likely why |
+      |---|---|---:|---:|---|
+      | 2021 | Foreign Worker | 2,899 | 2,866 | 33 more: the December 7, 2021 Regional Immigration Pilot row |
+      | 2022 | International Student | 2,258 | 1,812 | 446 more: the two June 1, 2022 rows (217 and 229) |
+      | 2022 | In-Demand Skills | 580 | 523 | 57 more: the May 4, 2022 row |
+      | 2022 | Entrepreneur | 98 | 99 | 1 fewer; no row explains it |
+      | 2023 | Foreign Worker | 6,869 | 6,456 | 413 more: likely the May 9, 2023 skilled trades row (400) and the December 5, 2023 Economic Mobility Pathways Project row (13) |
+
+    - Dropped: a July 16, 2024 row (424 invitations, score 81, health occupations) in the 2023 In-Demand Skills table. It repeats the 2024 International Student health draw, and the table's other four rows add up exactly to the 2023 total of 1,069.
 - **Page watches:**
   - canada.ca and ontario.ca pages put content in `<main>`. Both watched pages have exactly one `<main>` (2026-12-07).
   - Two downloads a minute apart gave the same hash of the `<main>` text.
@@ -116,6 +132,8 @@ sources:
     jurisdiction: ontario
     url: "https://www.ontario.ca/page/{year}-ontario-immigrant-nominee-program-updates"
     first_year: 2025
+    # The draws of 2021 to 2024, whose pages refuse automated requests (docs/DATA_SOURCES.md).
+    history: config/oinp_history.json
     enabled: true
 
   - id: ircc_high_wage
@@ -189,3 +207,4 @@ The draws section and the footer of `site/index.html` link to official pages for
 | 2026-12-07 | IRCC newsroom (site link) | Page loads; its news list comes from the same api.io.canada.ca feeds as `ircc_news` | Claude |
 | 2026-12-07 | Express Entry rounds page (site link) | HTTP 200 with no redirect; lists every round with date, type, invitations, and CRS cut-off | Claude |
 | 2026-12-17 | oinp_draws | Yearly pages 2015–2027 requested: 2015–2019, 2021, 2025 and 2026 load; 2020 and 2022–2024 give a bot check; 2027 is a 404. Every draw on the 2025 and 2026 pages read and totals checked against the text; excerpts saved | Claude |
+| 2026-12-22 | oinp_draws (history) | The owner's copy of the "Invitations to apply to the OINP" tables (2026-12-17) converted to `config/oinp_history.json`; row totals checked against the page's yearly totals, five differences recorded; one misplaced row dropped | Claude |

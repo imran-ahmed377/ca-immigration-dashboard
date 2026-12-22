@@ -1,6 +1,6 @@
 # Product Specification: Canada Immigration Dashboard
 
-Status: v1, released as 1.0.0; Milestone 6 (OINP draws) in progress · Owner: <IMRAN AHMED> · Last updated: 2026-12-17
+Status: v1, released as 1.0.0; Milestone 6 (OINP draws) in progress · Owner: <IMRAN AHMED> · Last updated: 2026-12-22
 
 ## 1. Overview
 Canadian immigration rules, draws, and provincial programs change often, and the
@@ -16,7 +16,7 @@ what changed and when, and links back to the official source for every item.
 - G3: Detect and highlight when key official pages change (e.g., OINP updates, high-wage occupations list).
 - G4: Update automatically once a day with no manual work.
 - G5: Cost $0 to run (GitHub Actions + GitHub Pages only).
-- G6 (added after 1.0.0): Show OINP draws (date, streams, invitations, score cut-offs) from 2025 on.
+- G6 (added after 1.0.0): Show OINP draws (date, streams, invitations, score cut-offs) since May 2021.
 
 ### Non-goals (v1)
 - Not legal or immigration advice. No eligibility verdicts, no CRS calculator.
@@ -65,6 +65,7 @@ A different hash from the previous run means the page changed (§5.3). The first
 - The page must have one `<main>` whose `h1` names its year; ontario.ca sometimes answers with a bot check instead. That, a section that reports invitations in unknown wording, a draw without a known stream or a date in the page's year, a score that names no stream in a draw with several, or a number out of range fails the whole source, and the stored OINP draws stay as they were (P4).
 - While this year's page doesn't exist (HTTP 404 or 410), the year has no draws. A missing page for an earlier year fails the source.
 - Only one `oinp_draws` source can be configured.
+- The draws before `first_year` come from a JSON file in the repository, named by the source's optional `history` key (a path from the repository root), because the yearly pages of 2022–2024 refuse automated requests (`docs/DATA_SOURCES.md`). The file is a JSON object that lists its draws under `draws`, beside an `about` note on where they came from. Each draw has exactly `date`, `title`, `invitations`, `streams` and `cutoffs`, with the limits of §5.5, and a date before `first_year`; a cut-off's stream must be one of its draw's streams. Each becomes an OinpDraw whose `url` is its year's updates page and whose `id` is made as in §5.5. A history file that can't be read, or any draw in it that breaks these rules, fails the whole source before any page is downloaded.
 
 ### 4.2 Pipeline behaviour
 
@@ -137,17 +138,18 @@ Program names are grouped by keyword, with IRCC's version labels removed, and an
 **W8: OINP page.** A second page, `oinp.html`, for the OINP draws in `oinp_draws.json` (§5.5).
 - Under the header of both pages, a switch of two links, "Express Entry" and "OINP", leads to each page and marks the current one (`aria-current="page"`).
 - A table of the 10 most recent draws: the date, the draw's title linked to its announcement on ontario.ca, the invitations, and each stream with the lowest score invited, and its group (such as "TEER 0–3") when it has one. Where the announcement gives no number or no score, the table says "Not published". Draws on the same day are in ID order, as stored.
-- Below it, a count ("Showing 10 of 46 draws") and a "View more" button that adds the next 10 draws each time, as in W2.
+- Below it, a count ("Showing 10 of 203 draws") and a "View more" button that adds the next 10 draws each time, as in W2.
 - A "See all" link goes to the yearly updates page of the newest draw, or to the main OINP page until the draws load.
+- From 2025 each row is one announcement, which can cover several streams. Before 2025 each row is one stream's part of a draw, as on Ontario's invitations page (F5), and the intro says so.
 - On phones every value stays visible without scrolling sideways: each draw shows as a card (date and invitations, then the title, then the streams and scores).
 
 **W9: OINP insights.** Worked out in the browser from `oinp_draws.json`, below the OINP draws table, like W7:
 - four figures: invitations and draws so far this year, each compared with the same dates last year; days since the last draw, with its date and type; and the average days between draw days over the last 12 months. When the totals leave out draws whose announcement gave no number of invitations, a note under the figures says how many;
-- the lowest score of one stream on each draw day, as a line. The visitor picks the stream (the six in §5.5); Foreign Worker is shown first. Each point is the lowest cut-off of that stream on that day, and its tooltip gives the number of draws and the day's highest cut-off. The table lists every cut-off of the stream, newest first: date, draw title, group (when any has one), and score. A stream with one draw day so far shows a sentence instead of a line, and one with none says so;
-- invitations per month, as columns split by draw type, from the month of the first draw to this month. Months without draws show as zero. The summary gives the total, how many months had draws, the busiest month, and how many draws the totals leave out;
+- the lowest score of one stream on each draw day, as a line. The visitor picks the stream (the seven in §5.5); Foreign Worker is shown first. Each point is the lowest cut-off of that stream on that day, and its tooltip gives the number of draws and the day's highest cut-off. The table lists every cut-off of the stream, newest first: date, draw title, group (when any has one), and score. A stream with one draw day so far shows a sentence instead of a line, and one with none says so;
+- invitations per year, as columns split by draw type, from the year of the first draw to this year, which is labelled "so far". Each column's tooltip gives its total and number of draws. The summary gives the total, the busiest year, and how many draws the totals leave out;
 - the last 12 months by draw type, largest number of invitations first, with each type's number of draws.
 
-Ontario gives one number of invitations per draw, even when a draw covers several streams, so invitations are counted by draw type, never by stream. A draw's type is the family of its first stream: Employer Job Offer (Foreign Worker, International Student, In-Demand Skills), Masters and PhD Graduate, or Ontario Workforce Priority. An unknown stream counts as "Other streams". A draw with no number counts as a draw but adds nothing to a total. As in W7, every chart has a one-sentence summary and a "Show as table" view, and the stream choice is not kept in the URL.
+Since 2025 Ontario gives one number of invitations per draw, even when a draw covers several streams, so invitations are counted by draw type, never by stream. A draw's type is the family of its first stream: Employer Job Offer (Foreign Worker, International Student, In-Demand Skills), Masters and PhD Graduate, Ontario Workforce Priority, or Entrepreneur. An unknown stream counts as "Other streams". A draw with no number counts as a draw but adds nothing to a total. As in W7, every chart has a one-sentence summary and a "Show as table" view, and the stream choice is not kept in the URL.
 
 ### 4.4 Automation
 
@@ -276,9 +278,9 @@ All timestamps are ISO 8601 UTC with a `Z` suffix. Dates without a time use `YYY
   ]
 }
 ```
-- `id`: the date, then the title in lowercase with each run of other characters replaced by `-`, cut to 80 characters. A repeat on the same page gets `-2`, `-3`, and so on.
-- `title`: the section's heading without a leading date such as "December 1: ", at most 200 characters.
-- `url`: the yearly page, with the heading's anchor when it has one.
+- `id`: the date, then the title in lowercase with each run of other characters replaced by `-`, cut to 80 characters. A repeat on the same page, or in the history file (F5), gets `-2`, `-3`, and so on.
+- `title`: the section's heading without a leading date such as "December 1: ", at most 200 characters. A draw from the history file keeps its own title, such as "Employer Job Offer: Foreign Worker stream: Targeted draw for skilled trades occupations".
+- `url`: the yearly page, with the heading's anchor when it has one. A draw from the history file links to its year's page, without an anchor.
 - `invitations`: an integer, or `null` when the announcement gives no number.
 - `streams`: stream IDs in the order the announcement names them, then any stream that only a cut-off names. At least one.
 
@@ -290,10 +292,12 @@ All timestamps are ISO 8601 UTC with a `Z` suffix. Dates without a time use `YYY
   | `masters-graduate` | Masters Graduate |
   | `phd-graduate` | PhD Graduate |
   | `workforce-priority` | Ontario Workforce Priority |
+  | `entrepreneur` | Entrepreneur |
 
 - `cutoffs`: the lowest score invited, per stream and group, in the order the announcement gives them, without repeats. Empty when it gives none. `score` is 0 to 1,200. `group` (at most 80 characters) is left out when the whole stream shares one cut-off.
 - Draws are sorted by `date` descending, then `id`.
-- The file is not merged (P2): a successful run replaces every draw, because the yearly pages hold the whole history and Ontario sometimes edits an announcement. The file is written only while an `oinp_draws` source is configured.
+- A draw from the history file names one stream, because Ontario's invitations page lists each stream's part of a draw as its own row.
+- The file is not merged (P2): a successful run replaces every draw, because the yearly pages and the history file hold the whole history and Ontario sometimes edits an announcement. The file is written only while an `oinp_draws` source is configured.
 
 ## 6. Non-functional requirements
 - **Reliability:** One broken source never breaks the site (P4).

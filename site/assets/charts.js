@@ -1,8 +1,8 @@
 /**
- * Draws the insights' SVG charts (SPEC W7, W9): stacked columns of invitations per year or
- * month, and a line of scores over time. There is no chart library: shapes are built with
- * the DOM, text is set with textContent, and colours come from CSS classes such as
- * "group-cec", so the CSP needs no inline styles.
+ * Draws the insights' SVG charts (SPEC W7, W9): stacked columns of invitations per year,
+ * split by program or draw type, and a line of scores over time. There is no chart library:
+ * shapes are built with the DOM, text is set with textContent, and colours come from CSS
+ * classes such as "group-cec", so the CSP needs no inline styles.
  *
  * Each chart:
  * - fits its container's width, and redraws when that width changes;
@@ -38,9 +38,8 @@ const SEGMENT_GAP = 2;
 /** The rounding at the top of each column, in pixels. */
 const CORNER_RADIUS = 4;
 
-/** Room one axis label needs, gap included, in pixels: a year, or a month such as "Sep 2026". */
+/** Room one year label needs, gap included, in pixels. */
 const YEAR_LABEL_WIDTH = 40;
-export const MONTH_LABEL_WIDTH = 72;
 
 /** The part of a label's room that keeps it apart from the next label, in pixels. */
 const LABEL_GAP = 8;
@@ -129,11 +128,10 @@ const observers = new WeakMap();
  * @typedef {object} ColumnChartSpec
  * @property {string} label The chart's accessible name.
  * @property {Column[]} columns Oldest first.
- * @property {number} [labelWidth] Room one axis label needs, in pixels; a year's by default.
  */
 
 /**
- * Draw stacked columns, one per year or month, and keep them fitted to the container.
+ * Draw stacked columns, one per year, and keep them fitted to the container.
  * @param {HTMLElement} container An empty, positioned element.
  * @param {ColumnChartSpec} chart
  * @returns {void}
@@ -222,8 +220,7 @@ function columnChart(width, chart) {
   const svg = chartSvg(width, chart.label);
   svg.append(valueAxis(plot, ticks, y, formatCompact));
   const bars = columns.map((column, i) => stackedColumn(column, centre(i), columnWidth, y));
-  const labelWidth = chart.labelWidth ?? YEAR_LABEL_WIDTH;
-  svg.append(...bars, columnLabels(columns, centre, slot, labelWidth, { width, plot }));
+  svg.append(...bars, columnLabels(columns, centre, slot, { width, plot }));
   // Only the latest column's total is labelled; the axis, tooltip and table give the rest.
   const last = columns.length - 1;
   const lastTotal = columns[last].total;
@@ -293,13 +290,12 @@ function columnTooltip(column, x, y) {
  * @param {Column[]} columns
  * @param {(index: number) => number} centre Each column's centre, in pixels.
  * @param {number} slot Each column's share of the width, in pixels.
- * @param {number} labelWidth Room one label needs, gap included, in pixels.
  * @param {Frame} frame
  * @returns {SVGElement}
  */
-function columnLabels(columns, centre, slot, labelWidth, frame) {
-  const step = labelStep(slot, labelWidth);
-  const half = (labelWidth - LABEL_GAP) / 2;
+function columnLabels(columns, centre, slot, frame) {
+  const step = labelStep(slot, YEAR_LABEL_WIDTH);
+  const half = (YEAR_LABEL_WIDTH - LABEL_GAP) / 2;
   const group = svgElement("g", "", { "aria-hidden": "true" });
   columns.forEach((column, i) => {
     if ((columns.length - 1 - i) % step !== 0) {

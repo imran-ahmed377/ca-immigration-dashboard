@@ -31,6 +31,8 @@ sources:
     jurisdiction: ontario
     url: "https://www.ontario.ca/page/{year}-ontario-immigrant-nominee-program-updates"
     first_year: 2025
+    # The draws of 2021 to 2024, whose pages refuse automated requests (docs/DATA_SOURCES.md).
+    history: config/oinp_history.json
     enabled: true
 
   - id: ircc_high_wage

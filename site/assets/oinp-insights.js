@@ -1,19 +1,20 @@
 /**
  * Figures for the "OINP insights" section (SPEC W9), worked out from the draws in
  * oinp_draws.json: this year against the same dates last year, the lowest score of one
- * stream on each draw day, invitations per month by draw type, and the last 12 months.
+ * stream on each draw day, invitations per year by draw type, and the last 12 months.
  *
  * Ontario gives one number of invitations per draw, even when a draw covers several
  * streams, so invitations are counted by draw type, never by stream. A draw's type is the
  * family of its first stream: every draw so far has kept to one family. A draw whose
  * announcement gave no number (`invitations` is null) still counts as a draw, but adds
- * nothing to a total, and each total says how many draws it leaves out.
+ * nothing to a total, and each total says how many draws it leaves out. Before 2025 each
+ * stream's part of a draw is a draw of its own, as Ontario's invitations page lists them.
  *
  * Draw dates are calendar dates, compared as "YYYY-MM-DD" strings in UTC. These are pure
  * functions, tested in tests/js/oinp-insights.test.mjs.
  */
 
-import { lastTwelveMonths, splitYearToDate } from "./periods.js";
+import { lastTwelveMonths, splitYearToDate, yearOf } from "./periods.js";
 
 /**
  * The draw types, in the order their colours are assigned and their parts are stacked. The
@@ -32,18 +33,12 @@ export const DRAW_TYPES = Object.freeze([
     streams: ["masters-graduate", "phd-graduate"],
   },
   { id: "workforce", label: "Ontario Workforce Priority", streams: ["workforce-priority"] },
+  { id: "entrepreneur", label: "Entrepreneur", streams: ["entrepreneur"] },
   { id: "other", label: "Other streams", streams: [] },
 ]);
 
 /** The type of a draw whose first stream no type above lists. */
 const FALLBACK_TYPE = "other";
-
-/** Characters in a year, and in a "YYYY-MM" month. */
-const YEAR_LENGTH = "YYYY".length;
-const MONTH_LENGTH = "YYYY-MM".length;
-
-/** Months in a year. */
-const MONTHS_PER_YEAR = 12;
 
 /**
  * @typedef {object} DrawType One chart colour and one stack in the columns.
@@ -70,8 +65,8 @@ const MONTHS_PER_YEAR = 12;
  */
 
 /**
- * @typedef {object} Month One month's draws, for the columns.
- * @property {string} month "YYYY-MM".
+ * @typedef {object} Year One year's draws, for the columns.
+ * @property {number} year
  * @property {Object<string, number>} types Invitations by draw type id.
  * @property {number} total
  * @property {number} draws
@@ -168,26 +163,26 @@ export function oinpYearToDate(draws, now) {
 }
 
 /**
- * Total the invitations of each month, split by draw type. The months run without gaps
- * from the first draw's month to this month, so a month without draws shows as zero.
+ * Total the invitations of each year, split by draw type. The years run without gaps from
+ * the first draw's year to this year, so a year without draws shows as zero.
  * @param {OinpDraw[]} draws
  * @param {number} now The current time in milliseconds, as from Date.now().
- * @returns {Month[]} Oldest first; empty if there are no draws.
+ * @returns {Year[]} Oldest first; empty if there are no draws.
  */
-export function monthlyInvitations(draws, now) {
+export function yearlyInvitations(draws, now) {
   if (draws.length === 0) {
     return [];
   }
-  const indexes = draws.map((d) => monthIndex(d.date));
-  const first = Math.min(...indexes);
-  const last = Math.max(monthIndex(new Date(now).toISOString()), ...indexes);
+  const years = draws.map((d) => yearOf(d.date));
+  const first = Math.min(...years);
+  const last = Math.max(new Date(now).getUTCFullYear(), ...years);
   const totals = [];
-  for (let i = first; i <= last; i += 1) {
+  for (let year = first; year <= last; year += 1) {
     const types = Object.fromEntries(DRAW_TYPES.map((t) => [t.id, 0]));
-    totals.push({ month: monthName(i), types, total: 0, draws: 0, unknown: 0 });
+    totals.push({ year, types, total: 0, draws: 0, unknown: 0 });
   }
   for (const draw of draws) {
-    const entry = totals[monthIndex(draw.date) - first];
+    const entry = totals[yearOf(draw.date) - first];
     entry.draws += 1;
     if (draw.invitations === null) {
       entry.unknown += 1;
@@ -197,27 +192,6 @@ export function monthlyInvitations(draws, now) {
     }
   }
   return totals;
-}
-
-/**
- * Number a date's month from year 0, so months can be counted across years.
- * @param {string} date A date that starts "YYYY-MM", such as "2026-04-30".
- * @returns {number}
- */
-function monthIndex(date) {
-  const year = Number(date.slice(0, YEAR_LENGTH));
-  const month = Number(date.slice(YEAR_LENGTH + 1, MONTH_LENGTH));
-  return year * MONTHS_PER_YEAR + month - 1;
-}
-
-/**
- * Write a month numbered by monthIndex() as "YYYY-MM".
- * @param {number} index
- * @returns {string}
- */
-function monthName(index) {
-  const month = String((index % MONTHS_PER_YEAR) + 1).padStart(2, "0");
-  return `${Math.floor(index / MONTHS_PER_YEAR)}-${month}`;
 }
 
 /**

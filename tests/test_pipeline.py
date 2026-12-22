@@ -19,8 +19,27 @@ from tracker.sources.base import Fetcher, SourceResult
 from tracker.storage import DataFile, Storage
 
 FIXTURES = Path(__file__).parent / "fixtures"
-SCHEMAS_DIR = Path(__file__).parents[1] / "schemas"
-CONFIG = load_config(Path(__file__).parents[1] / "config" / "sources.yaml")
+REPO_ROOT = Path(__file__).parents[1]
+SCHEMAS_DIR = REPO_ROOT / "schemas"
+
+
+def _repo_config() -> Config:
+    """Load the real config, with the OINP history's path made absolute.
+
+    The pipeline runs from the repository root, where the configured relative path works;
+    an absolute one lets the tests run from any folder.
+    """
+    config = load_config(REPO_ROOT / "config" / "sources.yaml")
+    sources = tuple(
+        dataclasses.replace(source, history=str(REPO_ROOT / source.history))
+        if source.history is not None
+        else source
+        for source in config.sources
+    )
+    return dataclasses.replace(config, sources=sources)
+
+
+CONFIG = _repo_config()
 NOW = dt.datetime(2026, 12, 7, 12, 0, tzinfo=dt.UTC)
 LATER = NOW + dt.timedelta(hours=4)
 # Before LATER, a saved news item turns 365 days old (13:09 UTC) and retention drops it, so
@@ -31,6 +50,11 @@ LATER_TEXT = "2026-12-07T16:00:00Z"
 
 # NOW falls in 2026, so the oinp_draws source reads the pages of 2025 and 2026.
 OINP_YEARS = (2025, 2026)
+# The draws on those two pages, and the saved draws of earlier years.
+OINP_PAGE_DRAWS = 19 + 27
+OINP_HISTORY_DRAWS = len(
+    json.loads((REPO_ROOT / "config" / "oinp_history.json").read_text(encoding="utf-8"))["draws"]
+)
 
 
 def _saved_responses() -> dict[str, bytes | Exception]:
@@ -225,7 +249,7 @@ def test_run_first_run_counts_what_each_source_fetched(storage: Storage) -> None
         "ircc_news": 50,
         "gc_immigration_topic": 100,
         "ee_draws": 458,
-        "oinp_draws": 46,
+        "oinp_draws": OINP_PAGE_DRAWS + OINP_HISTORY_DRAWS,
         "ircc_high_wage": 1,
         "oinp_updates": 1,
         "oinp_main": 1,
@@ -332,8 +356,8 @@ def test_run_successful_oinp_run_replaces_stored_oinp_draws(storage: Storage) ->
 
     ids = [draw["id"] for draw in _document(storage, DataFile.OINP_DRAWS)["draws"]]
     assert "2025-01-02-removed-draw" not in ids
-    assert len(ids) == 46
-    assert statuses["oinp_draws"].new_items == 46
+    assert len(ids) == OINP_PAGE_DRAWS + OINP_HISTORY_DRAWS
+    assert statuses["oinp_draws"].new_items == OINP_PAGE_DRAWS + OINP_HISTORY_DRAWS
 
 
 def test_run_without_oinp_source_leaves_oinp_file_alone(storage: Storage) -> None:

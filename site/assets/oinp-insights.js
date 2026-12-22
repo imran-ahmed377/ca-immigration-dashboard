@@ -1,10 +1,12 @@
 /**
  * Figures for the "OINP insights" section (SPEC W9), worked out from the draws in
- * oinp_draws.json: this year against the same dates last year, the lowest score of one
- * stream on each draw day, invitations per year by draw type, and the last 12 months.
+ * oinp_draws.json: this year against the same dates last year, the lowest score and the
+ * invitations of one stream on each draw day, invitations per year by draw type, and the
+ * last 12 months.
  *
  * Ontario gives one number of invitations per draw, even when a draw covers several
- * streams, so invitations are counted by draw type, never by stream. A draw's type is the
+ * streams, so invitations are counted by draw type, never split between streams. A
+ * stream's own figures keep the invitations of draws shared with other streams apart. A draw's type is the
  * family of its first stream: every draw so far has kept to one family. A draw whose
  * announcement gave no number (`invitations` is null) still counts as a draw, but adds
  * nothing to a total, and each total says how many draws it leaves out. Before 2025 each
@@ -74,19 +76,26 @@ const FALLBACK_TYPE = "other";
  */
 
 /**
- * @typedef {object} CutoffDay One draw day of a stream's lowest scores, for the line.
+ * @typedef {object} StreamDraw One draw that included a stream, for the trend's table.
  * @property {string} date "YYYY-MM-DD".
- * @property {number} lowest The lowest score invited in the stream that day.
- * @property {number} highest The highest of that day's cut-offs in the stream.
- * @property {number} draws How many of that day's draws gave the stream a cut-off.
+ * @property {string} title The draw's title.
+ * @property {{score: number, group: string | null}[]} cutoffs The stream's cut-offs in
+ *   the draw, in the announcement's order. A group is a part of the stream, such as
+ *   "TEER 0–3".
+ * @property {number | null} invitations The whole draw's, or null if it gave no number.
+ * @property {string[]} others The draw's other streams, in its order.
  */
 
 /**
- * @typedef {object} StreamCutoff One cut-off of a stream, for the trend's table.
+ * @typedef {object} StreamDay One draw day of a stream, for the trend chart.
  * @property {string} date "YYYY-MM-DD".
- * @property {string} title The draw's title.
- * @property {string | null} group The part of the stream, such as "TEER 0–3", if any.
- * @property {number} score
+ * @property {number | null} lowest The lowest score invited in the stream that day, or null
+ *   when no cut-off was published.
+ * @property {number | null} highest The highest of that day's cut-offs in the stream.
+ * @property {number} draws How many of that day's draws included the stream.
+ * @property {number} own Invitations of the draws that were for this stream only.
+ * @property {number} shared Invitations of the draws that also covered other streams.
+ * @property {number} unknown How many of the day's draws gave no number.
  */
 
 /**
@@ -195,55 +204,73 @@ export function yearlyInvitations(draws, now) {
 }
 
 /**
- * List one stream's cut-offs, newest first, as draws are stored.
+ * List the draws that included a stream, newest first, as draws are stored.
  * @param {OinpDraw[]} draws Newest first.
  * @param {string} stream A stream ID.
- * @returns {StreamCutoff[]} Each cut-off of the stream, in its draw's order.
+ * @returns {StreamDraw[]}
  */
-export function streamCutoffs(draws, stream) {
-  return draws.flatMap((draw) =>
-    draw.cutoffs
-      .filter((cutoff) => cutoff.stream === stream)
-      .map((cutoff) => ({
-        date: draw.date,
-        title: draw.title,
-        group: cutoff.group ?? null,
-        score: cutoff.score,
-      })),
-  );
+export function streamDraws(draws, stream) {
+  return draws
+    .filter((draw) => draw.streams.includes(stream))
+    .map((draw) => ({
+      date: draw.date,
+      title: draw.title,
+      cutoffs: draw.cutoffs
+        .filter((cutoff) => cutoff.stream === stream)
+        .map((cutoff) => ({ score: cutoff.score, group: cutoff.group ?? null })),
+      invitations: draw.invitations,
+      others: draw.streams.filter((other) => other !== stream),
+    }));
 }
 
 /**
- * Work out a stream's lowest score on each draw day. Same-day draws often aim at different
- * jobs or regions, so the day's lowest, with its highest and number of draws beside it, is
- * one point on the line; the table lists every cut-off.
+ * Work out a stream's draw days: the lowest score invited each day, and the invitations of
+ * the day's draws. Same-day draws often aim at different jobs or regions, so the day's
+ * lowest, with its highest and number of draws beside it, is one point on the line; the
+ * table lists every draw. A draw that also covered other streams gave one number for all
+ * of them, so its invitations are kept apart as shared.
  * @param {OinpDraw[]} draws Newest first.
  * @param {string} stream A stream ID.
- * @returns {CutoffDay[]} Oldest first.
+ * @returns {StreamDay[]} Oldest first.
  */
-export function cutoffDays(draws, stream) {
+export function streamDays(draws, stream) {
   const days = new Map();
-  for (const draw of draws) {
-    const scores = draw.cutoffs.filter((c) => c.stream === stream).map((c) => c.score);
-    if (scores.length === 0) {
-      continue;
-    }
+  for (const draw of streamDraws(draws, stream)) {
     const day = days.get(draw.date) ?? newDay(draw.date);
-    day.lowest = Math.min(day.lowest, ...scores);
-    day.highest = Math.max(day.highest, ...scores);
-    day.draws += 1;
+    addToDay(day, draw);
     days.set(draw.date, day);
   }
   return [...days.values()].sort((a, b) => (a.date < b.date ? -1 : Number(a.date > b.date)));
 }
 
 /**
- * Start a draw day with no cut-offs yet.
+ * Start a draw day with no draws yet.
  * @param {string} date
- * @returns {CutoffDay}
+ * @returns {StreamDay}
  */
 function newDay(date) {
-  return { date, lowest: Infinity, highest: -Infinity, draws: 0 };
+  return { date, lowest: null, highest: null, draws: 0, own: 0, shared: 0, unknown: 0 };
+}
+
+/**
+ * Add one draw to its day: its cut-offs, and its invitations as the stream's own or shared.
+ * @param {StreamDay} day Changed in place.
+ * @param {StreamDraw} draw
+ * @returns {void}
+ */
+function addToDay(day, draw) {
+  day.draws += 1;
+  for (const { score } of draw.cutoffs) {
+    day.lowest = Math.min(day.lowest ?? score, score);
+    day.highest = Math.max(day.highest ?? score, score);
+  }
+  if (draw.invitations === null) {
+    day.unknown += 1;
+  } else if (draw.others.length > 0) {
+    day.shared += draw.invitations;
+  } else {
+    day.own += draw.invitations;
+  }
 }
 
 /**

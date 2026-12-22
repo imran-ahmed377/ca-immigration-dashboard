@@ -8,12 +8,12 @@ import { test } from "node:test";
 import { STREAMS } from "../../site/assets/oinp-data.js";
 import {
   DRAW_TYPES,
-  cutoffDays,
   describeUnknown,
   drawType,
   oinpYearToDate,
   recentTypes,
-  streamCutoffs,
+  streamDays,
+  streamDraws,
   streamType,
   tally,
   typeLabel,
@@ -129,36 +129,65 @@ test("years end at the latest draw if it is dated after this year", () => {
   assert.deepEqual(yearlyInvitations([], NOW), []);
 });
 
-test("a stream's cut-offs are listed newest first, each group on its own", () => {
+test("a stream's draws are listed newest first, with its cut-offs and other streams", () => {
   const draws = [
     draw("2026-12-01", ["workforce-priority"], 1069, [
       { stream: "workforce-priority", score: 89, group: "TEER 0–3" },
       { stream: "workforce-priority", score: 83, group: "TEER 4–5" },
     ], "Healthcare"),
-    draw("2026-04-30", ["foreign-worker"], 1063, [{ stream: "foreign-worker", score: 57 }], "GTA"),
+    draw("2026-04-30", ["foreign-worker", "international-student"], 1063, [
+      { stream: "foreign-worker", score: 57 },
+      { stream: "international-student", score: 81 },
+    ], "GTA"),
+    draw("2024-10-08", ["foreign-worker"], 2, [], "Economic Mobility Pathways Project"),
   ];
-  assert.deepEqual(streamCutoffs(draws, "workforce-priority"), [
-    { date: "2026-12-01", title: "Healthcare", group: "TEER 0–3", score: 89 },
-    { date: "2026-12-01", title: "Healthcare", group: "TEER 4–5", score: 83 },
+  assert.deepEqual(streamDraws(draws, "workforce-priority"), [
+    {
+      date: "2026-12-01",
+      title: "Healthcare",
+      cutoffs: [{ score: 89, group: "TEER 0–3" }, { score: 83, group: "TEER 4–5" }],
+      invitations: 1069,
+      others: [],
+    },
   ]);
-  assert.deepEqual(streamCutoffs(draws, "phd-graduate"), []);
+  assert.deepEqual(streamDraws(draws, "foreign-worker"), [
+    {
+      date: "2026-04-30",
+      title: "GTA",
+      cutoffs: [{ score: 57, group: null }],
+      invitations: 1063,
+      others: ["international-student"],
+    },
+    {
+      date: "2024-10-08",
+      title: "Economic Mobility Pathways Project",
+      cutoffs: [],
+      invitations: 2,
+      others: [],
+    },
+  ]);
+  assert.deepEqual(streamDraws(draws, "phd-graduate"), []);
 });
 
-test("each draw day gives the stream's lowest score, with its highest and draws", () => {
+test("each draw day gives the stream's lowest score and invitations, shared ones apart", () => {
   const fw = (/** @type {number} */ score) => ({ stream: "foreign-worker", score });
   const draws = [
     draw("2026-03-25", ["foreign-worker"], 431, [fw(61)]),
-    draw("2026-03-25", ["foreign-worker"], 251, [fw(53), { stream: "international-student", score: 1 }]),
-    draw("2026-03-25", ["foreign-worker"], 57, [fw(54)]),
+    draw("2026-03-25", ["foreign-worker", "international-student"], 251, [
+      fw(53),
+      { stream: "international-student", score: 1 },
+    ]),
+    draw("2026-03-25", ["foreign-worker"], null, [fw(54)]),
     draw("2026-03-18", ["masters-graduate"], 1107, [{ stream: "masters-graduate", score: 30 }]),
     draw("2026-03-18", ["foreign-worker"], 97, [fw(36)]),
-    draw("2025-06-03", ["foreign-worker"], 334, []),
+    draw("2025-06-03", ["foreign-worker", "in-demand-skills"], 334, []),
   ];
-  assert.deepEqual(cutoffDays(draws, "foreign-worker"), [
-    { date: "2026-03-18", lowest: 36, highest: 36, draws: 1 },
-    { date: "2026-03-25", lowest: 53, highest: 61, draws: 3 },
+  assert.deepEqual(streamDays(draws, "foreign-worker"), [
+    { date: "2025-06-03", lowest: null, highest: null, draws: 1, own: 0, shared: 334, unknown: 0 },
+    { date: "2026-03-18", lowest: 36, highest: 36, draws: 1, own: 97, shared: 0, unknown: 0 },
+    { date: "2026-03-25", lowest: 53, highest: 61, draws: 3, own: 431, shared: 251, unknown: 1 },
   ]);
-  assert.deepEqual(cutoffDays(draws, "workforce-priority"), []);
+  assert.deepEqual(streamDays(draws, "workforce-priority"), []);
 });
 
 test("the last 12 months rank the draw types by invitations, then name", () => {

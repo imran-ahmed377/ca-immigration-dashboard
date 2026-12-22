@@ -1,13 +1,14 @@
 /**
  * Draws the insights' SVG charts (SPEC W7, W9): stacked columns of invitations per year,
- * split by program or draw type, and a line of scores over time. There is no chart library:
+ * split by program or draw type; a line of scores over time; and a paired chart of scores
+ * above invitations, one slot per draw day, on one shared axis. There is no chart library:
  * shapes are built with the DOM, text is set with textContent, and colours come from CSS
  * classes such as "group-cec", so the CSP needs no inline styles.
  *
  * Each chart:
  * - fits its container's width, and redraws when that width changes;
- * - shows a tooltip for the column or round under the pointer, or for the one chosen with
- *   the arrow keys while the chart has keyboard focus;
+ * - shows a tooltip for the column, round or draw day under the pointer, or for the one
+ *   chosen with the arrow keys while the chart has keyboard focus;
  * - has an accessible name. Its values are also in a table beside it (dashboard.js,
  *   oinp-dashboard.js), so the tooltip never holds the only copy of a value.
  */
@@ -58,6 +59,22 @@ const DOT_RADIUS = 4;
 /** The dot on the round under the pointer is larger, so it stands out. */
 const ACTIVE_DOT_RADIUS = 6;
 
+/**
+ * The paired chart's two panels: the values above, and the counts below, which are shorter
+ * and have fewer ticks. Between them is room for the lower panel's title. Each panel's
+ * title sits a little above it; the upper panel starts lower than other charts' plots, so
+ * its title clears the chart's rounded corner.
+ */
+const PAIRED_TOP = 36;
+const PAIRED_VALUE_HEIGHT = 150;
+const PAIRED_COUNT_HEIGHT = 84;
+const PANEL_GAP = 44;
+const PANEL_TITLE_RISE = 12;
+const COUNT_TICKS = 3;
+
+/** The paired chart marks each day's value with a dot only while dots this far apart fit. */
+const DOT_SPACING = DOT_RADIUS * 2 + 4;
+
 /** Distance between a label and the mark it names, and between a tooltip and its mark. */
 const LABEL_OFFSET = 8;
 const TOOLTIP_GAP = 12;
@@ -83,6 +100,25 @@ const observers = new WeakMap();
  * @property {number} right
  * @property {number} top
  * @property {number} bottom
+ */
+
+/**
+ * @typedef {object} Size
+ * @property {number} width In pixels.
+ * @property {number} height In pixels.
+ */
+
+/**
+ * @typedef {object} Stack One column's parts, bottom to top.
+ * @property {{group: string, value: number}[]} parts
+ */
+
+/**
+ * @typedef {object} DayMarks What marks the chosen day of the paired chart.
+ * @property {SVGElement} crosshair Across both panels.
+ * @property {SVGElement} active The large dot on the day's value.
+ * @property {(Position | null)[]} points Each day's value, or null when it has none.
+ * @property {SVGElement[]} bars Each day's column.
  */
 
 /**
@@ -167,6 +203,37 @@ export function drawLineChart(container, chart) {
 }
 
 /**
+ * @typedef {object} PairedDay One draw day of the paired chart.
+ * @property {number} year The day's year, which the axis labels.
+ * @property {string} title The tooltip's title, such as the date.
+ * @property {number | null} value The upper panel's value, or null when there is none.
+ * @property {{group: string, value: number}[]} parts The lower panel's column, bottom to top.
+ * @property {TooltipRow[]} rows The tooltip's rows.
+ * @property {string} note The tooltip's last line.
+ */
+
+/**
+ * @typedef {object} PairedChartSpec
+ * @property {string} label The chart's accessible name.
+ * @property {string} group The group id, which sets the line's colour.
+ * @property {string} valueTitle The upper panel's title, such as "Lowest score".
+ * @property {string} countTitle The lower panel's title, such as "Invitations".
+ * @property {PairedDay[]} days Oldest first.
+ */
+
+/**
+ * Draw a line of values above columns of counts, one slot per day on a shared axis, and
+ * keep them fitted to the container. Two panels, not two scales on one plot, so neither
+ * measure's scale can suggest a link the data doesn't have.
+ * @param {HTMLElement} container An empty, positioned element.
+ * @param {PairedChartSpec} chart
+ * @returns {void}
+ */
+export function drawPairedChart(container, chart) {
+  mount(container, (width) => pairedChart(width, chart));
+}
+
+/**
  * Show a message in place of a chart, such as when there is nothing to plot.
  * @param {HTMLElement} container The chart's container.
  * @param {string} message
@@ -242,7 +309,7 @@ function columnChart(width, chart) {
 /**
  * Build one stacked column. Parts are separated by a small gap, and only the top part is
  * rounded, so the column sits square on the baseline.
- * @param {Column} column
+ * @param {Stack} column
  * @param {number} centre The column's centre, in pixels.
  * @param {number} width The column's width, in pixels.
  * @param {(value: number) => number} y The value scale.
@@ -356,6 +423,206 @@ function lineChart(width, chart) {
 }
 
 /**
+ * @typedef {object} PairedLayout Where the paired chart's parts go, for one width.
+ * @property {number} width In pixels.
+ * @property {number} height In pixels.
+ * @property {Plot} upper The values' panel.
+ * @property {Plot} lower The counts' panel.
+ * @property {number} slot Each day's share of the width, in pixels.
+ * @property {(index: number) => number} centre Each day's centre, in pixels.
+ */
+
+/**
+ * Build the paired chart's nodes for one width.
+ * @param {number} width In pixels.
+ * @param {PairedChartSpec} chart
+ * @returns {Node[]} The SVG and its tooltip.
+ */
+function pairedChart(width, chart) {
+  const { days } = chart;
+  const layout = pairedLayout(width, days.length);
+  const svg = chartSvg(width, chart.label, layout.height);
+  const crosshairAt = { y1: layout.upper.top, y2: layout.lower.bottom, visibility: "hidden" };
+  const crosshair = svgElement("line", "chart-crosshair", crosshairAt);
+  svg.append(yearMarks(days, layout), crosshair);
+  const values = valueMarks(chart, layout);
+  const counts = countMarks(chart, layout);
+  svg.append(...values.nodes, ...counts.nodes);
+
+  const tip = tooltipElement();
+  const last = days.length - 1;
+  addHover(svg, tip, {
+    count: days.length,
+    indexAt: (x) => clamp(Math.floor((x - layout.upper.left) / layout.slot), 0, last),
+    highlight: (index) => markDay(index, layout, { crosshair, ...values, bars: counts.bars }),
+    describe: (i) => {
+      const { title, rows, note } = days[i];
+      return { x: layout.centre(i), y: values.points[i]?.y ?? counts.tops[i], title, rows, note };
+    },
+  });
+  return [svg, tip];
+}
+
+/**
+ * Mark one day of the paired chart, or none: the crosshair across both panels, the large
+ * dot on its value when it has one, and its column, with the other columns dimmed.
+ * @param {number | null} index
+ * @param {PairedLayout} layout
+ * @param {DayMarks} marks
+ * @returns {void}
+ */
+function markDay(index, layout, marks) {
+  marks.bars.forEach((bar, i) => bar.classList.toggle("is-dimmed", index !== null && i !== index));
+  const point = index === null ? null : marks.points[index];
+  const at = index === null ? null : { x: layout.centre(index), y: point?.y ?? 0 };
+  moveMarker(marks.crosshair, marks.active, at);
+  if (index !== null && point === null) {
+    marks.active.setAttribute("visibility", "hidden");
+  }
+}
+
+/**
+ * Work out where the paired chart's panels and day slots go.
+ * @param {number} width In pixels.
+ * @param {number} count How many days there are.
+ * @returns {PairedLayout}
+ */
+function pairedLayout(width, count) {
+  const left = MARGIN.left;
+  const right = Math.max(left + 1, width - MARGIN.right - END_LABEL_SPACE);
+  const upper = { left, right, top: PAIRED_TOP, bottom: PAIRED_TOP + PAIRED_VALUE_HEIGHT };
+  const lowerTop = upper.bottom + PANEL_GAP;
+  const lower = { left, right, top: lowerTop, bottom: lowerTop + PAIRED_COUNT_HEIGHT };
+  const slot = (right - left) / Math.max(1, count);
+  const centre = (/** @type {number} */ i) => left + slot * (i + 0.5);
+  return { width, height: lower.bottom + MARGIN.bottom, upper, lower, slot, centre };
+}
+
+/**
+ * Build the upper panel: its title, value axis and line. A day without a value has no
+ * point, and the line runs on to the next day that has one.
+ * @param {PairedChartSpec} chart
+ * @param {PairedLayout} layout
+ * @returns {{nodes: SVGElement[], points: (Position | null)[], active: SVGElement}}
+ */
+function valueMarks(chart, layout) {
+  const plot = layout.upper;
+  const active = dot({ x: 0, y: 0 }, chart.group, ACTIVE_DOT_RADIUS);
+  active.setAttribute("visibility", "hidden");
+  const values = chart.days.flatMap((day) => (day.value === null ? [] : [day.value]));
+  if (values.length === 0) {
+    const points = chart.days.map(() => null);
+    return { nodes: [panelTitle(plot, chart.valueTitle)], points, active };
+  }
+  const ticks = niceTicks(Math.min(...values), Math.max(...values), VALUE_TICKS);
+  const y = linearScale(ticks[0], ticks[ticks.length - 1], plot.bottom, plot.top);
+  const points = chart.days.map((day, i) =>
+    day.value === null ? null : { x: layout.centre(i), y: y(day.value) },
+  );
+  const xy = /** @type {Position[]} */ (points.filter((point) => point !== null));
+  const path = xy.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`);
+  const nodes = [panelTitle(plot, chart.valueTitle), valueAxis(plot, ticks, y, formatNumber)];
+  nodes.push(svgElement("path", `chart-line group-${chart.group}`, { d: path.join("") }));
+  // A dot per day while the dots fit apart; otherwise only the latest has one.
+  const dotted = layout.slot >= DOT_SPACING && xy.length <= MAX_DOTS ? xy : [xy[xy.length - 1]];
+  nodes.push(...dotted.map((p) => dot(p, chart.group, DOT_RADIUS)));
+  const end = xy[xy.length - 1];
+  const endText = formatNumber(values[values.length - 1]);
+  nodes.push(markLabel(end.x + LABEL_OFFSET, end.y + TEXT_MIDDLE, "start", endText), active);
+  return { nodes, points, active };
+}
+
+/**
+ * Build the lower panel: its title, count axis, and one stacked column per day. Only the
+ * latest column's total is labelled; the axis, tooltip and table give the rest.
+ * @param {PairedChartSpec} chart
+ * @param {PairedLayout} layout
+ * @returns {{nodes: SVGElement[], bars: SVGElement[], tops: number[]}}
+ */
+function countMarks(chart, layout) {
+  const plot = layout.lower;
+  const totals = chart.days.map((day) => day.parts.reduce((sum, part) => sum + part.value, 0));
+  const ticks = niceTicks(0, Math.max(1, ...totals), COUNT_TICKS);
+  const y = linearScale(0, ticks[ticks.length - 1], plot.bottom, plot.top);
+  const width = Math.min(COLUMN_MAX_WIDTH, layout.slot * COLUMN_SHARE);
+  const bars = chart.days.map((day, i) => stackedColumn(day, layout.centre(i), width, y));
+  const nodes = [panelTitle(plot, chart.countTitle), valueAxis(plot, ticks, y, formatCompact)];
+  nodes.push(...bars);
+  // Beside the latest column, like the line's end label, so a taller column just before
+  // it can't run into the label.
+  const last = totals.length - 1;
+  if (totals[last] > 0) {
+    const x = layout.centre(last) + width / 2 + LABEL_GAP / 2;
+    const at = Math.min(y(totals[last]) + TEXT_MIDDLE, plot.bottom);
+    nodes.push(markLabel(x, at, "start", formatCompact(totals[last])));
+  }
+  return { nodes, bars, tops: totals.map((total) => y(total)) };
+}
+
+/**
+ * Build the paired chart's years: a divider in each panel where a new year's days start,
+ * and each year's label under the middle of its days. Labels are placed from the latest
+ * back, so the latest year is always labelled, and one that would overlap is left out.
+ * @param {PairedDay[]} days Oldest first.
+ * @param {PairedLayout} layout
+ * @returns {SVGElement}
+ */
+function yearMarks(days, layout) {
+  const { upper, lower, slot } = layout;
+  const group = svgElement("g", "", { "aria-hidden": "true" });
+  const spans = yearSpans(days);
+  for (const span of spans.slice(1)) {
+    const x = Math.round(upper.left + slot * span.from) + 0.5;
+    for (const plot of [upper, lower]) {
+      const at = { x1: x, x2: x, y1: plot.top, y2: plot.bottom };
+      group.append(svgElement("line", "chart-grid", at));
+    }
+  }
+  const half = (YEAR_LABEL_WIDTH - LABEL_GAP) / 2;
+  let limit = Infinity;
+  for (const span of spans.reverse()) {
+    const middle = upper.left + (slot * (span.from + span.to + 1)) / 2;
+    const x = clamp(middle, half, layout.width - half);
+    if (x + half + LABEL_GAP <= limit) {
+      group.append(axisText(x, axisTextY(lower), "middle", String(span.year)));
+      limit = x - half;
+    }
+  }
+  return group;
+}
+
+/**
+ * Group days into runs of the same year.
+ * @param {PairedDay[]} days Oldest first.
+ * @returns {{year: number, from: number, to: number}[]} Each year's first and last index.
+ */
+function yearSpans(days) {
+  const spans = [];
+  days.forEach((day, i) => {
+    const last = spans[spans.length - 1];
+    if (last !== undefined && last.year === day.year) {
+      last.to = i;
+    } else {
+      spans.push({ year: day.year, from: i, to: i });
+    }
+  });
+  return spans;
+}
+
+/**
+ * Create a panel's title, above the panel at the chart's left edge.
+ * @param {Plot} plot
+ * @param {string} text
+ * @returns {SVGElement}
+ */
+function panelTitle(plot, text) {
+  const attributes = { x: 0, y: plot.top - PANEL_TITLE_RISE, "aria-hidden": "true" };
+  const node = svgElement("text", "chart-panel-title", attributes);
+  node.textContent = text;
+  return node;
+}
+
+/**
  * Describe one round for the line chart's tooltip.
  * @param {Point} point
  * @param {Position} at Where the round is drawn.
@@ -450,13 +717,14 @@ function plotArea(width, right) {
  * Create the chart's SVG. Keyboard users can focus it and step through it with the arrows.
  * @param {number} width In pixels.
  * @param {string} label The accessible name.
+ * @param {number} [height] In pixels.
  * @returns {SVGElement}
  */
-function chartSvg(width, label) {
+function chartSvg(width, label, height = CHART_HEIGHT) {
   return svgElement("svg", "chart-svg", {
     width,
-    height: CHART_HEIGHT,
-    viewBox: `0 0 ${width} ${CHART_HEIGHT}`,
+    height,
+    viewBox: `0 0 ${width} ${height}`,
     role: "img",
     "aria-label": label,
     tabindex: 0,
@@ -576,7 +844,8 @@ function addHover(svg, tip, hover) {
     hover.highlight(index);
     tip.hidden = index === null;
     if (index !== null) {
-      showTooltip(tip, hover.describe(index), Number(svg.getAttribute("width")));
+      const size = { width: Number(svg.getAttribute("width")), height: svg.height.baseVal.value };
+      showTooltip(tip, hover.describe(index), size);
     }
   };
   const pointerX = (/** @type {PointerEvent} */ event) =>
@@ -620,10 +889,10 @@ function nextIndex(key, active, count) {
  * Fill a tooltip and place it beside its mark, flipping to the left near the right edge.
  * @param {HTMLElement} tip
  * @param {Tooltip} content
- * @param {number} chartWidth In pixels.
+ * @param {Size} chart The chart's size.
  * @returns {void}
  */
-function showTooltip(tip, content, chartWidth) {
+function showTooltip(tip, content, chart) {
   const rows = element("ul", "tooltip-rows");
   for (const row of content.rows) {
     const item = element("li");
@@ -635,9 +904,9 @@ function showTooltip(tip, content, chartWidth) {
   if (content.note !== undefined) {
     tip.append(element("p", "tooltip-note", content.note));
   }
-  const fitsRight = content.x + TOOLTIP_GAP + tip.offsetWidth <= chartWidth;
+  const fitsRight = content.x + TOOLTIP_GAP + tip.offsetWidth <= chart.width;
   const left = fitsRight ? content.x + TOOLTIP_GAP : content.x - TOOLTIP_GAP - tip.offsetWidth;
-  const top = clamp(content.y - tip.offsetHeight / 2, 0, CHART_HEIGHT - tip.offsetHeight);
+  const top = clamp(content.y - tip.offsetHeight / 2, 0, chart.height - tip.offsetHeight);
   // CSSOM positioning: the CSP blocks style attributes in markup, but not this.
   tip.style.left = `${Math.max(0, left)}px`;
   tip.style.top = `${top}px`;

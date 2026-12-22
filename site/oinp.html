@@ -109,8 +109,8 @@
         <p id="oinp-tiles-note" class="stat-note" hidden></p>
 
         <div class="insight">
-          <h3>Lowest scores over time</h3>
-          <p class="section-intro">The lowest score invited in one stream on each draw day. Draws on the same day often aim at different jobs or regions, so the table lists every cut-off.</p>
+          <h3>Scores and invitations over time</h3>
+          <p class="section-intro">The lowest score invited in one stream on each draw day, above the invitations of that day's draws. Each draw day takes the same width, so a year is as wide as its number of draw days. Since 2025 some draws cover several streams with one number, which can't be split between them, so their invitations show in grey. The table lists every draw.</p>
           <form id="oinp-trend-controls" class="chart-controls stream-controls" aria-label="Choose the stream to chart">
             <fieldset class="filter-group">
               <legend>Stream</legend>
@@ -126,11 +126,12 @@
             </fieldset>
           </form>
           <figure class="card chart">
+            <ul id="oinp-trend-legend" class="legend" aria-label="Invitations" hidden></ul>
             <div id="oinp-trend-chart" class="chart-plot"></div>
             <figcaption id="oinp-trend-summary" class="chart-summary"></figcaption>
             <details class="table-view">
               <summary>Show as table</summary>
-              <div id="oinp-trend-table" class="table-scroll" role="region" tabindex="0" aria-label="Lowest scores as a table"></div>
+              <div id="oinp-trend-table" class="table-scroll" role="region" tabindex="0" aria-label="Scores and invitations as a table"></div>
             </details>
           </figure>
         </div>

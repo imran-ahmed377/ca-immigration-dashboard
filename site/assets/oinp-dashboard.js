@@ -1,7 +1,7 @@
 /**
  * Fills the "OINP insights" section from the OINP draws (SPEC W9): four headline figures,
- * the lowest scores of one stream over time with its stream control, invitations per year
- * by draw type, and the last 12 months by draw type.
+ * the lowest scores and invitations of one stream over time with its stream control,
+ * invitations per year by draw type, and the last 12 months by draw type.
  *
  * oinp-insights.js and periods.js work out the figures, charts.js draws the charts, and
  * insight-parts.js builds the tiles, bars and tables. Every chart has a visible
@@ -10,30 +10,37 @@
  * they are only ever set as text.
  */
 
-import { drawColumnChart, drawLineChart, showChartMessage } from "./charts.js";
+import { drawColumnChart, drawPairedChart, showChartMessage } from "./charts.js";
 import { byId, element } from "./dom.js";
 import { formatDecimal, formatNumber } from "./format.js";
 import { barRow, countOf, dataTable, dateText, legendItem, tile } from "./insight-parts.js";
 import { STREAMS, streamName } from "./oinp-data.js";
 import {
-  cutoffDays,
   describeUnknown,
   drawType,
   oinpYearToDate,
   recentTypes,
-  streamCutoffs,
+  streamDays,
+  streamDraws,
   streamType,
   typeLabel,
   typesIn,
   yearlyInvitations,
 } from "./oinp-insights.js";
-import { averageDaysBetweenDraws, describeCount, describePercent, latestDraw } from "./periods.js";
+import {
+  averageDaysBetweenDraws,
+  describeCount,
+  describePercent,
+  latestDraw,
+  yearOf,
+} from "./periods.js";
 
 /** Ids of the elements this module fills. Each must exist in oinp.html. */
 const IDS = Object.freeze({
   tiles: "oinp-stat-tiles",
   tilesNote: "oinp-tiles-note",
   trendControls: "oinp-trend-controls",
+  trendLegend: "oinp-trend-legend",
   trendChart: "oinp-trend-chart",
   trendSummary: "oinp-trend-summary",
   trendTable: "oinp-trend-table",
@@ -47,14 +54,22 @@ const IDS = Object.freeze({
 /** What the trend chart plots, as its tooltip names it. */
 const VALUE_NAME = "lowest score";
 
+/** The trend chart's colour group for invitations of draws shared with other streams. */
+const SHARED_GROUP = "shared";
+
+/** What the trend's table says where an announcement gave no number or no score. */
+const NOT_PUBLISHED = "Not published";
+
 /** The stream charted when the form names no known stream. */
 const DEFAULT_STREAM = "foreign-worker";
 
 /**
  * @typedef {import("./oinp-insights.js").OinpDraw} OinpDraw
- * @typedef {import("./oinp-insights.js").CutoffDay} CutoffDay
+ * @typedef {import("./oinp-insights.js").StreamDay} StreamDay
+ * @typedef {import("./oinp-insights.js").StreamDraw} StreamDraw
  * @typedef {import("./oinp-insights.js").Year} Year
- * @typedef {import("./oinp-insights.js").StreamCutoff} StreamCutoff
+ * @typedef {import("./charts.js").PairedDay} PairedDay
+ * @typedef {import("./charts.js").TooltipRow} TooltipRow
  * @typedef {import("./oinp-insights.js").TypeTotal} TypeTotal
  */
 
@@ -115,14 +130,16 @@ function chosenStream(form) {
 }
 
 /**
- * Draw one stream's lowest score on each draw day, with its summary and table.
+ * Draw one stream's lowest score and invitations on each draw day, with the legend, summary
+ * and table.
  * @param {OinpDraw[]} draws
  * @param {string} stream A stream ID.
  * @returns {void}
  */
 function renderTrend(draws, stream) {
   const name = streamName(stream);
-  const days = cutoffDays(draws, stream);
+  const group = streamType(stream);
+  const days = streamDays(draws, stream);
   const chart = byId(IDS.trendChart);
   const summary = byId(IDS.trendSummary);
   const table = byId(IDS.trendTable);
@@ -130,77 +147,188 @@ function renderTrend(draws, stream) {
   table.closest("details")?.toggleAttribute("hidden", days.length === 0);
   table.replaceChildren();
   if (days.length > 0) {
-    table.append(cutoffTable(streamCutoffs(draws, stream), name));
+    table.append(trendTable(streamDraws(draws, stream), name));
   }
-  // A line needs two draw days; before then, a sentence says what there is.
+  renderTrendLegend(days.length >= 2 && days.some((d) => d.shared > 0), group, name);
+  // A chart needs two draw days; before then, a sentence says what there is.
   if (days.length < 2) {
-    const none = `No ${name} cut-offs have been published yet.`;
+    const none = `No ${name} draws have been published yet.`;
     showChartMessage(chart, days.length === 0 ? none : trendSummary(days, name));
     summary.textContent = "";
     return;
   }
-  const label = `Lowest ${name} scores on each draw day since ${dateText(days[0].date)}`;
-  const points = days.map(trendPoint);
-  drawLineChart(chart, { label, group: streamType(stream), valueName: VALUE_NAME, points });
+  drawPairedChart(chart, {
+    label: `${name}: lowest score and invitations on each draw day since ${dateText(days[0].date)}`,
+    group,
+    valueTitle: "Lowest score",
+    countTitle: "Invitations",
+    days: days.map((day) => trendDay(day, group)),
+  });
   summary.textContent = trendSummary(days, name);
 }
 
 /**
- * Turn a draw day into a point on the trend line.
- * @param {CutoffDay} day
- * @returns {import("./charts.js").Point}
- */
-function trendPoint(day) {
-  const draws = countOf(day.draws, "draw", "draws");
-  const highest = day.highest > day.lowest ? ` · highest ${formatNumber(day.highest)}` : "";
-  return {
-    time: Date.parse(day.date),
-    value: day.lowest,
-    title: dateText(day.date),
-    note: `${draws}${highest}`,
-  };
-}
-
-/**
- * Summarize a stream's trend in one sentence, for every reader and as the chart's text
- * alternative.
- * @param {CutoffDay[]} days Oldest first, not empty.
+ * Show the trend's legend while some of its invitations come from shared draws; with only
+ * the stream's own, one colour needs no legend.
+ * @param {boolean} shown
+ * @param {string} group The stream's draw type, which sets its colour.
  * @param {string} name The stream's name.
- * @returns {string}
+ * @returns {void}
  */
-function trendSummary(days, name) {
-  const last = days[days.length - 1];
-  const lastDate = dateText(last.date);
-  if (days.length === 1) {
-    const score = formatNumber(last.lowest);
-    return `${name}: 1 draw day so far, on ${lastDate}, with a lowest score of ${score}.`;
-  }
-  const lows = days.map((d) => d.lowest);
-  return (
-    `${name}: ${formatNumber(days.length)} draw days since ${dateText(days[0].date)}, ` +
-    `with lowest scores from ${formatNumber(Math.min(...lows))} to ` +
-    `${formatNumber(Math.max(...lows))}. On the latest, ${lastDate}, it was ` +
-    `${formatNumber(last.lowest)}.`
+function renderTrendLegend(shown, group, name) {
+  const legend = byId(IDS.trendLegend);
+  legend.hidden = !shown;
+  legend.replaceChildren(
+    ...(shown
+      ? [
+          legendItem({ id: group, label: `Draws for ${name} only` }),
+          legendItem({ id: SHARED_GROUP, label: "Draws shared with other streams" }),
+        ]
+      : []),
   );
 }
 
 /**
- * Build the trend's table: every cut-off of the stream, newest first, with its group
- * column only when some cut-off has a group.
- * @param {StreamCutoff[]} cutoffs Newest first, not empty.
+ * Turn a draw day into a slot of the paired chart.
+ * @param {StreamDay} day
+ * @param {string} group The stream's draw type, which sets its colour.
+ * @returns {PairedDay}
+ */
+function trendDay(day, group) {
+  const draws = countOf(day.draws, "draw", "draws");
+  const spread = day.highest !== null && day.highest !== day.lowest;
+  const highest = spread ? ` · highest ${formatNumber(/** @type {number} */ (day.highest))}` : "";
+  const unknown = day.unknown > 0 ? ` · ${formatNumber(day.unknown)} without a number` : "";
+  return {
+    year: yearOf(day.date),
+    title: dateText(day.date),
+    value: day.lowest,
+    parts: [
+      { group, value: day.own },
+      { group: SHARED_GROUP, value: day.shared },
+    ],
+    rows: trendRows(day, group),
+    note: `${draws}${highest}${unknown}`,
+  };
+}
+
+/**
+ * List a draw day's tooltip rows: its lowest score, then its invitations, the stream's own
+ * apart from those of shared draws.
+ * @param {StreamDay} day
+ * @param {string} group The stream's draw type, which sets its colour.
+ * @returns {TooltipRow[]}
+ */
+function trendRows(day, group) {
+  const rows = [
+    day.lowest === null
+      ? { group, value: "No", label: "score published" }
+      : { group, value: formatNumber(day.lowest), label: VALUE_NAME },
+  ];
+  if (day.own > 0 || day.shared === 0) {
+    const label = day.shared > 0 ? "invitations for this stream only" : "invitations";
+    rows.push({ group, value: formatNumber(day.own), label });
+  }
+  if (day.shared > 0) {
+    const label = "invitations in draws shared with other streams";
+    rows.push({ group: SHARED_GROUP, value: formatNumber(day.shared), label });
+  }
+  return rows;
+}
+
+/**
+ * Summarize a stream's draw days in a few sentences, for every reader and as the chart's
+ * text alternative: the days and invitations, the range of lowest scores, and which draws
+ * the totals leave out.
+ * @param {StreamDay[]} days Oldest first, not empty.
+ * @param {string} name The stream's name.
+ * @returns {string}
+ */
+function trendSummary(days, name) {
+  const sum = (/** @type {(day: StreamDay) => number} */ pick) =>
+    days.reduce((total, day) => total + pick(day), 0);
+  const invitations = describeInvitations(sum((d) => d.own), sum((d) => d.shared));
+  const first =
+    days.length === 1
+      ? `${name}: 1 draw day so far, ${dateText(days[0].date)}, with ` +
+        `${countOf(days[0].draws, "draw", "draws")} and ${invitations}.`
+      : `${name}: ${formatNumber(days.length)} draw days since ${dateText(days[0].date)}, ` +
+        `with ${invitations}.`;
+  const sentences = [first, describeScores(days), describeUnknown(sum((d) => d.unknown))];
+  return sentences.filter((sentence) => sentence !== "").join(" ");
+}
+
+/**
+ * Describe a stream's invitations, saying how many came from draws shared with other
+ * streams.
+ * @param {number} own
+ * @param {number} shared
+ * @returns {string} Such as "39,239 invitations, 20,997 of them in shared draws".
+ */
+function describeInvitations(own, shared) {
+  const total = `${formatNumber(own + shared)} invitations`;
+  return shared === 0
+    ? total
+    : `${total}, ${formatNumber(shared)} of them in draws shared with other streams`;
+}
+
+/**
+ * Describe the range of a stream's lowest scores, and the latest.
+ * @param {StreamDay[]} days Oldest first.
+ * @returns {string}
+ */
+function describeScores(days) {
+  const scored = days.filter((day) => day.lowest !== null);
+  const lows = scored.map((day) => /** @type {number} */ (day.lowest));
+  if (scored.length === 0) {
+    return "No score was published.";
+  }
+  const last = scored[scored.length - 1];
+  const lastText = `${formatNumber(lows[lows.length - 1])}, on ${dateText(last.date)}`;
+  // With one draw day, the sentence before has already given its date.
+  if (days.length === 1) {
+    return `Its lowest score was ${formatNumber(lows[0])}.`;
+  }
+  if (scored.length === 1) {
+    return `The only published lowest score was ${lastText}.`;
+  }
+  return (
+    `Lowest scores ranged from ${formatNumber(Math.min(...lows))} to ` +
+    `${formatNumber(Math.max(...lows))}; the latest was ${lastText}.`
+  );
+}
+
+/**
+ * Build the trend's table: every draw that included the stream, newest first, with its
+ * cut-offs for the stream, its invitations, and the other streams it covered.
+ * @param {StreamDraw[]} rows Newest first, not empty.
  * @param {string} name The stream's name.
  * @returns {HTMLTableElement}
  */
-function cutoffTable(cutoffs, name) {
-  const grouped = cutoffs.some((c) => c.group !== null);
-  const headings = ["Date", "Draw", ...(grouped ? ["Group"] : []), "Lowest score"];
-  const rows = cutoffs.map((c) => [
-    dateText(c.date),
-    c.title,
-    ...(grouped ? [c.group ?? ""] : []),
-    formatNumber(c.score),
+function trendTable(rows, name) {
+  const headings = ["Date", "Draw", "Lowest score", "Invitations", "Other streams in the draw"];
+  const cells = rows.map((row) => [
+    dateText(row.date),
+    row.title,
+    scoresText(row.cutoffs),
+    row.invitations === null ? NOT_PUBLISHED : formatNumber(row.invitations),
+    row.others.length === 0 ? "None" : row.others.map(streamName).join(", "),
   ]);
-  return dataTable(`${name} cut-offs, newest first`, headings, rows);
+  return dataTable(`${name} draws, newest first`, headings, cells);
+}
+
+/**
+ * Write a draw's cut-offs for one stream, each with its group when it has one.
+ * @param {StreamDraw["cutoffs"]} cutoffs
+ * @returns {string} Such as "57", or "89 (TEER 0–3), 83 (TEER 4–5)".
+ */
+function scoresText(cutoffs) {
+  if (cutoffs.length === 0) {
+    return NOT_PUBLISHED;
+  }
+  const score = (/** @type {StreamDraw["cutoffs"][number]} */ c) =>
+    c.group === null ? formatNumber(c.score) : `${formatNumber(c.score)} (${c.group})`;
+  return cutoffs.map(score).join(", ");
 }
 
 /**

@@ -13,6 +13,8 @@ and updates itself every day:
 - **Watched official pages:** key IRCC and Ontario (OINP) pages, marked when they change.
 - **News:** IRCC and Government of Canada immigration news, filterable by
   jurisdiction, topic, and keyword.
+- **Copy link:** a button in the header copies the page's address, filters included, to
+  share it.
 
 **Live site:** https://imran-ahmed377.github.io/ca-immigration-dashboard/
 

@@ -71,6 +71,10 @@ Added 2026-12-17 at the owner's request: a separate OINP page like the Express E
 - [x] **6.4 OINP draws of 2021–2024.** Refs: SPEC F5, §5.5, W8, W9; ARCHITECTURE D28. Added 2026-12-22 at the owner's request. Done when: the owner's copy of Ontario's invitations tables is saved as `config/oinp_history.json` (one draw per row, 2021 to 2024), the `oinp_draws` source reads it strictly before the yearly pages, the Entrepreneur stream is recognized, the insights chart invitations per year from 2021, the differences from Ontario's yearly totals are recorded in `docs/DATA_SOURCES.md`, and the copy itself stays out of the repository.
 - [x] **6.5 OINP scores with invitations.** Refs: SPEC W9; ARCHITECTURE D29. Added 2026-12-22 at the owner's request. Done when: the stream chart shows each draw day's lowest score above its invitations on one axis of draw days, with invitations of draws shared with other streams kept apart in grey; the tooltip, summary and table give every value; it renders at 1280 px and 360 px; and the figures are tested in `tests/js/`.
 
+## Milestone 7: Sharing
+Added 2026-12-22 at the owner's request.
+- [x] **7.1 Copy link button.** Refs: SPEC W10; ARCHITECTURE D30. Done when: both pages have a "Copy link" button in the header's top-right corner that copies the page's address (filters included, without a fragment), says whether it worked in a live status line, fits at 360 px and 1280 px without moving the page, and its logic is tested in `tests/js/`.
+
 ## Backlog (v2): do not start without approval
 - Atom feed of this site, so users can subscribe
 - Alerts for new draws (email or Telegram via Actions secrets)

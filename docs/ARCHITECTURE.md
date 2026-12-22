@@ -60,7 +60,7 @@ python -m tracker  ──►  tracker.pipeline.run()
 
 ## Frontend (`site/`)
 - `index.html`: the Express Entry page, with the W1–W7 sections in SPEC §4.3
-- `oinp.html`: the OINP page (W8–W9), with the same header, switch, banner and footer
+- `oinp.html`: the OINP page (W8–W9), with the same header (including "Copy link", W10), switch, banner and footer
 - `assets/app.js`: entry module; lists the page's data files and the render function for each section, and connects the news filters
 - `assets/loader.js`: loads a page's data files in parallel, with a timeout, and fills each part of the page as its own file arrives; one failing file or part leaves the others alone
 - `assets/status.js`: "Last updated" and the out-of-date banner from `meta.json`, and the loading, empty and error states of every section
@@ -82,6 +82,7 @@ python -m tracker  ──►  tracker.pipeline.run()
 - `assets/charts.js`: the SVG column, line and paired charts, with their tooltips, keyboard support and resizing
 - `assets/insight-parts.js`: the pieces both insights sections are built from: headline figures, legend entries, bar rows and the tables that are each chart's twin
 - `assets/dashboard.js`: fills the Express Entry insights section, using insights.js, periods.js and charts.js
+- `assets/share.js`: the header's "Copy link" button on both pages: which address to copy, copying it, and the status line (W10)
 - `assets/dom.js`: helpers that create elements (including links from the data and `<time>` elements) and look them up, shared by the modules above
 - `assets/styles.css`: mobile-first, CSS custom properties for colours and spacing
 
@@ -252,3 +253,9 @@ Record new decisions here: date, decision, why, alternatives considered.
   - The grey (`--color-chart-shared`, #c7c7cc) passed the palette validator's colour-blindness and normal-vision checks against each of the five series colours; the mid greys tried failed against aqua or pink. It is light, 1.7:1 on white, so, as for the other colours below 3:1, the tooltip, summary and table carry its values. Hatching was rejected: texture should be an opt-in, not a default.
   - The table lists every draw that included the stream, with its invitations and other streams, instead of every cut-off, so it holds every value the chart shows, including draws without a score. A draw with several cut-offs for the stream, such as TEER ranges, lists them in one cell.
   - `charts.js` gains `drawPairedChart`, which reuses the column, axis, tooltip and keyboard code. Dots mark each day only while they fit apart; the latest value and the latest column's total are labelled beside their marks.
+- **D30 (2026-12-22) A "Copy link" button in the header copies the page's address.**
+  - Owner's request, to share the pages. The owner chose the header's top-right corner over a floating button, which would cover table rows, charts or footer links on a phone, and copying over the phone's share sheet (the Web Share API), so the button does the same everywhere.
+  - It copies `location.href` without its fragment, so filtered news views (W4) can be shared as they are. It uses the Clipboard API (`navigator.clipboard.writeText`), which needs a secure page and a press, both true on GitHub Pages. When the browser refuses, the status line says to use the address bar. Rejected: the old `document.execCommand("copy")` with a hidden text field, which browsers have deprecated.
+  - At 360 px, the header's text column is 248 px wide and the word "Immigration" needs 207 px of it, so the button can't take a column of its own. It floats at the top of the text column: only the lines beside it get shorter, and on phones it is a 44 px round icon button. From 48rem up it shows its name as well.
+  - The status line is a live region that stays in place while empty, because some screen readers miss a region that appears with its message. It hangs under the button, absolutely positioned, so a message never moves the page (D23).
+  - The button starts with `visibility: hidden`, which keeps its room but removes it from view, the tab order and the accessibility tree until `share.js` runs.

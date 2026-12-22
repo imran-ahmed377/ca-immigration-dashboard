@@ -57,6 +57,7 @@ COLOUR_PAIRS = [
     ("color-text", "color-bg", TEXT_CONTRAST),
     ("color-text", "color-surface", TEXT_CONTRAST),
     ("color-text", "color-fill", TEXT_CONTRAST),
+    ("color-surface", "color-text", TEXT_CONTRAST),
     ("color-muted", "color-bg", TEXT_CONTRAST),
     ("color-muted", "color-surface", TEXT_CONTRAST),
     ("color-accent", "color-bg", TEXT_CONTRAST),
@@ -203,6 +204,20 @@ def test_page_has_landmarks_and_one_h1(any_page: BeautifulSoup) -> None:
 def test_header_says_the_site_is_unofficial(any_page: BeautifulSoup) -> None:
     """The header tells visitors this isn't a government site (frontend rules, "Look")."""
     assert "Unofficial" in _one(any_page, "header").get_text(" ", strip=True)
+
+
+def test_header_has_a_copy_link_button(any_page: BeautifulSoup, css: str) -> None:
+    """The header's "Copy link" button and its status line start as W10 says."""
+    header = _one(any_page, "header")
+    button = _one(header, "button#copy-link")
+    assert button.get("type") == "button"
+    assert button.get_text(strip=True) == "Copy link"
+    # Unseen until share.js makes it work, so a page without JavaScript has no dead button.
+    assert "is-pending" in button.get_attribute_list("class")
+    assert "visibility: hidden" in _css_rule(css, ".share-button.is-pending")
+    status = _one(header, "#copy-link-status")
+    assert status.get("role") == "status"
+    assert status.get_text(strip=True) == ""
 
 
 def test_headings_never_skip_a_level(any_page: BeautifulSoup) -> None:

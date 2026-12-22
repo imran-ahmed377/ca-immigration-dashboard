@@ -108,7 +108,7 @@ python -m tracker [--source ID ...] [--dry-run] [--log-level {DEBUG,INFO,WARNING
 - `2`: bad CLI usage or invalid config.
 
 ### 4.3 Website (`site/index.html` and `site/oinp.html`)
-The Express Entry page (`index.html`, W1–W7) is the home page. The OINP page (`oinp.html`, W8–W9) has the same header, banner and footer, so W1, W5 and W6 apply to both.
+The Express Entry page (`index.html`, W1–W7) is the home page. The OINP page (`oinp.html`, W8–W9) has the same header, banner and footer, so W1, W5, W6 and W10 apply to both.
 
 **W1: Status header.** Shows "Last updated" in the visitor's local time, with the ISO timestamp in a `title` attribute. Shows a warning banner if any enabled source's `last_success_at` is older than 48 hours. In `meta.json` a disabled source has status `skipped`, so the page checks only sources with status `ok` or `error`. A source that never succeeded (`last_success_at` is `null`) counts as out of date. Age is measured from the visitor's current time, so the banner also appears when the whole pipeline has stopped running.
 
@@ -157,6 +157,12 @@ Program names are grouped by keyword, with IRCC's version labels removed, and an
 - the last 12 months by draw type, largest number of invitations first, with each type's number of draws.
 
 Since 2025 Ontario gives one number of invitations per draw, even when a draw covers several streams, so invitations are counted by draw type, never split between streams; a stream's own chart keeps shared draws apart, as above. A draw's type is the family of its first stream: Employer Job Offer (Foreign Worker, International Student, In-Demand Skills), Masters and PhD Graduate, Ontario Workforce Priority, or Entrepreneur. An unknown stream counts as "Other streams". A draw with no number counts as a draw but adds nothing to a total. As in W7, every chart has a one-sentence summary and a "Show as table" view, and the stream choice is not kept in the URL.
+
+**W10: Copy link.** A "Copy link" button in the top-right corner of both pages' header copies the page's address to the clipboard, so a visitor can share the page.
+- The address keeps its query string, so the news filters (W4) go with it, and drops any fragment such as `#content`.
+- A status line under the button says "Link copied", or, when the browser refuses, that the address can be copied from the address bar instead. It is a live region, so screen readers announce it, and it clears after 4 seconds. It never moves the page.
+- On phones the button shows a link icon, with "Copy link" as its accessible name; from 48rem up it shows the words too.
+- Until the page's script runs, the button keeps its room but can't be seen or used, so the header doesn't move when it appears, and a page without JavaScript has no button that does nothing.
 
 ### 4.4 Automation
 

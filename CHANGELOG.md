@@ -10,6 +10,7 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - OINP page (`oinp.html`) with the most recent OINP draws, 10 at a time, and a switch between it and the Express Entry page.
 - OINP insights: this year's invitations and draws against last year, each stream's lowest score above its invitations on each draw day (with draws shared with other streams in grey), invitations per year by draw type, and the last 12 months by draw type.
 - OINP draws from May 2021 to 2024, from a saved copy of Ontario's invitations tables (`config/oinp_history.json`), because the yearly pages for those years refuse automated requests. Before 2025 each stream's part of a draw is its own row. The Entrepreneur stream is recognized, and its draws are a draw type of their own.
+- A "Copy link" button in the corner of both pages' header, which copies the page's address, with any news filters, to share it.
 
 ### Changed
 - In the insights' table views, short columns such as dates stay on one line, and a count such as "3 rounds" no longer breaks between the number and the word.

@@ -87,6 +87,7 @@
   --icon-size: 2.75rem;
   --app-icon-size: 4rem;
   --tap-target: 2.75rem;
+  --share-status-width: 16rem;
   --chip-height: 2.25rem;
   --focus-width: 3px;
   --content-width: 64rem;
@@ -217,6 +218,11 @@ a {
   letter-spacing: var(--tracking-tight);
 }
 
+/* The name and its lines fill the row, so "Copy link" floats in the page's corner. */
+.header-text {
+  flex: 1;
+}
+
 .site-header h1 {
   margin: 0;
   font-size: var(--title-large);
@@ -232,6 +238,83 @@ a {
   margin: var(--space-2) 0 0;
   font-size: var(--text-small);
   color: var(--color-muted);
+}
+
+/*
+  "Copy link" (share.js), in the header's top-right corner: a round icon button on phones,
+  where the title needs the room, with its name shown from 48rem up. It floats, so only the
+  lines beside it are shortened; on a phone, "Immigration" needs the full width below it.
+  Its status line hangs under it, so a message never moves the page.
+*/
+.share {
+  position: relative;
+  float: right;
+  margin: 0 0 var(--space-2) var(--space-3);
+}
+
+.share-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: var(--tap-target);
+  min-height: var(--tap-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-fill);
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.share-button:hover {
+  text-decoration: underline;
+}
+
+/* Until share.js runs, the button holds its room but can't be seen, focused or pressed. */
+.share-button.is-pending {
+  visibility: hidden;
+}
+
+.share-icon {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+/* On phones the name is for screen readers only, like .visually-hidden. */
+.share-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The live region stays in place while empty, so screen readers hear each new message. */
+.share-status {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 1;
+  width: max-content;
+  max-width: var(--share-status-width);
+  margin: 0;
+  font-size: var(--text-small);
+}
+
+.share-status:not(:empty) {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--color-text);
+  color: var(--color-surface);
+  box-shadow: var(--shadow-raised);
 }
 
 /*
@@ -1365,6 +1448,18 @@ tbody th {
     height: 5rem;
     border-radius: 1.375rem;
     font-size: 1.75rem;
+  }
+
+  .share-button {
+    padding: 0 var(--space-4);
+  }
+
+  .share-label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
   }
 
   .filters {

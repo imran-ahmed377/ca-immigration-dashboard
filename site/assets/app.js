@@ -4,7 +4,7 @@
  * slow or broken file only affects its own sections (SPEC W6). draws.json fills two
  * sections, the table and the insights, and each fails on its own. The rendering itself is
  * in render.js, and the news filter logic in filters.js. This module connects the filter
- * form to both.
+ * form to both, and makes the header's "Copy link" button work (share.js).
  */
 
 import {
@@ -32,6 +32,7 @@ import {
   onViewMoreNews,
   showError,
 } from "./render.js";
+import { setUpCopyLink } from "./share.js";
 import { META_FILE } from "./status.js";
 
 /** @type {import("./loader.js").DataFile[]} */
@@ -134,3 +135,6 @@ function filterForm() {
 
 // Start every request at once. Each section renders when its own file is ready.
 loadAll(FILES);
+
+// The "Copy link" button needs no data, so it works straight away.
+setUpCopyLink();
